@@ -87,6 +87,10 @@ def find_shot(which):
     raise SystemExit(f'No shot "{which}". Use 1-{len(SHOTS)} or one of: ' + ", ".join(s[0] for s in SHOTS))
 
 
+# shots whose cameras camera_guard.py may nudge (checked by eye; the others are left exactly as framed)
+GUARDED_SHOTS = {"training", "night_market", "rooftops", "river", "ascent", "temple", "capture"}
+
+
 def build_shot(which):
     index = find_shot(which)
     name, seconds, act, window = SHOTS[index]
@@ -110,6 +114,9 @@ def build_shot(which):
     shot = K.Shot(name, seconds, window)
     builder(shot)
     shot.finish()
+    if name in GUARDED_SHOTS and not os.environ.get("NO_CAMERA_GUARD"):
+        import camera_guard                 # keeps set pieces and close-up bodies out of the lens
+        camera_guard.apply(shot)
     K.f1.cartoon_look()
     K.no_shadow_text()
     scene.frame_start, scene.frame_end = 1, round(seconds * FPS)

@@ -1079,7 +1079,7 @@ def shot_night_market(shot):
                                extra=lambda pose, t: arm(pose, "R", fwd=0.2, out=0.0, bend=2.6) or arm(pose, "L", fwd=0.2, bend=2.6) or pose))
     K.mover(shot, c_obj, lambda t: w_path.at(t) + V((0, 0, 1.25)), lambda t: w_path.heading(t))
     shot.camera(lambda t: d_path.at(min(t, 14)) + V((6.5, -2.4, 1.7)), lambda t: d_path.at(min(t, 14)) + V((0.0, 0.6, 1.0)), lens=30)
-    shot.cut(9.0, 13.0, (-6.8, -1.6, 1.3), (-8.3, 2.6, 1.0), lens=32)
+    shot.cut(9.0, 13.0, (-7.5, -3.6, 1.9), (-6.4, 1.2, 1.1), lens=28)
     shot.cut(15.5, 19.0, (-1.5, -3.2, 1.3), lambda t: w_path.at(t) + V((0, 0, 1.0)), lens=30)
     shot.cut(19.0, 23.0, (-6.5, 1.5, 1.6), lambda t: d_path.at(t) + V((0, 0, 0.9)), lens=28)
     shot.cut(23.0, 30.0, (-12, -2.6, 2.6), lambda t: d_path.at(t) + V((0, 0, 0.9)), lens=30)
@@ -1173,7 +1173,7 @@ def shot_river(shot):
             arm(pose, "L", fwd=0.6 + 0.6 * k, bend=0.5)
             return pose
         shot.actor(wz, K.person(at=(0, 0, 0), extra=f2.seated(row), talk=talk("river", "WEASEL") if i == 0 else ()))
-    shot.camera(lambda t: trio_at(t) + V((6.0, -7.5, 2.2)), lambda t: trio_at(t) + V((2.5, 2.0, 1.0)), lens=28)
+    shot.camera(lambda t: trio_at(t) + V((6.0, -5.0, 3.0)), lambda t: trio_at(t) + V((2.5, 2.0, 1.0)), lens=28)
     shot.cut(5.0, 9.0, lambda t: trio_at(t) + V((7.0, -3.4, 2.0)), lambda t: trio_at(t) + V((2.0, 0, 1.2)), lens=30)
     shot.cut(9.0, 13.0, lambda t: trio_at(t) + V((-0.4, -2.6, 1.2)), lambda t: trio_at(t) + V((0.8, 0, 0.9)), lens=32)
     shot.cut(14.0, 19.0, lambda t: bad_at(t) + V((9.0, 1.8, 1.4)), lambda t: bad_at(t) + V((0, 0, 0.9)), lens=30)
@@ -1194,7 +1194,7 @@ def shot_ascent(shot):
     shot.actor(dog, K.turkey_actor(paths["dog"], talk=talk("ascent", "DOG"), seed=0.5,
                                    extra=lambda pose, t: pose.update(lift=0.0) or add_turn(pose, "Body", pitch=0.12 * (0.5 + 0.5 * math.sin(6 * t))) or pose))
     shot.camera(lambda t: V((3.2, paths["dog"].at(t).y - 4.5, paths["dog"].at(t).z + 1.6)), lambda t: paths["mei"].at(t) + V((-0.3, 0, 1.0)), lens=28)
-    shot.cut(8.0, 16.0, lambda t: paths["hong"].at(t) + V((1.0, 4.0, 3.6)), lambda t: paths["mei"].at(t) + V((0, 0, 0.6)), lens=28)
+    shot.cut(8.0, 16.0, lambda t: paths["hong"].at(t) + V((0.4, 6.0, 6.0)), lambda t: paths["mei"].at(t) + V((0, 0, 0.6)), lens=45)
 
 
 def lair_cast(shot, mirror_turn=(99, 100)):
@@ -1237,9 +1237,9 @@ def shot_temple(shot):
                              extra=lambda pose, t: pose.update(at=V((2.3, -2.3, 0.45 * pulse(t, 3, 30, 0.6)))) or arm(pose, "R", fwd=1.0, bend=1.3) or pose))
     shot.actor(dog, K.turkey_actor(at=(3.2, -2.3, 0), heading=HALF + 0.3, talk=talk("temple", "DOG"), seed=0.4,
                                    extra=lambda pose, t: pose.update(at=V((3.2, -2.3, 0.3 * pulse(t, 4, 30, 0.5)))) or pose))
-    shot.camera(lambda t: V((0.5 - 1.0 * ramp(t, 0, 32), -8.0, 2.6)), (0, 5, 2.2), lens=26)
+    shot.camera(lambda t: V((1.5 - 1.0 * ramp(t, 0, 32), -11.0, 3.4)), (0, 4, 1.6), lens=28)
     shot.cut(6.0, 12.0, (2.5, 1.0, 1.8), lambda t: j_path.at(t) + V((0, 0, 1.5)), lens=32)
-    shot.cut(12.0, 16.0, (-4.0, -0.5, 4.0), MIRROR_AT + V((0, 0, 0)), lens=26)
+    shot.cut(12.0, 16.0, (3.5, -8.5, 4.4), (-5.0, 4.0, 3.8), lens=24)
     shot.cut(18.0, 23.0, (0.8, 0.8, 1.6), lambda t: j_path.at(t) + V((0, 0, 1.5)), lens=32)
     shot.cut(25.0, 32.0, (0.3, -7.0, 1.6), (0.5, -1.5, 1.0), lens=26)
     shot.label("THE MIRROR", MIRROR_AT + V((0, 0, -3.6)), 12.5, 16.0, character=True)
@@ -1832,10 +1832,10 @@ def shot_training(shot):
     shot.cut(4.0, 8.4, (-1.2, -2.6, 4.3), H + V((0, 0, 1.5)), lens=34)
     shot.cut(8.4, 14.2, (1.4, -4.2, 4.2), D + V((0, 0, 0.6)), lens=32)
     shot.cut(14.2, 21.4, (0.8, -6.8, 5.0), lambda t: H.lerp(M1, 0.5) + V((0, 0, 1.6)), lens=28)
-    shot.cut(21.4, 23.4, (-0.2, -1.6, 4.6), H + V((0, 0, 1.6)), lens=34)
-    shot.cut(23.4, 27.2, (-0.6, -4.6, 4.0), lambda t: DUMMY.lerp(D, 0.5) + V((0, 0, WALL_Z + 0.7 + 0.25 * ramp(t, 24.4, 26))), lens=30)
-    shot.cut(27.2, 29.4, (0.0, -1.0, 4.5), H + V((0, 0, 1.6)), lens=36)
-    shot.cut(29.4, 32.0, (4.4, -3.6, 4.2), M1 + V((0, 0, 0.8)), lens=34)
+    shot.cut(21.4, 23.4, (-1.4, -3.2, 4.9), H + V((0, 0, 1.3)), lens=34)
+    shot.cut(23.4, 27.2, (-3.2, -3.8, 4.9), lambda t: V((DUMMY.x * 0.5 + D.x * 0.5, DUMMY.y * 0.5 + D.y * 0.5, WALL_Z + 0.7 + 0.25 * ramp(t, 24.4, 26))), lens=30)
+    shot.cut(27.2, 29.4, (-1.0, -2.8, 4.9), H + V((0, 0, 1.3)), lens=36)
+    shot.cut(29.4, 32.0, (5.6, -4.8, 5.4), M1 + V((0, 0, 0.9)), lens=30)
 
 
 def shot_workshop(shot):
@@ -1896,11 +1896,11 @@ def shot_workshop(shot):
         shot.poof(p1 + V((0.3 * i - 0.3, 0, -0.2)), 10.4 + 0.15 * i, count=14, size=0.35, reach=1.6, colour=c)
     shot.camera(lambda t: V((0.3 * math.sin(0.2 * t), -2.4, 2.0)), (0, 3.0, 1.1), lens=26)
     shot.cut(1.0, 5.0, (0.6, 1.5, 1.3), M + V((0, 0, 0.75)), lens=38)
-    shot.cut(5.0, 9.4, (-0.4, 0.2, 1.2), (1.3, 2.85, 1.05), lens=36)
-    shot.cut(11.4, 15.0, (3.0, 3.5, 1.7), Hn + V((0, 0, 1.4)), lens=36)
+    shot.cut(5.0, 9.4, (-0.8, -1.4, 1.6), (0.9, 2.4, 1.0), lens=30)
+    shot.cut(11.4, 15.0, (3.4, -1.0, 1.8), Hn + V((0, 0, 1.3)), lens=32)
     shot.cut(15.0, 21.0, (-2.4, 0.8, 1.4), (-0.8, 2.9, 1.0), lens=34)
-    shot.cut(21.0, 26.8, (1.0, -0.6, 1.7), lambda t: b_path.at(t) + V((0, 0, 1.4)), lens=32)
-    shot.cut(26.8, 30.0, (2.9, 3.4, 1.8), Hn + V((0, 0, 1.5)), lens=36)
+    shot.cut(21.0, 26.8, (3.4, -2.2, 1.8), lambda t: b_path.at(t) + V((0, 0, 1.3)), lens=28)
+    shot.cut(26.8, 30.0, (-0.6, -1.2, 1.7), Hn + V((0.3, 0, 1.3)), lens=32)
     shot.label("THE WORKSHOP", (0, 3.0, 2.6), 0.5, 3.5, character=True)
 
 
@@ -1982,9 +1982,9 @@ def shot_rooftops(shot):
     wc = lambda t: w_paths[0].at(t)
     shot.camera(lambda t: wc(t) + V((-3.0, -9.5, 3.0 + ROOF)), lambda t: V((wc(t).x + 2.5, 0, ROOF + 1.0)), lens=28)
     shot.cut(6.0, 12.0, lambda t: d_path.at(t) + V((-2.5, -7.5, ROOF + 2.4)), lambda t: d_path.at(t) + V((3.0, 0.6, ROOF + 0.9)), lens=28)
-    shot.cut(12.0, 15.0, (6.8, -3.6, ROOF + 0.9), (3.6, -0.3, ROOF + 0.6), lens=32)
+    shot.cut(12.0, 15.0, (8.5, -5.5, ROOF + 2.6), (3.2, -0.2, ROOF + 0.8), lens=32)
     shot.cut(15.0, 18.4, (6.0, -11.5, ROOF + 2.8), (6.0, 0, ROOF + 1.8), lens=28)
-    shot.cut(18.4, 24.0, lambda t: m_path.at(t) + V((-1.0, -6.0, ROOF + 1.6)), lambda t: m_path.at(t) + V((3.5, 0, ROOF + 0.7)), lens=28)
+    shot.cut(18.4, 24.0, lambda t: m_path.at(t) + V((-2.0, -6.0, ROOF + 3.2)), lambda t: m_path.at(t) + V((2.5, 0, ROOF + 0.6)), lens=28)
     shot.cut(24.0, 29.0, (56.0, -11.0, ROOF + 2.6), lambda t: V((wc(t).x, 0, roof_z(wc(t).x) + 1.0)), lens=30)
     shot.cut(29.0, 32.0, (44.0, -22.0, ROOF + 9.0), (62.0, 0, ROOF - 2.0), lens=30)
 
@@ -2088,10 +2088,10 @@ def shot_ambush(shot):
                   colour=(YELLOW, YELLOW, RED, YELLOW)[i])
     shot.camera(lambda t: up(dp)(t) + V((2.4, -5.2, 2.2)), lambda t: up(hp)(t) + V((0.6, 2.0, 0.8)), lens=28)
     shot.cut(6.0, 10.0, (0.0, -7.5, 3.2), (0, 2.2, 2.0), lens=24)
-    shot.cut(10.0, 13.8, (-4.6, -2.4, 1.7), (-2.0, 2.2, 1.1), lens=30)
+    shot.cut(10.0, 13.8, (-1.5, -5.0, 2.6), (-2.0, 1.8, 1.1), lens=30)
     shot.cut(13.8, 17.6, (2.6, -2.4, 1.3), (1.0, 1.8, 0.9), lens=30)
     shot.cut(17.6, 22.6, (2.6, -3.0, 0.9), (2.4, 1.0, 0.6), lens=30)
-    shot.cut(22.6, 25.6, (-0.6, -2.2, 1.6), (-1.2, 0.8, 1.5), lens=36)
+    shot.cut(22.6, 25.6, (0.4, -5.2, 2.1), (-0.9, 0.8, 1.4), lens=32)
     shot.cut(25.6, 32.0, (0.2, -5.6, 2.0), (0.2, 2.5, 1.6), lens=28)
     shot.label("THE TEMPLE GATE", (0, GATE_Y, 6.2), 1.0, 5.5, character=True)
 
@@ -2178,12 +2178,12 @@ def shot_capture(shot):
                                      (arm(pose, "R", fwd=1.0, bend=1.3) if w is mei and t > 22 else None) or pose))
     mei_tablet(mei)
     shot.camera(lambda t: V((6.5 - 1.5 * ramp(t, 0, 5), 2.6, 1.4)), (1.0, -6.5, 0.2), lens=28)
-    shot.cut(3.4, 7.0, (2.8, -2.6, 0.7), (1.0, -5.4, 0.3), lens=35)
+    shot.cut(3.4, 7.0, (3.6, -1.2, 1.5), (1.0, -5.4, 0.9), lens=32)
     shot.cut(7.0, 10.0, (-1.4, -1.8, 0.8), lambda t: j_at(t).lerp(V((-0.6, -6.0, 0.4)), 0.5), lens=30)
     shot.cut(10.0, 12.6, (1.2, -3.2, 1.8), (1.6, -10.6, 1.4), lens=26)
-    shot.cut(12.6, 15.4, (3.0, -6.0, 2.2), B + V((0, 0, 2.0)), lens=28)
+    shot.cut(12.6, 15.4, (-1.6, -13.8, 2.2), B + V((0, 0, 2.7)), lens=24)
     shot.cut(15.4, 18.6, (1.0, -1.0, 3.2), (1.6, -10.0, 1.6), lens=24)
-    shot.cut(18.6, 26.0, (-1.0, -3.4, 2.2), (-1.2, -10.8, 1.3), lens=26)
+    shot.cut(18.6, 26.0, (2.5, 0.5, 3.4), (-0.5, -10.0, 1.5), lens=24)
     shot.cut(26.0, 30.0, (-1.2, -7.6, 1.5), lambda t: V((-2.6, -11.0, 1.9)).lerp(C + V((0, 0, 1.4)), ramp(t, 28.0, 29.0)), lens=32)
     shot.label("GRANDMA BAO", B + V((0, 0, 2.8)), 12.8, 15.4, character=True)
 
