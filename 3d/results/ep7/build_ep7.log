@@ -1,0 +1,193 @@
+set ARENA
+set SWAMP
+set BRIDGE
+set BACK
+cast 0 9
+slime king eyes 2 brows 2
+separate arena_exit 29
+obstacles (0, 0, 0) 87
+resolve arena_exit 7
+separate arena_exit 24
+direct arena_exit hold 0 kept as written
+direct arena_exit hold 1 kept as written
+direct arena_exit hold 2 kept as written
+shot arena_exit 1 336
+obstacles (300, 0, 0) 101
+direct swamp_edge hold 0 kept as written
+direct swamp_edge hold 1 kept as written
+direct swamp_edge hold 2 kept as written
+direct swamp_edge hold 3 kept as written
+direct swamp_edge hold 4 kept as written
+shot swamp_edge 337 816
+separate scout 16
+resolve scout 1
+separate scout 16
+direct scout hold 0 kept as written
+direct scout hold 1 kept as written
+direct scout hold 2 kept as written
+direct scout hold 3 kept as written
+direct scout hold 4 kept as written
+shot scout 817 1296
+resolve stones 1
+direct stones hold 0 kept as written
+direct stones hold 1 kept as written
+direct stones hold 2 kept as written
+direct stones hold 3 kept as written
+direct stones hold 4 kept as written
+direct stones hold 5 kept as written
+shot stones 1297 1872
+direct show_off hold 0 kept as written
+direct show_off hold 1 kept as written
+direct show_off hold 2 kept as written
+direct show_off hold 3 kept as written
+direct show_off hold 4 kept as written
+direct show_off hold 5 kept as written
+shot show_off 1873 2400
+resolve rescue 2
+direct rescue hold 0 kept as written
+direct rescue hold 1 kept as written
+direct rescue hold 2 kept as written
+direct rescue hold 3 kept as written
+direct rescue hold 4 kept as written
+direct rescue hold 5 kept as written
+direct rescue hold 6 kept as written
+shot rescue 2401 2880
+direct crates hold 0 kept as written
+direct crates hold 1 kept as written
+direct crates hold 2 kept as written
+direct crates hold 3 kept as written
+shot crates 2881 3312
+direct glitch_watch hold 0 kept as written
+direct glitch_watch hold 1 kept as written
+direct glitch_watch hold 2 kept as written
+direct glitch_watch hold 3 kept as written
+shot glitch_watch 3313 3744
+direct glitch_talk hold 0 kept as written
+direct glitch_talk hold 1 kept as written
+direct glitch_talk hold 2 kept as written
+direct glitch_talk hold 3 kept as written
+direct glitch_talk hold 4 kept as written
+shot glitch_talk 3745 4272
+direct rejoin hold 0 kept as written
+direct rejoin hold 1 kept as written
+direct rejoin hold 2 kept as written
+direct rejoin hold 3 kept as written
+direct rejoin hold 4 kept as written
+shot rejoin 4273 4704
+direct fog_patch hold 0 kept as written
+direct fog_patch hold 1 kept as written
+direct fog_patch hold 2 kept as written
+direct fog_patch hold 3 kept as written
+direct fog_patch hold 4 kept as written
+shot fog_patch 4705 5232
+direct far_side hold 0 kept as written
+direct far_side hold 1 kept as written
+direct far_side hold 2 kept as written
+direct far_side hold 3 kept as written
+direct far_side hold 4 kept as written
+shot far_side 5233 5712
+obstacles (600, 0, 0) 30
+direct bridge_view hold 0 kept as written
+direct bridge_view hold 1 kept as written
+direct bridge_view hold 2 kept as written
+direct bridge_view hold 3 kept as written
+direct bridge_view hold 4 kept as written
+shot bridge_view 5713 6144
+direct king_rises hold 0 kept as written
+direct king_rises hold 1 kept as written
+direct king_rises hold 2 kept as written
+shot king_rises 6145 6480
+direct king hold 0 kept as written
+direct king hold 1 kept as written
+direct king hold 2 kept as written
+direct king hold 3 kept as written
+direct king hold 4 kept as written
+shot king 6481 7008
+direct plead hold 0 kept as written
+direct plead hold 1 kept as written
+direct plead hold 2 kept as written
+direct plead hold 3 kept as written
+shot plead 7009 7488
+direct slam hold 0 kept as written
+direct slam hold 1 kept as written
+direct slam hold 2 kept as written
+direct slam hold 3 kept as written
+direct slam hold 4 kept as written
+shot slam 7489 8016
+resolve wave 3
+direct wave hold 0 kept as written
+direct wave hold 1 kept as written
+direct wave hold 2 kept as written
+direct wave hold 3 kept as written
+direct wave hold 4 kept as written
+shot wave 8017 8544
+direct charge hold 0 kept as written
+direct charge hold 1 kept as written
+direct charge hold 2 kept as written
+direct charge hold 3 kept as written
+direct charge hold 4 kept as written
+direct charge hold 5 kept as written
+direct charge hold 6 kept as written
+shot charge 8545 9072
+direct plan hold 0 kept as written
+direct plan hold 1 kept as written
+direct plan hold 2 kept as written
+direct plan hold 3 kept as written
+direct plan hold 4 kept as written
+direct plan hold 5 kept as written
+shot plan 9073 9552
+direct dagon_fire hold 0 kept as written
+direct dagon_fire hold 1 kept as written
+direct dagon_fire hold 2 kept as written
+direct dagon_fire hold 3 kept as written
+direct dagon_fire hold 4 kept as written
+shot dagon_fire 9553 10032
+direct crown hold 0 kept as written
+direct crown hold 1 kept as written
+direct crown hold 2 kept as written
+direct crown hold 3 kept as written
+direct crown hold 4 kept as written
+direct crown hold 5 kept as written
+shot crown 10033 10560
+resolve heal 1
+direct heal hold 0 kept as written
+direct heal hold 1 kept as written
+direct heal hold 2 kept as written
+direct heal hold 3 kept as written
+direct heal hold 4 kept as written
+direct heal hold 5 kept as written
+shot heal 10561 11040
+direct apology hold 0 kept as written
+direct apology hold 1 kept as written
+direct apology hold 2 kept as written
+direct apology hold 3 kept as written
+direct apology hold 4 kept as written
+direct apology hold 5 kept as written
+direct apology hold 6 kept as written
+shot apology 11041 11664
+separate crossing 6
+resolve crossing 8
+separate crossing 4
+direct crossing hold 0 kept as written
+direct crossing hold 1 kept as written
+direct crossing hold 2 kept as written
+direct crossing hold 3 kept as written
+shot crossing 11665 12144
+separate collapse 8
+resolve collapse 2
+separate collapse 8
+direct collapse hold 0 kept as written
+direct collapse hold 1 kept as written
+direct collapse hold 2 kept as written
+direct collapse hold 3 kept as written
+direct collapse hold 4 kept as written
+shot collapse 12145 12576
+obstacles (900, 0, 0) 548
+direct landing hold 0 kept as written
+direct landing hold 1 kept as written
+direct landing hold 2 kept as written
+direct landing hold 3 kept as written
+direct landing hold 4 kept as written
+shot landing 12577 12960
+Info: Saved as "gimkit_movie_ep7.blend"
+SAVED /home/user/gimkit_movie/out/gimkit_movie_ep7.blend frames 12960 objects 2612
