@@ -91,6 +91,7 @@ def klass(pose=SIT, typing=False):
     a = {n: seat(i, "type" if typing else pose) for n, i in SEATING.items()}
     a["MsOrtiz"] = Act(5.3, 6.9, So, "stand"); return a
 
+import gk_direct; gk_direct.KEEP |= {("arrival", 1), ("class_play", 0), ("class_play", 3), ("lab_door", 0), ("lab_door", 2)}
 # =================================================================== CHAPTER 1: SCHOOL DAY
 # 1. crane down on the school at dawn; the bus pulls up
 def a():
@@ -108,7 +109,7 @@ def a():
 shot("credits_class", 14, "CLASS", [(0, (0.9, 6.6, 1.6), (6, 4, 0.9), 28), (14, (5.2, 0.9, 1.3), (5, 8, 1.6), 28)], {}, "dawn_in", after=a)
 def a():
     lights(LB["lights"], 30); credit([("directed by", 0.8), ("AARON LIU", 1.3)], 6, 13)
-shot("credits_lab", 14, "LAB", [(0, (2.1, 0.7, 1.6), (4.5, 5, 1.4), 28), (14, (2.9, 1.6, 1.45), (4.8, 5.3, 1.5), 28)], {}, "dawn_in", after=a)
+shot("credits_lab", 14, "LAB", [(0, (2.0, 0.6, 1.6), (4.5, 5, 1.4), 22), (14, (2.4, 1.0, 1.55), (4.7, 5.2, 1.45), 22)], {}, "dawn_in", after=a)
 
 # 5. arrival: Jack plays on the walk in
 A = {"Jack": Act(-15, -12.5, E, "hold").go(0, 5.0, -9.28, -11.1).pose(5.0, "startle").pose(6.0, "stand").face(6.2, So + 0.5).look(11, 15.5, -1.0),
@@ -116,7 +117,7 @@ A = {"Jack": Act(-15, -12.5, E, "hold").go(0, 5.0, -9.28, -11.1).pose(5.0, "star
      "Emma": Act(-22, -13.0, E).go(9.5, 16, -4, -12.7).look(12.5, 14.5, 1.2).pose(13, "wave").pose(14.5, "stand"),
      "Student1": Act(-3, -12.6, E).go(0, 6, 0, -12.4).go(6, 13, 0, -1.5), "Student2": Act(6, -12.7, W_).go(1, 6, 0.8, -12.4).go(6, 14, 0.7, -1.2),
      "Student3": Act(0.4, -8, N).go(0, 7, -0.4, -1.6), "Student4": Act(12, -12.9, W_).go(2, 12, 1.5, -12.5).go(12, 16, 0.9, -8)}
-shot("arrival", 16, "EXT", cut([(0, (-13.5, -14.6, 1.3), (-12.5, -12, 0.9), 30), (5, (-9.5, -14.8, 1.3), (-9.4, -11.6, 0.9), 30), None, (5.03, (-7.6, -13.6, 1.05), (-9.6, -11.5, 0.85), 45), (16, (-7.3, -14.0, 1.05), (-9.8, -11.9, 0.85), 45)]), A, "day",
+shot("arrival", 16, "EXT", cut([(0, (-13.5, -14.6, 1.3), (-12.5, -12, 0.9), 30), (5, (-9.5, -14.8, 1.3), (-9.4, -11.6, 0.9), 30), None, (5.03, (-6.6, -11.45, 1.25), (-9.8, -11.55, 1.0), 40), (16, (-6.8, -11.45, 1.25), (-9.8, -11.55, 1.0), 40)]), A, "day",
      [(2, "WILLIAM", "Jack! Pole!"), (6, "JACK", "Ow. I had a twelve answer streak going."), (9, "WILLIAM", "You play Gimkit on the walk to school?"), (12, "JACK", "The leaderboard doesn't climb itself, William.")],
      after=lambda: hold(X["bus"], "location", (-14, -16.2, 0)))
 
@@ -162,7 +163,7 @@ def a():
         glowk(p, 0, 0.6); glowk(p, 8.4, 0.6); glowk(p, 8.6, 6.0 if i == 1 else 0.1); glowk(p, 12, 6.0 if i == 1 else 0.1); glowk(p, 13, 0.6)
     for i, b in enumerate(AR["bolts"]):
         for f in range(ST.f0, ST.f1 + 1, 6): keyv(b, "rotation_euler", f, (0, 0, (f - ST.f0) * 0.12 + i))
-shot("game_cut1", 18, "ARENA", cut([(0, (0, -11, 5.5), (0, 3, 2.2), 28), (8, (3, -8, 3.2), (-0.5, 3, 1.6), 28), None, (8.03, (-4.5, 0.2, 0.8), (-1.2, 2.6, 0.45), 35), (10.5, (-4.2, 0.0, 0.8), (-1.2, 2.6, 0.5), 35), None,
+shot("game_cut1", 18, "ARENA", cut([(0, (0, -11, 5.5), (0, 3, 2.2), 28), (10.5, (3, -8, 3.2), (-0.5, 3, 1.6), 28), None,
                                   (10.53, (2.4, -5.6, 1.3), (5.9, -2.0, 0.7), 30), (18, (2.0, -6.0, 1.4), (5.8, -2.0, 0.7), 30)]), A, "game",
      [(1, "QUIZ", "Question one! What gas do plants breathe in?"), (6, "QUIZ", "Correct! Plus one hundred energy!"), (11, "JACK", "Speed upgrade. Buy. Buy. Buy."), (15, "QUIZ", "Finx Queen takes the lead!")], who=dict(QUIZ="QuizmasterQ", JACK="Rocketeer"), after=a)
 
@@ -172,8 +173,8 @@ A["Jack"].look(0.8, 4, -0.5).pose(19, "sit_cheer").pose(21.5, "type"); A["Willia
 A["Tyler"] = seat(3, "sit_slump"); A["Tyler"].look(14.5, 17, 0.6)
 for n in STUD[:4]: A[n].pose(17.2, "sit_cheer").pose(18.6, "type")
 def a(): lights(CL["lights"], 140); screens(1.6)
-shot("class_play", 28, "CLASS", cut([(0, (5.0, 5.6, 0.95), (5.0, 3.1, 0.72), 40), (7.6, (5.2, 5.7, 0.95), (5.0, 3.1, 0.72), 40), None, (7.63, (2.6, 6.6, 0.9), (4.0, 4.9, 0.72), 50), (10.8, (2.7, 6.5, 0.9), (4.0, 4.9, 0.72), 50), None,
-                                   (10.83, (9.4, 3.6, 1.2), (8.0, 1.4, 0.7), 35), (18.6, (9.5, 3.2, 1.2), (8.0, 1.5, 0.7), 35), None, (18.63, (5.0, 5.3, 0.9), (5.0, 3.1, 0.72), 45), (28, (5.0, 5.0, 0.9), (5.0, 3.1, 0.72), 45)]), A, "indoor",
+shot("class_play", 28, "CLASS", cut([(0, (5.0, 4.75, 1.0), (5.0, 3.15, 0.82), 26), (7.6, (5.0, 4.65, 1.0), (5.0, 3.15, 0.82), 26), None, (7.63, (2.9, 6.5, 1.35), (4.0, 4.9, 1.0), 50), (10.8, (3.0, 6.4, 1.35), (4.0, 4.9, 1.0), 50), None,
+                                   (10.83, (6.6, 5.4, 1.5), (8.4, 3.0, 1.0), 30), (18.6, (6.7, 5.3, 1.5), (8.4, 2.9, 1.0), 30), None, (18.63, (4.6, 4.75, 1.1), (4.1, 3.15, 0.88), 30), (28, (4.7, 4.6, 1.1), (4.3, 3.15, 0.88), 30)]), A, "indoor",
      [(1, "JACK", "Who is Finx Queen? They are destroying me."), (5, "WILLIAM", "Statistically, someone in this room."), (8, "EMMA", "Come on, come on."), (11, "TYLER", "This game is for babies."),
       (14, "ORTIZ", "Tyler, you are in last place."), (19, "JACK", "Okay. Double energy. All in."), (23, "WILLIAM", "That is a terrible investment.")], after=a)
 
@@ -192,7 +193,7 @@ def a():
         flag_text(SETS["ARENA"][0], q, (0, 5.55, 3.85), 0.4, (1, 1, 1), (N, 0, 0), t0, t1); flag_text(SETS["ARENA"][0], sub, (0, 5.55, 3.0), 0.25, (1.0, 0.9, 0.4), (N, 0, 0), t0, t1)
     for i, p in enumerate(AR["pads"]): glowk(p, 0, 0.6); glowk(p, 7.4, 0.6); glowk(p, 7.6, 6.0 if i == 2 else 0.1); glowk(p, 16, 6.0 if i == 2 else 0.1)
     pix(12.5, 15.5)
-shot("game_cut2", 16, "ARENA", cut([(0, (-6, -8, 3.5), (0.5, 3, 2.0), 28), (7, (-2, -6, 2.0), (1.2, 2.8, 1.0), 28), None, (7.03, (3.6, 0.4, 0.7), (1.2, 2.6, 0.45), 35), (12, (3.3, 0.2, 0.7), (1.2, 2.6, 0.5), 35), None,
+shot("game_cut2", 16, "ARENA", cut([(0, (-6, -8, 3.5), (0.5, 3, 2.0), 28), (12, (-2, -6, 2.0), (1.2, 2.8, 1.0), 28), None,
                                   (12.03, (0.5, -1, 2.4), (2.4, 5.6, 4.0), 40), (16, (1.2, 0.5, 2.6), (2.7, 5.6, 4.2), 40)]), A, "game",
      [(1, "QUIZ", "Final question! Winner takes all!"), (9, "QUIZ", "Finx Queen wins!")], who=dict(QUIZ="QuizmasterQ"), after=a)
 
@@ -213,7 +214,7 @@ A = {"Jack": Act(23.3, 2.1, N, "think").pose(4, "stand").face(12.6, E * 0.3).pos
      "Emma": Act(22.3, 2.4, N * 0.8, "stand").face(8.2, E * 0.4).face(12.8, E * 0.1).face(22.6, N * 0.2).pose(22.8, "reach").pose(24.5, "stand"),
      "Tyler": Act(31, 1.6, W_).go(8.5, 12.2, 26.0, 1.9).pose(12.3, "cross").pose(17, "point").pose(22, "cross").go(26.5, 30, 31, 1.4),
      "Student2": Act(3, 2.6, E).go(0, 30, 20, 2.9), "Student6": Act(8, 1.0, E).go(4, 28, 19, 0.9)}
-shot("lunch_dare", 30, "HALL", cut([(0, (23.6, 0.5, 1.15), (23.8, 3.6, 1.35), 28), (8, (23.4, 0.4, 1.1), (23.8, 3.6, 1.2), 28), None, (8.03, (21.6, 3.1, 1.05), (24.6, 1.9, 0.9), 35), (21.5, (21.3, 3.15, 1.05), (24.8, 1.9, 0.9), 35), None,
+shot("lunch_dare", 30, "HALL", cut([(0, (23.6, 0.5, 1.15), (23.8, 3.6, 1.35), 28), (8, (23.4, 0.4, 1.1), (23.8, 3.6, 1.2), 28), None, (8.03, (24.9, 1.0, 1.1), (28.5, 1.75, 1.1), 40), (12.6, (24.7, 1.0, 1.1), (27.0, 1.85, 1.1), 40), None, (12.63, (25.7, 3.25, 1.25), (23.3, 2.1, 1.05), 28), (21.5, (25.5, 3.25, 1.22), (23.3, 2.15, 1.05), 28), None,
                                   (21.53, (24.6, 3.2, 0.95), (23.0, 2.1, 0.85), 50), (30, (24.5, 3.25, 0.95), (23.2, 2.1, 0.85), 50)]), A, "indoor",
      [(1, "JACK", "Lab twelve. Why is it off limits?"), (4, "WILLIAM", "Because of the sign that says keep out."), (8, "EMMA", "I heard Ms. Ortiz is building something in there. For the game."), (12, "TYLER", "Bet you are too chicken to look."),
       (15, "JACK", "Am not."), (17, "TYLER", "Then go in. Tonight, after science club. Or you are a chicken forever."), (23, "EMMA", "Jack, don't."), (24, "JACK", "Deal."), (26, "WILLIAM", "Why do I already know I am coming too.")],
@@ -234,7 +235,7 @@ shot("afternoon", 14, "CLASS", cut([(0, (4.6, 3.6, 1.3), (7.4, 5.8, 1.25), 35), 
 def a():
     hold(X["bus"], "location", (70, -16.2, 0)); at(X["bus"], "location", 0, (-14, -16.2, 0)); at(X["bus"], "location", 1.5, (-12, -16.2, 0)); at(X["bus"], "location", 9, (60, -16.2, 0))
     for o in X["win_glow"]: glowk(o, 0, 8); glowk(o, 12, 8)
-shot("dusk_ext", 12, "EXT", [(0, (11.5, -14.0, 1.4), (4, -4, 3.2), 30), (12, (12.0, -14.3, 1.3), (3, -2, 4.0), 30)],
+shot("dusk_ext", 12, "EXT", [(0, (3.9, -16.95, 1.35), (3.5, -7, 2.9), 30), (12, (3.3, -17.4, 1.3), (3.0, -7.4, 3.0), 30)],
      {"Tyler": Act(8.6, -12.9, N * 1.3, "cross").pose(3, "stand").pose(7.5, "shrug").go(9, 12, 16, -12.8)}, "dusk", [(3, "TYLER", "No way they actually do it.")], after=a)
 
 # 15. sneaking down the dark hall
@@ -258,13 +259,13 @@ def a():
     for t, c in ((0, (1, 0.05, 0.05, 1)), (13.2, (1, 0.05, 0.05, 1)), (13.3, (0.05, 1, 0.1, 1)), (20, (0.05, 1, 0.1, 1))):
         for k in ("Emission Color", "Base Color"): b.inputs[k].default_value = c; b.inputs[k].keyframe_insert("default_value", frame=ST.fr(t))
     hold(HL["lab_door"], "rotation_euler", (0, 0, 0)); at(HL["lab_door"], "rotation_euler", 13.6, (0, 0, 0)); at(HL["lab_door"], "rotation_euler", 15.2, (0, 0, 1.35)); keyv(HL["lab_door"], "rotation_euler", ST.f1, (0, 0, 1.35))
-shot("lab_door", 20, "HALL", cut([(0, (23.9, 0.8, 1.0), (24.2, 3.6, 1.1), 30), (10, (24.0, 1.0, 1.0), (24.3, 3.6, 1.1), 30), None, (10.03, (24.2, 2.5, 1.05), (24.85, 3.55, 1.25), 50), (13.5, (24.25, 2.55, 1.05), (24.85, 3.55, 1.25), 50), None,
-                                 (13.53, (25.6, 1.3, 1.0), (23.8, 3.0, 0.9), 32), (20, (25.4, 1.2, 1.0), (23.8, 3.0, 0.9), 32)]), A, "night",
+shot("lab_door", 20, "HALL", cut([(0, (24.0, 0.6, 1.15), (24.1, 3.6, 1.1), 28), (10, (24.0, 0.9, 1.15), (24.1, 3.6, 1.1), 28), None, (10.03, (25.9, 3.25, 1.25), (24.75, 3.2, 1.15), 45), (14.6, (25.8, 3.25, 1.25), (24.75, 3.2, 1.15), 45), None,
+                                 (14.63, (24.0, 5.4, 1.15), (24.1, 2.6, 1.0), 28), (20, (24.0, 5.0, 1.15), (24.1, 2.6, 1.0), 28)]), A, "night",
      [(1, "JACK", "Locked. It has a keypad."), (3, "WILLIAM", "Four digits. Ten thousand combinations. At two seconds each, that is five and a half hours."), (10, "EMMA", "Or it is her join code from class. Four, eight, two, nine."),
       (15, "JACK", "You remembered that?"), (17, "EMMA", "Finx Queen remembers everything.")], after=a)
 
 # 17. the lab
-def lab_night(mon=1.2, mon1=None, room=0.0, moon=4500):
+def lab_night(mon=1.2, mon1=None, room=22.0, moon=4500):
     lights(LB["lights"], room); lights([LB["moon"]], moon)
     for m_ in LB["monitors"]: glowk(m_, 0, mon); ekey(own(m_), ST.f1, mon if mon1 is None else mon1)
     for f in (ST.f0, ST.f1): keyv(LB["door"], "rotation_euler", f, (0, 0, 1.35))
