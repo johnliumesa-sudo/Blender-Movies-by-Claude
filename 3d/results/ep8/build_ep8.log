@@ -1,0 +1,55 @@
+set BACK
+set MODES
+cast 0 13
+obstacles (0, 0, 0) 548
+shot cog_where 1 432
+resolve mode_portal 3
+shot mode_portal 433 768
+obstacles (300, 0, 0) 42
+shot tag_intro 769 1248
+separate tag_run 62
+resolve tag_run 51
+separate tag_run 20
+separate tag_run 20
+shot tag_run 1249 1872
+separate tag_trick 12
+resolve tag_trick 2
+separate tag_trick 8
+separate tag_trick 8
+shot tag_trick 1873 2400
+shot tag_win 2401 2784
+shot snap1 2785 3264
+shot flag_intro 3265 3744
+separate flag_run 48
+resolve flag_run 11
+separate flag_run 48
+separate flag_run 48
+shot flag_run 3745 4416
+separate flag_carry 20
+resolve flag_carry 1
+separate flag_carry 16
+separate flag_carry 16
+shot flag_carry 4417 4992
+shot flag_win 4993 5424
+resolve snap2 1
+shot snap2 5425 5952
+shot glitch_appears 5953 6480
+shot replay 6481 7104
+shot heard 7105 7584
+resolve jack_runs 1
+shot jack_runs 7585 8016
+resolve lava_climb 2
+shot lava_climb 8017 8640
+shot lava_slip 8641 9120
+resolve lava_top 4
+shot lava_top 9121 9552
+shot snow_intro 9553 9984
+resolve snow_fight 22
+shot snow_fight 9985 10608
+shot snow_win 10609 11040
+shot sprocket_cog 11041 11568
+shot regroup 11569 12048
+shot apart 12049 12528
+shot core_light 12529 12960
+Info: Saved as "gimkit_movie_ep8.blend"
+SAVED /home/user/gimkit_movie/out/gimkit_movie_ep8.blend frames 12960 objects 1990
