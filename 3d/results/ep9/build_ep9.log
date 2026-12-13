@@ -1,0 +1,75 @@
+set BACK
+set CORE
+set LAB
+set CLASS
+cast 4 43
+separate toward 8
+obstacles (0, 0, 0) 548
+resolve toward 15
+shot toward 1 384
+obstacles (300, 0, 0) 14
+shot core_enter 385 864
+shot heart 865 1296
+shot golem_wakes 1297 1776
+shot golem_speaks 1777 2304
+resolve slam 5
+shot slam 2305 2880
+separate shield_breaks 12
+resolve shield_breaks 2
+separate shield_breaks 4
+separate shield_breaks 4
+shot shield_breaks 2881 3360
+separate jack_owns 28
+resolve jack_owns 4
+separate jack_owns 28
+separate jack_owns 28
+shot jack_owns 3361 3984
+resolve pets_turn 2
+shot pets_turn 3985 4560
+shot virus 4561 5088
+resolve cog 4
+shot cog 5089 5664
+shot quiet_wins 5665 6144
+shot need_noise 6145 6480
+separate town_arrives 11
+resolve town_arrives 4
+separate town_arrives 12
+separate town_arrives 12
+shot town_arrives 6481 7056
+separate answers 18
+separate answers 16
+separate answers 16
+shot answers 7057 7680
+separate purge 18
+separate purge 16
+separate purge 16
+shot purge 7681 8208
+separate colour_back 18
+separate colour_back 16
+separate colour_back 16
+shot colour_back 8209 8688
+separate cog_back 18
+separate cog_back 16
+separate cog_back 16
+shot cog_back 8689 9216
+separate ring_opens 18
+separate ring_opens 16
+separate ring_opens 16
+shot ring_opens 9217 9648
+shot goodbyes 9649 10272
+separate pets_bye 4
+separate pets_bye 4
+separate pets_bye 4
+shot pets_bye 10273 10800
+separate through 26
+resolve through 2
+separate through 20
+separate through 20
+shot through 10801 11184
+obstacles (600, 0, 0) 79
+shot lab 11185 11712
+obstacles (900, 0, 0) 158
+shot stinger 11713 12192
+shot end_credits 12193 12960
+Info: Saved as "gimkit_movie_ep9.blend"
+SAVED /home/user/gimkit_movie/out/gimkit_movie_ep9.blend frames 12960 objects 6164
