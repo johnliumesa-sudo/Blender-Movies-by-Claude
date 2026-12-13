@@ -1,0 +1,76 @@
+set TOWN
+set LEGEND
+set HOME
+cast 0 47
+obstacles (0, 0, 0) 797
+shot fountain 1 528
+shot legend_island 529 1008
+shot legend_players 1009 1536
+shot legend_storm 1537 2064
+shot legend_lock 2065 2592
+shot legend_after 2593 3072
+shot warning 3073 3648
+direct walk_home hold 0 (0.0-2.5s): 0.23 -> 0.84 aim=0 turn=1.5 up=0.00 dist=0.75
+direct walk_home hold 1 (2.5-4.5s): 0.40 -> 0.90 aim=0 turn=0.6 up=0.45 dist=1.00
+direct walk_home hold 2 (4.5-6.5s): 0.58 -> 0.94 aim=0 turn=-1.0 up=0.00 dist=1.00
+direct walk_home hold 3 (6.5-9.2s): 0.30 -> 0.78 aim=0 turn=1.5 up=0.00 dist=0.75
+direct walk_home hold 4 (9.2-12.8s): 0.60 -> 0.94 aim=0 turn=-0.3 up=0.00 dist=1.35
+direct walk_home hold 5 (12.8-16.4s): 0.33 -> 0.97 aim=0 turn=0.3 up=0.00 dist=1.35
+direct walk_home hold 6 (16.4-19.8s): -0.63 -> 0.86 aim=0 turn=1.5 up=0.00 dist=0.75
+shot walk_home 3649 4128
+separate cocoa 30
+obstacles (600, 0, 0) 63
+resolve cocoa 4
+VIEW cocoa 0.0-4.7 Mama,Pops,Dot,JackGim,WilliamGim,EmmaGim pen=0.60 ang=0.60
+VIEW cocoa 4.7-9.0 Pops pen=0.90 ang=2.74
+VIEW cocoa 9.0-13.2 Mama pen=0.90 ang=0.40
+VIEW cocoa 17.2-20.4 Pops pen=0.90 ang=2.74
+VIEW cocoa 20.4-24.0 Mama pen=0.90 ang=0.40
+separate cocoa 24
+shot cocoa 4129 4704
+shot bunks 4705 5184
+resolve slip_out 1
+shot slip_out 5185 5520
+direct cant_sleep hold 0 (0.0-3.0s): 0.43 -> 0.95 aim=0 turn=1.0 up=0.00 dist=0.75
+direct cant_sleep hold 1 (3.0-9.4s): 0.67 -> 0.99 aim=0 turn=0.3 up=0.00 dist=1.00
+direct cant_sleep hold 2 (9.4-12.4s): 0.58 -> 0.95 aim=1 turn=0.3 up=0.00 dist=1.00
+shot cant_sleep 5521 6144
+direct edge_night hold 0 (0.0-14.0s): -0.28 -> 0.99 aim=0 turn=-0.3 up=0.00 dist=1.00
+shot edge_night 6145 6480
+VIEW patrol 8.4-14.2 OfficerPing pen=0.50 ang=0.70
+shot patrol 6481 6960
+shot fog_creeps 6961 7440
+VIEW grey 0.0-4.1 Towngim3 pen=2.26 ang=-1.72
+VIEW grey 4.1-8.2 Towngim3 pen=1.68 ang=0.75
+VIEW grey 13.5-20.0 Towngim3 pen=1.44 ang=2.89
+shot grey 7441 7920
+resolve lurch 13
+shot lurch 7921 8304
+resolve alarm 2
+VIEW alarm 0.0-5.7 JackGim,WilliamGim,EmmaGim,Dot,Mama,Pops pen=0.84 ang=0.50
+shot alarm 8305 8832
+resolve the_line 1
+VIEW the_line 0.0-4.4 OfficerPing,JackGim,WilliamGim,EmmaGim pen=0.73 ang=-1.82
+shot the_line 8833 9360
+separate doc 4
+resolve doc 2
+separate doc 4
+shot doc 9361 9888
+VIEW cog 0.0-5.8 Sprocket,Glitch,JackGim pen=0.60 ang=-3.17
+shot cog 9889 10416
+separate drag_back 26
+resolve drag_back 7
+VIEW drag_back 4.0-7.6 Sprocket pen=0.44 ang=-3.44
+separate drag_back 12
+shot drag_back 10417 10800
+VIEW town_wakes 10.0-15.0 Astro,Orbit,Glorb,Rocketeer pen=1.30 ang=0.50
+shot town_wakes 10801 11160
+VIEW mayor_panic 17.3-22.0 Sprocket pen=0.70 ang=-2.74
+shot mayor_panic 11161 11688
+shot truth 11689 12216
+separate dawn_meeting 196
+resolve dawn_meeting 18
+separate dawn_meeting 181
+shot dawn_meeting 12217 12960
+Info: Saved as "gimkit_movie_ep4.blend"
+SAVED /home/user/gimkit_movie/out/gimkit_movie_ep4.blend frames 12960 objects 2222
