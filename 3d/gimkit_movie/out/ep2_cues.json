@@ -1,0 +1,816 @@
+{
+ "shots": [
+  [
+   "peek",
+   14
+  ],
+  [
+   "caught",
+   22
+  ],
+  [
+   "gate",
+   24
+  ],
+  [
+   "town_reveal",
+   36
+  ],
+  [
+   "street_walk",
+   44
+  ],
+  [
+   "mayor",
+   30
+  ],
+  [
+   "coinz",
+   26
+  ],
+  [
+   "empty",
+   20
+  ],
+  [
+   "dot",
+   28
+  ],
+  [
+   "diner",
+   80
+  ],
+  [
+   "nana",
+   20
+  ],
+  [
+   "walk_home",
+   40
+  ],
+  [
+   "home",
+   80
+  ],
+  [
+   "window",
+   40
+  ],
+  [
+   "edge",
+   36
+  ]
+ ],
+ "vo": [
+  [
+   1.0,
+   "JACK",
+   "Okay. Nobody panic.",
+   "peek"
+  ],
+  [
+   4.0,
+   "WILLIAM",
+   "I am panicking in an organised way.",
+   "peek"
+  ],
+  [
+   8.0,
+   "EMMA",
+   "They are leaving. All of them.",
+   "peek"
+  ],
+  [
+   11.0,
+   "JACK",
+   "Then we follow them. Quietly.",
+   "peek"
+  ],
+  [
+   17.0,
+   "SPROCKET",
+   "Late, late, late, late!",
+   "caught"
+  ],
+  [
+   21.0,
+   "SPROCKET",
+   "Hey! New hires? You missed clock out!",
+   "caught"
+  ],
+  [
+   24.0,
+   "JACK",
+   "Uh. Yes. New. Very hired.",
+   "caught"
+  ],
+  [
+   27.0,
+   "SPROCKET",
+   "Where are your game faces?",
+   "caught"
+  ],
+  [
+   29.0,
+   "EMMA",
+   "Our what?",
+   "caught"
+  ],
+  [
+   31.0,
+   "SPROCKET",
+   "Eyebrows! Never mind. Run. The gate closes in two minutes.",
+   "caught"
+  ],
+  [
+   41.0,
+   "SPROCKET",
+   "Punched out. Phew.",
+   "gate"
+  ],
+  [
+   43.0,
+   "WILLIAM",
+   "Clocking out of what?",
+   "gate"
+  ],
+  [
+   45.0,
+   "SPROCKET",
+   "Work! You think we answer trivia all day for fun?",
+   "gate"
+  ],
+  [
+   48.0,
+   "EMMA",
+   "You get paid?",
+   "gate"
+  ],
+  [
+   50.0,
+   "SPROCKET",
+   "In energy. Same as everybody. Come on.",
+   "gate"
+  ],
+  [
+   57.0,
+   "JACK",
+   "Whoa.",
+   "gate"
+  ],
+  [
+   66.0,
+   "SPROCKET",
+   "Welcome to Gimtopia. Home side.",
+   "town_reveal"
+  ],
+  [
+   72.0,
+   "JACK",
+   "There is a whole town.",
+   "town_reveal"
+  ],
+  [
+   76.0,
+   "EMMA",
+   "It is beautiful.",
+   "town_reveal"
+  ],
+  [
+   85.0,
+   "WILLIAM",
+   "It has zoning. And street lamps. Who pays for the street lamps?",
+   "town_reveal"
+  ],
+  [
+   91.0,
+   "SPROCKET",
+   "You three are weird. I like it.",
+   "town_reveal"
+  ],
+  [
+   97.0,
+   "SPROCKET",
+   "Front side is the game. That is work.",
+   "street_walk"
+  ],
+  [
+   101.0,
+   "SPROCKET",
+   "Back side is the props. Also work.",
+   "street_walk"
+  ],
+  [
+   105.0,
+   "SPROCKET",
+   "This side is ours.",
+   "street_walk"
+  ],
+  [
+   109.0,
+   "EMMA",
+   "And the players never see it?",
+   "street_walk"
+  ],
+  [
+   112.0,
+   "SPROCKET",
+   "Players log off, we clock out. Simple.",
+   "street_walk"
+  ],
+  [
+   117.0,
+   "WILLIAM",
+   "So every time a class ends a game.",
+   "street_walk"
+  ],
+  [
+   120.0,
+   "SPROCKET",
+   "Somebody here says, finally, and goes to get a shake.",
+   "street_walk"
+  ],
+  [
+   126.0,
+   "JACK",
+   "Do you get days off?",
+   "street_walk"
+  ],
+  [
+   129.0,
+   "SPROCKET",
+   "Tuesdays. And whenever a teacher forgets the join code.",
+   "street_walk"
+  ],
+  [
+   135.0,
+   "SPROCKET",
+   "Tomorrow is a day off, even. Big one.",
+   "street_walk"
+  ],
+  [
+   141.0,
+   "MAYOR",
+   "Citizens of Gimtopia! Your attention, please!",
+   "mayor"
+  ],
+  [
+   145.0,
+   "MAYOR",
+   "Tomorrow is a day off! The Bolt Festival begins at dawn!",
+   "mayor"
+  ],
+  [
+   152.0,
+   "MAYOR",
+   "There will be games! Which is odd, I know, but these ones are fun!",
+   "mayor"
+  ],
+  [
+   160.0,
+   "SPROCKET",
+   "Mayor Pip. He would rather throw a festival than fix a pothole.",
+   "mayor"
+  ],
+  [
+   165.0,
+   "JACK",
+   "A festival. Okay. Being stuck here is not the worst.",
+   "mayor"
+  ],
+  [
+   171.0,
+   "COINZ",
+   "Closing sale! Speed boots, half off! Shields, two for one!",
+   "coinz"
+  ],
+  [
+   176.0,
+   "JACK",
+   "Speed boots. I will take them.",
+   "coinz"
+  ],
+  [
+   179.0,
+   "COINZ",
+   "Wonderful! That is forty energy.",
+   "coinz"
+  ],
+  [
+   182.0,
+   "JACK",
+   "I have... zero.",
+   "coinz"
+  ],
+  [
+   185.0,
+   "COINZ",
+   "Then you will take a nice free look.",
+   "coinz"
+  ],
+  [
+   188.0,
+   "WILLIAM",
+   "You spent it all on double energy. In class. I told you.",
+   "coinz"
+  ],
+  [
+   192.0,
+   "EMMA",
+   "Wait. What happens to a gim with zero energy?",
+   "coinz"
+  ],
+  [
+   197.0,
+   "SPROCKET",
+   "Zero? You fade. Everybody knows that.",
+   "empty"
+  ],
+  [
+   201.0,
+   "JACK",
+   "Why is the street tilting?",
+   "empty"
+  ],
+  [
+   204.0,
+   "EMMA",
+   "Jack!",
+   "empty"
+  ],
+  [
+   206.0,
+   "SPROCKET",
+   "His energy is at three! When did you last eat?",
+   "empty"
+  ],
+  [
+   209.0,
+   "WILLIAM",
+   "Lunch. In another dimension.",
+   "empty"
+  ],
+  [
+   212.0,
+   "SPROCKET",
+   "Chef Byte's. Now. Move!",
+   "empty"
+  ],
+  [
+   219.0,
+   "DOT",
+   "Mama! It is them! The ones who were watching!",
+   "dot"
+  ],
+  [
+   223.0,
+   "MAMA",
+   "Dot, do not point.",
+   "dot"
+  ],
+  [
+   225.0,
+   "DOT",
+   "They have no game faces. Or any faces. Just the eyes.",
+   "dot"
+  ],
+  [
+   230.0,
+   "MAMA",
+   "You three did not come from the staff room.",
+   "dot"
+  ],
+  [
+   234.0,
+   "EMMA",
+   "No. We are players. We are kids. We fell in.",
+   "dot"
+  ],
+  [
+   238.0,
+   "SPROCKET",
+   "Players?!",
+   "dot"
+  ],
+  [
+   240.0,
+   "MAMA",
+   "Not out here. Inside. All of you.",
+   "dot"
+  ],
+  [
+   246.0,
+   "MAMA",
+   "Chef! Three energy shakes. Fast.",
+   "diner"
+  ],
+  [
+   250.0,
+   "CHEF",
+   "Kitchen is closed. I am off the clock.",
+   "diner"
+  ],
+  [
+   252.0,
+   "DOT",
+   "They are players, Chef!",
+   "diner"
+  ],
+  [
+   254.0,
+   "CHEF",
+   "...Three shakes. On the house.",
+   "diner"
+  ],
+  [
+   258.0,
+   "JACK",
+   "This is the best thing I have ever tasted.",
+   "diner"
+  ],
+  [
+   261.0,
+   "WILLIAM",
+   "My energy counter went up. I have a counter.",
+   "diner"
+  ],
+  [
+   264.0,
+   "CHEF",
+   "Energy is money. Energy is dinner. Energy is you. Do not run out.",
+   "diner"
+  ],
+  [
+   269.0,
+   "EMMA",
+   "There is a machine in a lab at our school. It pulled us in.",
+   "diner"
+  ],
+  [
+   273.0,
+   "JACK",
+   "I may have pressed a button.",
+   "diner"
+  ],
+  [
+   275.0,
+   "EMMA",
+   "He pressed the button.",
+   "diner"
+  ],
+  [
+   282.0,
+   "POPS",
+   "Sprocket said players. I said, Sprocket says a lot of things.",
+   "diner"
+  ],
+  [
+   286.0,
+   "MAMA",
+   "Pops. Look at them.",
+   "diner"
+  ],
+  [
+   288.0,
+   "POPS",
+   "Huh. No game faces.",
+   "diner"
+  ],
+  [
+   291.0,
+   "WILLIAM",
+   "Is there a way back out?",
+   "diner"
+  ],
+  [
+   294.0,
+   "POPS",
+   "A door from the outside. That is only one of Nana Gloop's old stories.",
+   "diner"
+  ],
+  [
+   299.0,
+   "DOT",
+   "The one with the fog!",
+   "diner"
+  ],
+  [
+   301.0,
+   "MAMA",
+   "Not at dinner, Dot.",
+   "diner"
+  ],
+  [
+   304.0,
+   "SPROCKET",
+   "So where do they sleep? The prop room is locked.",
+   "diner"
+  ],
+  [
+   308.0,
+   "MAMA",
+   "They are children. They sleep at our house.",
+   "diner"
+  ],
+  [
+   312.0,
+   "JACK",
+   "Thank you. Really.",
+   "diner"
+  ],
+  [
+   315.0,
+   "CHEF",
+   "And tomorrow they eat breakfast here. Paying customers.",
+   "diner"
+  ],
+  [
+   319.0,
+   "WILLIAM",
+   "We have zero energy.",
+   "diner"
+  ],
+  [
+   321.0,
+   "CHEF",
+   "Then tomorrow you work.",
+   "diner"
+  ],
+  [
+   326.0,
+   "NANA",
+   "And the fog took the old server. Pixel, by pixel, by pixel.",
+   "nana"
+  ],
+  [
+   333.0,
+   "NANA",
+   "Until one small gim found the door.",
+   "nana"
+  ],
+  [
+   337.0,
+   "DOT",
+   "Tell the rest!",
+   "nana"
+  ],
+  [
+   339.0,
+   "NANA",
+   "Tomorrow, little bolt. It is a day off.",
+   "nana"
+  ],
+  [
+   342.0,
+   "JACK",
+   "What fog?",
+   "nana"
+  ],
+  [
+   346.0,
+   "DOT",
+   "Is it true players have fingers?",
+   "walk_home"
+  ],
+  [
+   349.0,
+   "JACK",
+   "Ten of them.",
+   "walk_home"
+  ],
+  [
+   351.0,
+   "DOT",
+   "Gross.",
+   "walk_home"
+  ],
+  [
+   354.0,
+   "DOT",
+   "And you choose the answers? On purpose? Even the wrong ones?",
+   "walk_home"
+  ],
+  [
+   359.0,
+   "JACK",
+   "Especially the wrong ones.",
+   "walk_home"
+  ],
+  [
+   362.0,
+   "DOT",
+   "You are my favourite player.",
+   "walk_home"
+  ],
+  [
+   367.0,
+   "EMMA",
+   "My parents are going to call the police.",
+   "walk_home"
+  ],
+  [
+   370.0,
+   "WILLIAM",
+   "Maybe not. The lab clock said eight forty one when we fell. The server clock says the same.",
+   "walk_home"
+  ],
+  [
+   377.0,
+   "EMMA",
+   "Time is stuck out there?",
+   "walk_home"
+  ],
+  [
+   379.0,
+   "WILLIAM",
+   "Or very slow. I need a pencil. And arms.",
+   "walk_home"
+  ],
+  [
+   385.0,
+   "POPS",
+   "Bolt soup. Mama's recipe. Eat.",
+   "home"
+  ],
+  [
+   389.0,
+   "EMMA",
+   "Thank you for taking us in, Mrs. Dotterson.",
+   "home"
+  ],
+  [
+   393.0,
+   "MAMA",
+   "Mama is fine. Everyone calls me Mama.",
+   "home"
+  ],
+  [
+   397.0,
+   "DOT",
+   "Mama was arena champion! Four seasons!",
+   "home"
+  ],
+  [
+   401.0,
+   "MAMA",
+   "A long time ago, Dot.",
+   "home"
+  ],
+  [
+   404.0,
+   "WILLIAM",
+   "What is a day off like here?",
+   "home"
+  ],
+  [
+   407.0,
+   "POPS",
+   "No players. No questions. The whole server is ours.",
+   "home"
+  ],
+  [
+   411.0,
+   "POPS",
+   "Some of us fish. Some of us nap. The mayor makes a speech.",
+   "home"
+  ],
+  [
+   416.0,
+   "JACK",
+   "Honestly? Being trapped here is not the worst.",
+   "home"
+  ],
+  [
+   420.0,
+   "EMMA",
+   "Jack.",
+   "home"
+  ],
+  [
+   422.0,
+   "JACK",
+   "I said not the worst!",
+   "home"
+  ],
+  [
+   425.0,
+   "MAMA",
+   "Beds. All of you. The door story can wait for morning.",
+   "home"
+  ],
+  [
+   434.0,
+   "DOT",
+   "Good night, players.",
+   "home"
+  ],
+  [
+   438.0,
+   "JACK",
+   "Good night, Dot.",
+   "home"
+  ],
+  [
+   442.0,
+   "WILLIAM",
+   "Two hundred and six. Carry the one.",
+   "home"
+  ],
+  [
+   446.0,
+   "EMMA",
+   "He does math in his sleep.",
+   "home"
+  ],
+  [
+   449.0,
+   "JACK",
+   "He does math in everyone's sleep.",
+   "home"
+  ],
+  [
+   455.0,
+   "MAMA",
+   "Lights out.",
+   "home"
+  ],
+  [
+   469.0,
+   "JACK",
+   "Cannot sleep.",
+   "window"
+  ],
+  [
+   475.0,
+   "EMMA",
+   "Me neither.",
+   "window"
+  ],
+  [
+   478.0,
+   "EMMA",
+   "Good game today, by the way.",
+   "window"
+  ],
+  [
+   481.0,
+   "JACK",
+   "You beat me.",
+   "window"
+  ],
+  [
+   483.0,
+   "EMMA",
+   "I always beat you. You just never knew it was me.",
+   "window"
+  ],
+  [
+   488.0,
+   "JACK",
+   "I am sorry I pressed the button.",
+   "window"
+  ],
+  [
+   491.0,
+   "EMMA",
+   "Tyler scared you. It was not all you.",
+   "window"
+  ],
+  [
+   494.0,
+   "JACK",
+   "We will find the door. The one in the story.",
+   "window"
+  ],
+  [
+   498.0,
+   "EMMA",
+   "Yeah. We will.",
+   "window"
+  ],
+  [
+   501.0,
+   "WILLIAM",
+   "Nine point eight.",
+   "window"
+  ],
+  [
+   526.0,
+   "VIRUS",
+   "No players.",
+   "edge"
+  ],
+  [
+   531.0,
+   "VIRUS",
+   "No days off.",
+   "edge"
+  ],
+  [
+   536.0,
+   "VIRUS",
+   "Only quiet.",
+   "edge"
+  ]
+ ]
+}

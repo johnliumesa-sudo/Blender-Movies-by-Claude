@@ -1,0 +1,796 @@
+{
+ "shots": [
+  [
+   "crane_school",
+   18
+  ],
+  [
+   "credits_hall",
+   14
+  ],
+  [
+   "credits_class",
+   14
+  ],
+  [
+   "credits_lab",
+   14
+  ],
+  [
+   "arrival",
+   16
+  ],
+  [
+   "hall_meet",
+   20
+  ],
+  [
+   "class_start",
+   22
+  ],
+  [
+   "game_cut1",
+   18
+  ],
+  [
+   "class_play",
+   28
+  ],
+  [
+   "game_cut2",
+   16
+  ],
+  [
+   "class_end",
+   20
+  ],
+  [
+   "lunch_dare",
+   30
+  ],
+  [
+   "afternoon",
+   14
+  ],
+  [
+   "dusk_ext",
+   12
+  ],
+  [
+   "sneak_hall",
+   30
+  ],
+  [
+   "lab_door",
+   20
+  ],
+  [
+   "lab_reveal",
+   32
+  ],
+  [
+   "phone",
+   14
+  ],
+  [
+   "power_on",
+   26
+  ],
+  [
+   "screen_peek",
+   16
+  ],
+  [
+   "button",
+   24
+  ],
+  [
+   "glitch",
+   26
+  ],
+  [
+   "sucked",
+   18
+  ],
+  [
+   "tunnel",
+   40
+  ],
+  [
+   "landing",
+   38
+  ]
+ ],
+ "vo": [
+  [
+   62.0,
+   "WILLIAM",
+   "Jack! Pole!",
+   "arrival"
+  ],
+  [
+   66.0,
+   "JACK",
+   "Ow. I had a twelve answer streak going.",
+   "arrival"
+  ],
+  [
+   69.0,
+   "WILLIAM",
+   "You play Gimkit on the walk to school?",
+   "arrival"
+  ],
+  [
+   72.0,
+   "JACK",
+   "The leaderboard doesn't climb itself, William.",
+   "arrival"
+  ],
+  [
+   77.0,
+   "WILLIAM",
+   "Did you study for the science quiz?",
+   "hall_meet"
+  ],
+  [
+   79.0,
+   "JACK",
+   "It's a Gimkit quiz. I was born studying.",
+   "hall_meet"
+  ],
+  [
+   83.0,
+   "EMMA",
+   "Hi Jack. Hi William.",
+   "hall_meet"
+  ],
+  [
+   85.0,
+   "JACK",
+   "H-hi, Emma! Cool, um, backpack.",
+   "hall_meet"
+  ],
+  [
+   88.0,
+   "WILLIAM",
+   "Smooth.",
+   "hall_meet"
+  ],
+  [
+   90.0,
+   "TYLER",
+   "Move it, nerds.",
+   "hall_meet"
+  ],
+  [
+   93.0,
+   "EMMA",
+   "Ignore him. See you in class.",
+   "hall_meet"
+  ],
+  [
+   97.0,
+   "ORTIZ",
+   "Laptops open, everyone. Today's review is a Gimkit game.",
+   "class_start"
+  ],
+  [
+   103.0,
+   "ORTIZ",
+   "Winner picks the Friday snack.",
+   "class_start"
+  ],
+  [
+   106.0,
+   "JACK",
+   "It's snack time.",
+   "class_start"
+  ],
+  [
+   108.0,
+   "WILLIAM",
+   "You say that every week.",
+   "class_start"
+  ],
+  [
+   110.0,
+   "ORTIZ",
+   "The join code is on the board. Three, two, one, go!",
+   "class_start"
+  ],
+  [
+   119.0,
+   "QUIZ",
+   "Question one! What gas do plants breathe in?",
+   "game_cut1"
+  ],
+  [
+   124.0,
+   "QUIZ",
+   "Correct! Plus one hundred energy!",
+   "game_cut1"
+  ],
+  [
+   129.0,
+   "JACK",
+   "Speed upgrade. Buy. Buy. Buy.",
+   "game_cut1"
+  ],
+  [
+   133.0,
+   "QUIZ",
+   "Finx Queen takes the lead!",
+   "game_cut1"
+  ],
+  [
+   137.0,
+   "JACK",
+   "Who is Finx Queen? They are destroying me.",
+   "class_play"
+  ],
+  [
+   141.0,
+   "WILLIAM",
+   "Statistically, someone in this room.",
+   "class_play"
+  ],
+  [
+   144.0,
+   "EMMA",
+   "Come on, come on.",
+   "class_play"
+  ],
+  [
+   147.0,
+   "TYLER",
+   "This game is for babies.",
+   "class_play"
+  ],
+  [
+   150.0,
+   "ORTIZ",
+   "Tyler, you are in last place.",
+   "class_play"
+  ],
+  [
+   155.0,
+   "JACK",
+   "Okay. Double energy. All in.",
+   "class_play"
+  ],
+  [
+   159.0,
+   "WILLIAM",
+   "That is a terrible investment.",
+   "class_play"
+  ],
+  [
+   165.0,
+   "QUIZ",
+   "Final question! Winner takes all!",
+   "game_cut2"
+  ],
+  [
+   173.0,
+   "QUIZ",
+   "Finx Queen wins!",
+   "game_cut2"
+  ],
+  [
+   181.0,
+   "ORTIZ",
+   "And the winner is, Finx Queen! Emma Parker!",
+   "class_end"
+  ],
+  [
+   185.0,
+   "JACK",
+   "Emma is Finx Queen?",
+   "class_end"
+  ],
+  [
+   188.0,
+   "EMMA",
+   "Good game, Jack. You almost had me.",
+   "class_end"
+  ],
+  [
+   191.0,
+   "JACK",
+   "I, yeah. Almost.",
+   "class_end"
+  ],
+  [
+   193.0,
+   "WILLIAM",
+   "He will think about that for a week.",
+   "class_end"
+  ],
+  [
+   196.0,
+   "ORTIZ",
+   "One more thing. Lab twelve is off limits. Do not go in there.",
+   "class_end"
+  ],
+  [
+   201.0,
+   "JACK",
+   "Lab twelve. Why is it off limits?",
+   "lunch_dare"
+  ],
+  [
+   204.0,
+   "WILLIAM",
+   "Because of the sign that says keep out.",
+   "lunch_dare"
+  ],
+  [
+   208.0,
+   "EMMA",
+   "I heard Ms. Ortiz is building something in there. For the game.",
+   "lunch_dare"
+  ],
+  [
+   212.0,
+   "TYLER",
+   "Bet you are too chicken to look.",
+   "lunch_dare"
+  ],
+  [
+   215.0,
+   "JACK",
+   "Am not.",
+   "lunch_dare"
+  ],
+  [
+   217.0,
+   "TYLER",
+   "Then go in. Tonight, after science club. Or you are a chicken forever.",
+   "lunch_dare"
+  ],
+  [
+   223.0,
+   "EMMA",
+   "Jack, don't.",
+   "lunch_dare"
+  ],
+  [
+   224.0,
+   "JACK",
+   "Deal.",
+   "lunch_dare"
+  ],
+  [
+   226.0,
+   "WILLIAM",
+   "Why do I already know I am coming too.",
+   "lunch_dare"
+  ],
+  [
+   231.0,
+   "ORTIZ",
+   "Yes, the link is stable. No, I have not tested it with a person. I'm not crazy.",
+   "afternoon"
+  ],
+  [
+   242.0,
+   "JACK",
+   "She's gone.",
+   "afternoon"
+  ],
+  [
+   247.0,
+   "TYLER",
+   "No way they actually do it.",
+   "dusk_ext"
+  ],
+  [
+   258.0,
+   "WILLIAM",
+   "This is breaking at least four rules.",
+   "sneak_hall"
+  ],
+  [
+   262.0,
+   "EMMA",
+   "Five. I counted.",
+   "sneak_hall"
+  ],
+  [
+   265.0,
+   "JACK",
+   "Shh!",
+   "sneak_hall"
+  ],
+  [
+   273.0,
+   "JACK",
+   "Nobody heard. Keep going.",
+   "sneak_hall"
+  ],
+  [
+   278.0,
+   "EMMA",
+   "Why did I come?",
+   "sneak_hall"
+  ],
+  [
+   280.0,
+   "WILLIAM",
+   "Because you are curious. Same as us.",
+   "sneak_hall"
+  ],
+  [
+   287.0,
+   "JACK",
+   "Locked. It has a keypad.",
+   "lab_door"
+  ],
+  [
+   289.0,
+   "WILLIAM",
+   "Four digits. Ten thousand combinations. At two seconds each, that is five and a half hours.",
+   "lab_door"
+  ],
+  [
+   296.0,
+   "EMMA",
+   "Or it is her join code from class. Four, eight, two, nine.",
+   "lab_door"
+  ],
+  [
+   301.0,
+   "JACK",
+   "You remembered that?",
+   "lab_door"
+  ],
+  [
+   303.0,
+   "EMMA",
+   "Finx Queen remembers everything.",
+   "lab_door"
+  ],
+  [
+   308.0,
+   "JACK",
+   "Whoa.",
+   "lab_reveal"
+  ],
+  [
+   311.0,
+   "WILLIAM",
+   "Project Gimtopia. Full immersion server link.",
+   "lab_reveal"
+  ],
+  [
+   316.0,
+   "EMMA",
+   "She is connecting something to the game server.",
+   "lab_reveal"
+  ],
+  [
+   324.0,
+   "JACK",
+   "It is a portal.",
+   "lab_reveal"
+  ],
+  [
+   326.0,
+   "WILLIAM",
+   "It is a ring with lights on it.",
+   "lab_reveal"
+  ],
+  [
+   329.0,
+   "EMMA",
+   "There is a note. Do not press link.",
+   "lab_reveal"
+  ],
+  [
+   333.0,
+   "JACK",
+   "I was not going to press it.",
+   "lab_reveal"
+  ],
+  [
+   335.0,
+   "WILLIAM",
+   "You were absolutely going to press it.",
+   "lab_reveal"
+  ],
+  [
+   340.0,
+   "JACK",
+   "It's my mom.",
+   "phone"
+  ],
+  [
+   342.0,
+   "MOM",
+   "Jack Benson, where are you? Home by nine.",
+   "phone"
+  ],
+  [
+   347.0,
+   "JACK",
+   "Science club ran late! Love you, bye!",
+   "phone"
+  ],
+  [
+   350.0,
+   "EMMA",
+   "You are a terrible liar.",
+   "phone"
+  ],
+  [
+   353.0,
+   "WILLIAM",
+   "The console is already on. It is just asleep.",
+   "power_on"
+  ],
+  [
+   359.0,
+   "EMMA",
+   "William, do not touch.",
+   "power_on"
+  ],
+  [
+   361.0,
+   "WILLIAM",
+   "I am only looking.",
+   "power_on"
+  ],
+  [
+   365.0,
+   "JACK",
+   "Look at the screens.",
+   "power_on"
+  ],
+  [
+   368.0,
+   "EMMA",
+   "Those are gims. They are walking around. With nobody playing.",
+   "power_on"
+  ],
+  [
+   374.0,
+   "WILLIAM",
+   "That is not possible. Nobody is logged in.",
+   "power_on"
+  ],
+  [
+   380.0,
+   "CHEF",
+   "Long shift.",
+   "screen_peek"
+  ],
+  [
+   382.0,
+   "COINZ",
+   "Tell me about it. Three hundred questions about photosynthesis.",
+   "screen_peek"
+  ],
+  [
+   388.0,
+   "DOT",
+   "Mama? Is somebody watching us?",
+   "screen_peek"
+  ],
+  [
+   395.0,
+   "JACK",
+   "They are alive in there.",
+   "button"
+  ],
+  [
+   398.0,
+   "EMMA",
+   "We should go. Right now.",
+   "button"
+  ],
+  [
+   401.0,
+   "JACK",
+   "Yeah. Okay. Going.",
+   "button"
+  ],
+  [
+   406.0,
+   "TYLER",
+   "Boo!",
+   "button"
+  ],
+  [
+   409.0,
+   "JACK",
+   "I did not mean to!",
+   "button"
+  ],
+  [
+   411.0,
+   "SYSTEM",
+   "Link engaged.",
+   "button"
+  ],
+  [
+   414.0,
+   "WILLIAM",
+   "Jack!",
+   "button"
+  ],
+  [
+   420.0,
+   "TYLER",
+   "I'm out!",
+   "glitch"
+  ],
+  [
+   423.0,
+   "EMMA",
+   "Turn it off!",
+   "glitch"
+  ],
+  [
+   425.0,
+   "WILLIAM",
+   "I am trying! It will not cancel!",
+   "glitch"
+  ],
+  [
+   430.0,
+   "SYSTEM",
+   "Warning. Unknown data in the link.",
+   "glitch"
+  ],
+  [
+   434.0,
+   "JACK",
+   "It is pulling us in!",
+   "glitch"
+  ],
+  [
+   438.0,
+   "EMMA",
+   "Hold on to something!",
+   "glitch"
+  ],
+  [
+   441.0,
+   "WILLIAM",
+   "Something is not holding on to me!",
+   "glitch"
+  ],
+  [
+   445.0,
+   "WILLIAM",
+   "Aaaah!",
+   "sucked"
+  ],
+  [
+   449.0,
+   "EMMA",
+   "Jack!",
+   "sucked"
+  ],
+  [
+   452.0,
+   "JACK",
+   "Emma! William!",
+   "sucked"
+  ],
+  [
+   455.0,
+   "JACK",
+   "My mom is going to be so mad!",
+   "sucked"
+  ],
+  [
+   463.0,
+   "JACK",
+   "Aaaaah!",
+   "tunnel"
+  ],
+  [
+   466.0,
+   "WILLIAM",
+   "We are accelerating at nine point eight meters per second squared!",
+   "tunnel"
+  ],
+  [
+   471.0,
+   "EMMA",
+   "Not helping!",
+   "tunnel"
+  ],
+  [
+   474.0,
+   "JACK",
+   "Why is my hand turning into pixels?",
+   "tunnel"
+  ],
+  [
+   481.0,
+   "WILLIAM",
+   "Jack. You are round.",
+   "tunnel"
+  ],
+  [
+   483.0,
+   "JACK",
+   "You are round!",
+   "tunnel"
+  ],
+  [
+   486.0,
+   "EMMA",
+   "We do not have arms. Why do we not have arms?",
+   "tunnel"
+  ],
+  [
+   491.0,
+   "JACK",
+   "Okay. This is kind of awesome.",
+   "tunnel"
+  ],
+  [
+   495.0,
+   "EMMA",
+   "Jack!",
+   "tunnel"
+  ],
+  [
+   497.0,
+   "WILLIAM",
+   "Ground! Ground, ground, ground!",
+   "tunnel"
+  ],
+  [
+   506.0,
+   "JACK",
+   "Ow. Everything hurts. Do I still have an everything?",
+   "landing"
+  ],
+  [
+   510.0,
+   "WILLIAM",
+   "We appear to be gims.",
+   "landing"
+  ],
+  [
+   513.0,
+   "EMMA",
+   "Where are we?",
+   "landing"
+  ],
+  [
+   516.0,
+   "PA",
+   "Last game closed. All gims, clock out. Have a good night, Gimtopia.",
+   "landing"
+  ],
+  [
+   525.0,
+   "JACK",
+   "Hide!",
+   "landing"
+  ],
+  [
+   531.0,
+   "EMMA",
+   "They are real. They are all real.",
+   "landing"
+  ],
+  [
+   534.0,
+   "WILLIAM",
+   "And they are going home.",
+   "landing"
+  ],
+  [
+   537.0,
+   "JACK",
+   "Where is home?",
+   "landing"
+  ]
+ ]
+}

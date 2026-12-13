@@ -1,0 +1,742 @@
+{
+ "shots": [
+  [
+   "toward",
+   16
+  ],
+  [
+   "core_enter",
+   20
+  ],
+  [
+   "heart",
+   18
+  ],
+  [
+   "golem_wakes",
+   20
+  ],
+  [
+   "golem_speaks",
+   22
+  ],
+  [
+   "slam",
+   24
+  ],
+  [
+   "shield_breaks",
+   20
+  ],
+  [
+   "jack_owns",
+   26
+  ],
+  [
+   "pets_turn",
+   24
+  ],
+  [
+   "virus",
+   22
+  ],
+  [
+   "cog",
+   24
+  ],
+  [
+   "quiet_wins",
+   20
+  ],
+  [
+   "need_noise",
+   14
+  ],
+  [
+   "town_arrives",
+   24
+  ],
+  [
+   "answers",
+   26
+  ],
+  [
+   "purge",
+   22
+  ],
+  [
+   "colour_back",
+   20
+  ],
+  [
+   "cog_back",
+   22
+  ],
+  [
+   "ring_opens",
+   18
+  ],
+  [
+   "goodbyes",
+   26
+  ],
+  [
+   "pets_bye",
+   22
+  ],
+  [
+   "through",
+   16
+  ],
+  [
+   "lab",
+   22
+  ],
+  [
+   "stinger",
+   20
+  ],
+  [
+   "end_credits",
+   32
+  ]
+ ],
+ "vo": [
+  [
+   6.0,
+   "SPROCKET",
+   "Stairs. Stairs made of loading bars.",
+   "toward"
+  ],
+  [
+   10.6,
+   "WILLIAM",
+   "Of course they are.",
+   "toward"
+  ],
+  [
+   18.0,
+   "EMMA",
+   "It is huge.",
+   "core_enter"
+  ],
+  [
+   21.4,
+   "WILLIAM",
+   "Every pillar is a server rack. Every light is a game.",
+   "core_enter"
+  ],
+  [
+   26.4,
+   "SPROCKET",
+   "I have never been this far. Nobody has.",
+   "core_enter"
+  ],
+  [
+   31.0,
+   "JACK",
+   "There. The ring. That is the way home.",
+   "core_enter"
+  ],
+  [
+   37.0,
+   "WILLIAM",
+   "And between us and the ring, the heart. Full of fog.",
+   "heart"
+  ],
+  [
+   42.4,
+   "EMMA",
+   "That is where it lives. The Virus.",
+   "heart"
+  ],
+  [
+   47.0,
+   "JACK",
+   "And that is where the founders locked it.",
+   "heart"
+  ],
+  [
+   57.0,
+   "SPROCKET",
+   "That big rock. Did it just... breathe?",
+   "golem_wakes"
+  ],
+  [
+   63.0,
+   "WILLIAM",
+   "That is not a rock.",
+   "golem_wakes"
+  ],
+  [
+   67.0,
+   "EMMA",
+   "It is the guardian. Q warned us.",
+   "golem_wakes"
+  ],
+  [
+   75.0,
+   "GOLEM",
+   "None pass. The core must be quiet.",
+   "golem_speaks"
+  ],
+  [
+   80.6,
+   "EMMA",
+   "We just want to go home! Through the ring!",
+   "golem_speaks"
+  ],
+  [
+   84.6,
+   "GOLEM",
+   "The ring is closed. The heart is quiet. All will be quiet.",
+   "golem_speaks"
+  ],
+  [
+   90.6,
+   "WILLIAM",
+   "He sounds like the fog. He is fogged too.",
+   "golem_speaks"
+  ],
+  [
+   93.6,
+   "JACK",
+   "Then we wake him up.",
+   "golem_speaks"
+  ],
+  [
+   97.0,
+   "WILLIAM",
+   "Boots! Jump on the slam!",
+   "slam"
+  ],
+  [
+   101.6,
+   "JACK",
+   "Now!",
+   "slam"
+  ],
+  [
+   105.6,
+   "EMMA",
+   "Spread out! Don't bunch up!",
+   "slam"
+  ],
+  [
+   110.0,
+   "SPROCKET",
+   "He is so slow. And so big.",
+   "slam"
+  ],
+  [
+   114.6,
+   "GOLEM",
+   "Be still.",
+   "slam"
+  ],
+  [
+   121.0,
+   "EMMA",
+   "Finx, with me! Draw him off!",
+   "shield_breaks"
+  ],
+  [
+   125.4,
+   "WILLIAM",
+   "Shield up!",
+   "shield_breaks"
+  ],
+  [
+   129.8,
+   "WILLIAM",
+   "No! It broke!",
+   "shield_breaks"
+  ],
+  [
+   133.4,
+   "SPROCKET",
+   "William!",
+   "shield_breaks"
+  ],
+  [
+   136.0,
+   "WILLIAM",
+   "I am okay. The shield is not.",
+   "shield_breaks"
+  ],
+  [
+   141.0,
+   "JACK",
+   "Stop! Everybody stop. This is my fault.",
+   "jack_owns"
+  ],
+  [
+   145.6,
+   "JACK",
+   "I pressed the button. Twice. Because Tyler dared me and I wanted to look brave.",
+   "jack_owns"
+  ],
+  [
+   151.4,
+   "JACK",
+   "And then I lied, because I was scared you would hate me.",
+   "jack_owns"
+  ],
+  [
+   156.0,
+   "JACK",
+   "I am sorry. William. Emma. I am really sorry.",
+   "jack_owns"
+  ],
+  [
+   160.4,
+   "EMMA",
+   "Then we fix it. Together. Like Nana said.",
+   "jack_owns"
+  ],
+  [
+   163.4,
+   "WILLIAM",
+   "Together. Statistically, our best option.",
+   "jack_owns"
+  ],
+  [
+   167.0,
+   "JACK",
+   "Dagon, at the crack in his chest! Fire!",
+   "pets_turn"
+  ],
+  [
+   171.4,
+   "EMMA",
+   "Finx, circle! Make him dizzy!",
+   "pets_turn"
+  ],
+  [
+   176.6,
+   "WILLIAM",
+   "Axolotl, keep us going!",
+   "pets_turn"
+  ],
+  [
+   181.4,
+   "SPROCKET",
+   "He is wobbling! It is working!",
+   "pets_turn"
+  ],
+  [
+   185.6,
+   "GOLEM",
+   "Too... loud.",
+   "pets_turn"
+  ],
+  [
+   191.0,
+   "VIRUS",
+   "Enough noise.",
+   "virus"
+  ],
+  [
+   194.0,
+   "VIRUS",
+   "I waited so long behind that lock. And a boy opened a door for me.",
+   "virus"
+  ],
+  [
+   200.6,
+   "VIRUS",
+   "Now every light goes out. Every game. Every gim.",
+   "virus"
+  ],
+  [
+   206.4,
+   "JACK",
+   "Not while we are here.",
+   "virus"
+  ],
+  [
+   209.0,
+   "VIRUS",
+   "Then you will be quiet too.",
+   "virus"
+  ],
+  [
+   213.0,
+   "GLITCH",
+   "Quiet, button boy.",
+   "cog"
+  ],
+  [
+   217.4,
+   "SPROCKET",
+   "Cog! Cog, stop! It is me!",
+   "cog"
+  ],
+  [
+   221.6,
+   "GLITCH",
+   "No brother. No...",
+   "cog"
+  ],
+  [
+   224.4,
+   "SPROCKET",
+   "You fixed the flicker in rack nine. You hum when you work. You hum terribly.",
+   "cog"
+  ],
+  [
+   230.6,
+   "GLITCH",
+   "...Sprocket?",
+   "cog"
+  ],
+  [
+   233.0,
+   "VIRUS",
+   "Mine.",
+   "cog"
+  ],
+  [
+   238.0,
+   "EMMA",
+   "It is everywhere.",
+   "quiet_wins"
+  ],
+  [
+   242.0,
+   "WILLIAM",
+   "I feel... bored. Tired. Grey.",
+   "quiet_wins"
+  ],
+  [
+   246.6,
+   "SPROCKET",
+   "Do not stop talking. Whatever you do.",
+   "quiet_wins"
+  ],
+  [
+   251.0,
+   "JACK",
+   "We are not loud enough. Three kids is not loud enough.",
+   "quiet_wins"
+  ],
+  [
+   257.0,
+   "JACK",
+   "We need noise. Real noise.",
+   "need_noise"
+  ],
+  [
+   261.0,
+   "JACK",
+   "We need everybody.",
+   "need_noise"
+  ],
+  [
+   265.0,
+   "MAYOR",
+   "Did somebody say everybody?",
+   "need_noise"
+  ],
+  [
+   271.0,
+   "MAYOR",
+   "Citizens of Gimtopia! Charge! Gently!",
+   "town_arrives"
+  ],
+  [
+   275.0,
+   "DOT",
+   "Jack! We followed the trail of burnt stuff!",
+   "town_arrives"
+  ],
+  [
+   279.0,
+   "SLIME",
+   "The loud ones called, and the swamp answers!",
+   "town_arrives"
+  ],
+  [
+   283.6,
+   "EMMA",
+   "Everybody came.",
+   "town_arrives"
+  ],
+  [
+   286.0,
+   "NANA",
+   "Of course we did. Nobody goes alone.",
+   "town_arrives"
+  ],
+  [
+   289.6,
+   "QUIZ",
+   "And I brought questions.",
+   "town_arrives"
+  ],
+  [
+   294.6,
+   "QUIZ",
+   "Everybody! Final question of the season!",
+   "answers"
+  ],
+  [
+   298.2,
+   "QUIZ",
+   "What is two plus two?",
+   "answers"
+  ],
+  [
+   302.0,
+   "SYSTEM",
+   "FOUR!",
+   "answers"
+  ],
+  [
+   306.0,
+   "WILLIAM",
+   "The energy! Look at the energy!",
+   "answers"
+  ],
+  [
+   310.6,
+   "VIRUS",
+   "Too... much... noise...",
+   "answers"
+  ],
+  [
+   315.0,
+   "JACK",
+   "Louder! Everybody, louder!",
+   "answers"
+  ],
+  [
+   322.0,
+   "VIRUS",
+   "No. No. Not the light...",
+   "purge"
+  ],
+  [
+   326.4,
+   "VIRUS",
+   "Quiet... was... mine...",
+   "purge"
+  ],
+  [
+   331.0,
+   "WILLIAM",
+   "The heart. It is clean.",
+   "purge"
+  ],
+  [
+   334.6,
+   "EMMA",
+   "It is gone. It is actually gone.",
+   "purge"
+  ],
+  [
+   343.0,
+   "DOT",
+   "The lights! Everything has colour again!",
+   "colour_back"
+  ],
+  [
+   348.4,
+   "GOLEM",
+   "I... remember. I am the guardian of the ring. Not of the quiet.",
+   "colour_back"
+  ],
+  [
+   355.0,
+   "GOLEM",
+   "Thank you, little loud ones.",
+   "colour_back"
+  ],
+  [
+   363.0,
+   "SPROCKET",
+   "Cog? Are you in there?",
+   "cog_back"
+  ],
+  [
+   368.4,
+   "GLITCH",
+   "Sprocket. You are late.",
+   "cog_back"
+  ],
+  [
+   371.0,
+   "SPROCKET",
+   "I am always late!",
+   "cog_back"
+  ],
+  [
+   375.6,
+   "GLITCH",
+   "You still hum terribly.",
+   "cog_back"
+  ],
+  [
+   378.6,
+   "SPROCKET",
+   "That was you! You were the hummer!",
+   "cog_back"
+  ],
+  [
+   390.0,
+   "GOLEM",
+   "The ring opens for those who brought the light back.",
+   "ring_opens"
+  ],
+  [
+   396.0,
+   "WILLIAM",
+   "That is our way home.",
+   "ring_opens"
+  ],
+  [
+   403.0,
+   "MAMA",
+   "Look at you. Not one grey speck.",
+   "goodbyes"
+  ],
+  [
+   407.4,
+   "DOT",
+   "Jack! Keep the sticker! You have to keep it now!",
+   "goodbyes"
+  ],
+  [
+   412.0,
+   "JACK",
+   "I will keep it forever, Dot.",
+   "goodbyes"
+  ],
+  [
+   415.6,
+   "NANA",
+   "The founders went alone. You did not. Remember that, outside.",
+   "goodbyes"
+  ],
+  [
+   420.4,
+   "SLIME",
+   "Farewell, loud ones! Be loud in your world too!",
+   "goodbyes"
+  ],
+  [
+   424.6,
+   "MAYOR",
+   "Is this a speech? Should I make a speech?",
+   "goodbyes"
+  ],
+  [
+   429.0,
+   "EMMA",
+   "They cannot come, can they.",
+   "pets_bye"
+  ],
+  [
+   432.6,
+   "WILLIAM",
+   "Pets belong to the server. They would not exist out there.",
+   "pets_bye"
+  ],
+  [
+   437.4,
+   "EMMA",
+   "Finx. Best partner ever. Look after Sprocket for me.",
+   "pets_bye"
+  ],
+  [
+   442.0,
+   "JACK",
+   "Dagon. No sneezing on the Mayor.",
+   "pets_bye"
+  ],
+  [
+   445.4,
+   "WILLIAM",
+   "Thank you, small pink doctor.",
+   "pets_bye"
+  ],
+  [
+   451.0,
+   "JACK",
+   "On three. One, two...",
+   "through"
+  ],
+  [
+   454.4,
+   "EMMA",
+   "Three!",
+   "through"
+  ],
+  [
+   469.0,
+   "WILLIAM",
+   "Hands. I have hands.",
+   "lab"
+  ],
+  [
+   471.6,
+   "EMMA",
+   "We are back. We are actually back.",
+   "lab"
+  ],
+  [
+   475.2,
+   "MOM",
+   "Jack? Jack, it is midnight. Where are you?",
+   "lab"
+  ],
+  [
+   479.4,
+   "JACK",
+   "I am okay, Mom. I am with friends.",
+   "lab"
+  ],
+  [
+   482.6,
+   "MOM",
+   "Friends? At midnight? Come home. Now.",
+   "lab"
+  ],
+  [
+   485.6,
+   "JACK",
+   "Coming.",
+   "lab"
+  ],
+  [
+   489.0,
+   "EMMA",
+   "Did that really happen?",
+   "stinger"
+  ],
+  [
+   491.6,
+   "WILLIAM",
+   "My calculator says yes.",
+   "stinger"
+  ],
+  [
+   495.0,
+   "JACK",
+   "Guys. Guys, look at my screen.",
+   "stinger"
+  ],
+  [
+   499.4,
+   "DOT",
+   "Hi Jack! It is a day off! Come visit!",
+   "stinger"
+  ],
+  [
+   503.6,
+   "JACK",
+   "...Same time next week?",
+   "stinger"
+  ]
+ ]
+}

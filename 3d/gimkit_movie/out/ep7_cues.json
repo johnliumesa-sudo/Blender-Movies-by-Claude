@@ -1,0 +1,792 @@
+{
+ "shots": [
+  [
+   "arena_exit",
+   14
+  ],
+  [
+   "swamp_edge",
+   20
+  ],
+  [
+   "scout",
+   20
+  ],
+  [
+   "stones",
+   24
+  ],
+  [
+   "show_off",
+   22
+  ],
+  [
+   "rescue",
+   20
+  ],
+  [
+   "crates",
+   18
+  ],
+  [
+   "glitch_watch",
+   18
+  ],
+  [
+   "glitch_talk",
+   22
+  ],
+  [
+   "rejoin",
+   18
+  ],
+  [
+   "fog_patch",
+   22
+  ],
+  [
+   "far_side",
+   20
+  ],
+  [
+   "bridge_view",
+   18
+  ],
+  [
+   "king_rises",
+   14
+  ],
+  [
+   "king",
+   22
+  ],
+  [
+   "plead",
+   20
+  ],
+  [
+   "slam",
+   22
+  ],
+  [
+   "wave",
+   22
+  ],
+  [
+   "charge",
+   22
+  ],
+  [
+   "plan",
+   20
+  ],
+  [
+   "dagon_fire",
+   20
+  ],
+  [
+   "crown",
+   22
+  ],
+  [
+   "heal",
+   20
+  ],
+  [
+   "apology",
+   26
+  ],
+  [
+   "crossing",
+   20
+  ],
+  [
+   "collapse",
+   18
+  ],
+  [
+   "landing",
+   16
+  ]
+ ],
+ "vo": [
+  [
+   3.0,
+   "WILLIAM",
+   "Clock out door. Very funny, server.",
+   "arena_exit"
+  ],
+  [
+   15.0,
+   "EMMA",
+   "It smells purple.",
+   "swamp_edge"
+  ],
+  [
+   17.8,
+   "JACK",
+   "Purple is not a smell.",
+   "swamp_edge"
+  ],
+  [
+   20.0,
+   "EMMA",
+   "Then why can I smell it?",
+   "swamp_edge"
+  ],
+  [
+   23.6,
+   "WILLIAM",
+   "Something just bubbled. Big bubble. Big.",
+   "swamp_edge"
+  ],
+  [
+   28.4,
+   "JACK",
+   "There is a path. Stones. Easy.",
+   "swamp_edge"
+  ],
+  [
+   35.0,
+   "EMMA",
+   "Finx, check the stones for us.",
+   "scout"
+  ],
+  [
+   40.4,
+   "WILLIAM",
+   "She is fast.",
+   "scout"
+  ],
+  [
+   43.6,
+   "JACK",
+   "Show off.",
+   "scout"
+  ],
+  [
+   48.4,
+   "EMMA",
+   "All stones safe. Good girl.",
+   "scout"
+  ],
+  [
+   55.0,
+   "WILLIAM",
+   "Gap one, one point one five. Gap two, the same.",
+   "stones"
+  ],
+  [
+   59.0,
+   "WILLIAM",
+   "Short hops. Land in the middle. Do not run.",
+   "stones"
+  ],
+  [
+   68.0,
+   "EMMA",
+   "Nice and slow.",
+   "stones"
+  ],
+  [
+   71.6,
+   "WILLIAM",
+   "This is just a number line with water.",
+   "stones"
+  ],
+  [
+   79.0,
+   "JACK",
+   "Watch this. Double skip.",
+   "show_off"
+  ],
+  [
+   81.0,
+   "WILLIAM",
+   "Jack, the numbers say short\u2014",
+   "show_off"
+  ],
+  [
+   84.4,
+   "JACK",
+   "Whoa! Whoa! It is sucking me in!",
+   "show_off"
+  ],
+  [
+   88.2,
+   "EMMA",
+   "Stop wriggling! You sink faster!",
+   "show_off"
+  ],
+  [
+   92.4,
+   "JACK",
+   "I am not wriggling, I am swimming!",
+   "show_off"
+  ],
+  [
+   96.0,
+   "WILLIAM",
+   "That is the same thing in a swamp.",
+   "show_off"
+  ],
+  [
+   101.0,
+   "EMMA",
+   "Dagon! Grab him! Grab his antenna!",
+   "rescue"
+  ],
+  [
+   106.0,
+   "JACK",
+   "Ow ow ow. Okay. Thank you. Ow.",
+   "rescue"
+  ],
+  [
+   110.4,
+   "WILLIAM",
+   "Axolotl, he is all yours.",
+   "rescue"
+  ],
+  [
+   116.0,
+   "JACK",
+   "I had it under control.",
+   "rescue"
+  ],
+  [
+   117.8,
+   "EMMA",
+   "You really did not.",
+   "rescue"
+  ],
+  [
+   121.0,
+   "WILLIAM",
+   "Halfway. I think. The map is not finished here either.",
+   "crates"
+  ],
+  [
+   125.6,
+   "EMMA",
+   "Do you think Sprocket found his brother?",
+   "crates"
+  ],
+  [
+   130.0,
+   "JACK",
+   "If anybody can find somebody, it is a guy who knows every crate.",
+   "crates"
+  ],
+  [
+   134.4,
+   "EMMA",
+   "That was almost nice, Jack.",
+   "crates"
+  ],
+  [
+   143.0,
+   "VIRUS",
+   "There he is. The one who opened the door.",
+   "glitch_watch"
+  ],
+  [
+   149.0,
+   "GLITCH",
+   "The button boy.",
+   "glitch_watch"
+  ],
+  [
+   157.0,
+   "JACK",
+   "Hello? Sprocket?",
+   "glitch_talk"
+  ],
+  [
+   163.6,
+   "GLITCH",
+   "You pressed it. Twice.",
+   "glitch_talk"
+  ],
+  [
+   166.4,
+   "JACK",
+   "How do you know that?",
+   "glitch_talk"
+  ],
+  [
+   169.0,
+   "VIRUS",
+   "I was on the other side of the door, waiting. Thank you.",
+   "glitch_talk"
+  ],
+  [
+   173.6,
+   "JACK",
+   "No. I did not mean... It was a dare!",
+   "glitch_talk"
+  ],
+  [
+   179.0,
+   "EMMA",
+   "Where did you go?",
+   "rejoin"
+  ],
+  [
+   181.0,
+   "JACK",
+   "Nowhere. Bathroom. Swamp bathroom.",
+   "rejoin"
+  ],
+  [
+   185.0,
+   "EMMA",
+   "You look like you saw a ghost.",
+   "rejoin"
+  ],
+  [
+   188.4,
+   "JACK",
+   "Just a fogged gim. Far away. It is fine.",
+   "rejoin"
+  ],
+  [
+   192.2,
+   "WILLIAM",
+   "Then we should go. Before it is not far away.",
+   "rejoin"
+  ],
+  [
+   197.0,
+   "WILLIAM",
+   "Fog across the path. No way round.",
+   "fog_patch"
+  ],
+  [
+   201.0,
+   "EMMA",
+   "Finx knows the way. Follow her tail.",
+   "fog_patch"
+  ],
+  [
+   206.0,
+   "JACK",
+   "Do not breathe it. Do not touch it.",
+   "fog_patch"
+  ],
+  [
+   211.6,
+   "WILLIAM",
+   "I can feel it trying to make me bored.",
+   "fog_patch"
+  ],
+  [
+   219.0,
+   "EMMA",
+   "We made it. Everybody here? Everybody coloured?",
+   "far_side"
+  ],
+  [
+   223.0,
+   "WILLIAM",
+   "Still blue. Still me.",
+   "far_side"
+  ],
+  [
+   226.2,
+   "JACK",
+   "What was that noise?",
+   "far_side"
+  ],
+  [
+   229.6,
+   "WILLIAM",
+   "Something very big. Very wet. And very... royal?",
+   "far_side"
+  ],
+  [
+   240.0,
+   "JACK",
+   "A bridge. Over... nothing. Fog all the way down.",
+   "bridge_view"
+  ],
+  [
+   246.0,
+   "WILLIAM",
+   "The core is past this. Q said so.",
+   "bridge_view"
+  ],
+  [
+   250.4,
+   "EMMA",
+   "Then we cross. Carefully.",
+   "bridge_view"
+  ],
+  [
+   265.6,
+   "SLIME",
+   "WHO CROSSES THE KING'S BRIDGE?",
+   "king_rises"
+  ],
+  [
+   270.6,
+   "SLIME",
+   "I am the Slime King! This bridge is mine! This swamp is mine!",
+   "king"
+  ],
+  [
+   276.6,
+   "SLIME",
+   "And the quiet. The quiet is mine too.",
+   "king"
+  ],
+  [
+   281.0,
+   "WILLIAM",
+   "His eyes are purple. Like Q's were.",
+   "king"
+  ],
+  [
+   284.6,
+   "EMMA",
+   "He is fogged. He is not bad, he is fogged.",
+   "king"
+  ],
+  [
+   288.6,
+   "JACK",
+   "Can a fogged king step aside?",
+   "king"
+  ],
+  [
+   293.0,
+   "EMMA",
+   "Your Majesty! We just need to get to the core!",
+   "plead"
+  ],
+  [
+   298.0,
+   "SLIME",
+   "The core wants quiet. You are loud.",
+   "plead"
+  ],
+  [
+   302.4,
+   "EMMA",
+   "We will be really quiet! Super quiet!",
+   "plead"
+  ],
+  [
+   306.6,
+   "SLIME",
+   "Not quiet enough.",
+   "plead"
+  ],
+  [
+   313.0,
+   "WILLIAM",
+   "He is coming! Boots! Jump on my count!",
+   "slam"
+  ],
+  [
+   316.0,
+   "WILLIAM",
+   "Now!",
+   "slam"
+  ],
+  [
+   320.0,
+   "JACK",
+   "Speed boots! Best purchase ever!",
+   "slam"
+  ],
+  [
+   324.0,
+   "SLIME",
+   "Hop, hop, little frogs. Hop away.",
+   "slam"
+  ],
+  [
+   335.0,
+   "SLIME",
+   "Slime wave!",
+   "wave"
+  ],
+  [
+   337.0,
+   "WILLIAM",
+   "Shield! Everybody behind me!",
+   "wave"
+  ],
+  [
+   342.4,
+   "EMMA",
+   "It is holding!",
+   "wave"
+  ],
+  [
+   346.4,
+   "WILLIAM",
+   "Two hundred energy well spent.",
+   "wave"
+  ],
+  [
+   350.4,
+   "SLIME",
+   "Clever little shield. Clever little gims.",
+   "wave"
+  ],
+  [
+   356.6,
+   "JACK",
+   "Enough! Hyaaa!",
+   "charge"
+  ],
+  [
+   360.4,
+   "EMMA",
+   "Jack! What was that?",
+   "charge"
+  ],
+  [
+   362.6,
+   "JACK",
+   "I thought if I just\u2014",
+   "charge"
+  ],
+  [
+   364.6,
+   "EMMA",
+   "You never think! You just press things!",
+   "charge"
+  ],
+  [
+   368.6,
+   "JACK",
+   "What is that supposed to mean?",
+   "charge"
+  ],
+  [
+   372.0,
+   "WILLIAM",
+   "Guys. Giant slime. Focus.",
+   "charge"
+  ],
+  [
+   378.6,
+   "WILLIAM",
+   "Look at his crown. There is a crack. Purple.",
+   "plan"
+  ],
+  [
+   382.6,
+   "WILLIAM",
+   "The fog got in there. Like a splinter.",
+   "plan"
+  ],
+  [
+   386.4,
+   "EMMA",
+   "So we fix the crack.",
+   "plan"
+  ],
+  [
+   389.2,
+   "JACK",
+   "Dagon dries him out, Finx gets the crown, Axolotl heals it.",
+   "plan"
+  ],
+  [
+   393.6,
+   "EMMA",
+   "That is... actually a good plan.",
+   "plan"
+  ],
+  [
+   395.8,
+   "JACK",
+   "I have them sometimes.",
+   "plan"
+  ],
+  [
+   399.0,
+   "JACK",
+   "Dagon! Big fire! The biggest!",
+   "dagon_fire"
+  ],
+  [
+   406.0,
+   "SLIME",
+   "Hot! Too hot! I am drying out!",
+   "dagon_fire"
+  ],
+  [
+   410.4,
+   "WILLIAM",
+   "He is shrinking! Steam! It is working!",
+   "dagon_fire"
+  ],
+  [
+   419.0,
+   "EMMA",
+   "Finx! The crown! Go!",
+   "crown"
+  ],
+  [
+   422.4,
+   "SLIME",
+   "My crown! Give it back, you little thief!",
+   "crown"
+  ],
+  [
+   427.0,
+   "EMMA",
+   "Good girl! Good, good girl!",
+   "crown"
+  ],
+  [
+   431.0,
+   "WILLIAM",
+   "Look. The crack. The fog is leaking out of it.",
+   "crown"
+  ],
+  [
+   441.0,
+   "WILLIAM",
+   "Go on, little doctor.",
+   "heal"
+  ],
+  [
+   447.6,
+   "EMMA",
+   "It is working. His eyes!",
+   "heal"
+  ],
+  [
+   452.0,
+   "SLIME",
+   "Oh. Oh my. Oh, my head.",
+   "heal"
+  ],
+  [
+   455.6,
+   "JACK",
+   "He is green again!",
+   "heal"
+  ],
+  [
+   461.0,
+   "SLIME",
+   "Children. Pets. I am mortified. Truly. Royally.",
+   "apology"
+  ],
+  [
+   466.0,
+   "SLIME",
+   "A voice told me the swamp would be so peaceful if it were silent.",
+   "apology"
+  ],
+  [
+   471.0,
+   "SLIME",
+   "Silent! A swamp! Swamps are supposed to burble!",
+   "apology"
+  ],
+  [
+   475.6,
+   "EMMA",
+   "Finx, give it back.",
+   "apology"
+  ],
+  [
+   478.6,
+   "SLIME",
+   "Thank you. Cross my bridge with my blessing.",
+   "apology"
+  ],
+  [
+   482.6,
+   "SLIME",
+   "And hurry. The bridge is old, and so am I.",
+   "apology"
+  ],
+  [
+   487.0,
+   "SLIME",
+   "Go, go! Mind the third plank. And the ninth. And most of them.",
+   "crossing"
+  ],
+  [
+   494.6,
+   "WILLIAM",
+   "Do not look down.",
+   "crossing"
+  ],
+  [
+   496.6,
+   "JACK",
+   "I looked down.",
+   "crossing"
+  ],
+  [
+   501.4,
+   "SLIME",
+   "Farewell, loud ones! Stay loud!",
+   "crossing"
+  ],
+  [
+   507.0,
+   "EMMA",
+   "We made it!",
+   "collapse"
+  ],
+  [
+   509.6,
+   "WILLIAM",
+   "The bridge! It is going!",
+   "collapse"
+  ],
+  [
+   513.6,
+   "JACK",
+   "Back from the edge! Back!",
+   "collapse"
+  ],
+  [
+   515.4,
+   "EMMA",
+   "The ground is opening!",
+   "collapse"
+  ],
+  [
+   517.0,
+   "JACK",
+   "Not again!",
+   "collapse"
+  ],
+  [
+   526.0,
+   "WILLIAM",
+   "Ow. Where are we?",
+   "landing"
+  ],
+  [
+   528.6,
+   "EMMA",
+   "Backstage. The crates. We fell through the floor of the map.",
+   "landing"
+  ],
+  [
+   532.2,
+   "SPROCKET",
+   "There you are! I came the short way. Q told me where Cog is.",
+   "landing"
+  ],
+  [
+   537.0,
+   "JACK",
+   "Where?",
+   "landing"
+  ]
+ ]
+}

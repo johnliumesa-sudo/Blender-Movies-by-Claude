@@ -1,0 +1,782 @@
+{
+ "shots": [
+  [
+   "fountain",
+   22
+  ],
+  [
+   "legend_island",
+   20
+  ],
+  [
+   "legend_players",
+   22
+  ],
+  [
+   "legend_storm",
+   22
+  ],
+  [
+   "legend_lock",
+   22
+  ],
+  [
+   "legend_after",
+   20
+  ],
+  [
+   "warning",
+   24
+  ],
+  [
+   "walk_home",
+   20
+  ],
+  [
+   "cocoa",
+   24
+  ],
+  [
+   "bunks",
+   20
+  ],
+  [
+   "slip_out",
+   14
+  ],
+  [
+   "cant_sleep",
+   26
+  ],
+  [
+   "edge_night",
+   14
+  ],
+  [
+   "patrol",
+   20
+  ],
+  [
+   "fog_creeps",
+   20
+  ],
+  [
+   "grey",
+   20
+  ],
+  [
+   "lurch",
+   16
+  ],
+  [
+   "alarm",
+   22
+  ],
+  [
+   "the_line",
+   22
+  ],
+  [
+   "doc",
+   22
+  ],
+  [
+   "cog",
+   22
+  ],
+  [
+   "drag_back",
+   16
+  ],
+  [
+   "town_wakes",
+   15
+  ],
+  [
+   "mayor_panic",
+   22
+  ],
+  [
+   "truth",
+   22
+  ],
+  [
+   "dawn_meeting",
+   31
+  ]
+ ],
+ "vo": [
+  [
+   1.2,
+   "NANA",
+   "Before the town, before the games, there was one island.",
+   "fountain"
+  ],
+  [
+   6.0,
+   "NANA",
+   "One small light, floating in the dark.",
+   "fountain"
+  ],
+  [
+   9.8,
+   "DOT",
+   "The first server!",
+   "fountain"
+  ],
+  [
+   11.6,
+   "NANA",
+   "Hush, Dot. Who is telling this?",
+   "fountain"
+  ],
+  [
+   14.2,
+   "DOT",
+   "You are, Nana.",
+   "fountain"
+  ],
+  [
+   16.4,
+   "NANA",
+   "Good. Then listen.",
+   "fountain"
+  ],
+  [
+   23.0,
+   "NANA",
+   "The founders woke on that island. Five of them.",
+   "legend_island"
+  ],
+  [
+   28.0,
+   "NANA",
+   "They had no names. No faces. Just a little energy each.",
+   "legend_island"
+  ],
+  [
+   33.4,
+   "NANA",
+   "So they built. Houses, then roads, then games.",
+   "legend_island"
+  ],
+  [
+   38.0,
+   "NANA",
+   "And the players came, and the island grew.",
+   "legend_island"
+  ],
+  [
+   43.0,
+   "NANA",
+   "Players came from everywhere. Every answer they gave made a little energy.",
+   "legend_players"
+  ],
+  [
+   49.4,
+   "NANA",
+   "And energy made streets, and streets made a town.",
+   "legend_players"
+  ],
+  [
+   54.6,
+   "NANA",
+   "The founders worked the games by day, and by night they had the island to themselves.",
+   "legend_players"
+  ],
+  [
+   60.6,
+   "NANA",
+   "That is where days off come from.",
+   "legend_players"
+  ],
+  [
+   65.4,
+   "NANA",
+   "Then one night, someone opened a door to the outside.",
+   "legend_storm"
+  ],
+  [
+   70.8,
+   "NANA",
+   "And something came through it. A storm of static.",
+   "legend_storm"
+  ],
+  [
+   76.0,
+   "NANA",
+   "It wanted the island quiet. No players. No noise. Nothing.",
+   "legend_storm"
+  ],
+  [
+   81.2,
+   "VIRUS",
+   "Only quiet.",
+   "legend_storm"
+  ],
+  [
+   87.0,
+   "NANA",
+   "The founders gave every bit of energy they had.",
+   "legend_lock"
+  ],
+  [
+   91.6,
+   "NANA",
+   "They pulled the storm into the core and locked it there.",
+   "legend_lock"
+  ],
+  [
+   96.4,
+   "NANA",
+   "And they faded. Grey. Quiet. All five.",
+   "legend_lock"
+  ],
+  [
+   101.0,
+   "NANA",
+   "Their last words were a warning.",
+   "legend_lock"
+  ],
+  [
+   109.0,
+   "NANA",
+   "Five grey stones still stand around the core.",
+   "legend_after"
+  ],
+  [
+   113.6,
+   "NANA",
+   "Nobody has seen them since. Nobody has needed to.",
+   "legend_after"
+  ],
+  [
+   119.0,
+   "NANA",
+   "The lock has held for a very long time.",
+   "legend_after"
+  ],
+  [
+   124.0,
+   "VIRUS",
+   "A very long time.",
+   "legend_after"
+  ],
+  [
+   128.6,
+   "NANA",
+   "Never open a door to the outside. The storm is listening.",
+   "warning"
+  ],
+  [
+   133.8,
+   "WILLIAM",
+   "A door to the outside. Like a portal?",
+   "warning"
+  ],
+  [
+   137.0,
+   "NANA",
+   "Like a portal.",
+   "warning"
+  ],
+  [
+   138.6,
+   "EMMA",
+   "Jack. The machine in the lab.",
+   "warning"
+  ],
+  [
+   141.0,
+   "JACK",
+   "That is a story. It is just a story.",
+   "warning"
+  ],
+  [
+   144.0,
+   "NANA",
+   "Stories are how we remember the true things.",
+   "warning"
+  ],
+  [
+   148.4,
+   "DOT",
+   "That was scary. Can we have cocoa?",
+   "warning"
+  ],
+  [
+   153.0,
+   "EMMA",
+   "You touched it first. The button.",
+   "walk_home"
+  ],
+  [
+   155.6,
+   "JACK",
+   "Everybody touched it. Tyler dared us.",
+   "walk_home"
+  ],
+  [
+   158.6,
+   "WILLIAM",
+   "Technically I only touched the door frame.",
+   "walk_home"
+  ],
+  [
+   161.4,
+   "JACK",
+   "Nobody opened a storm. We fell into a game.",
+   "walk_home"
+  ],
+  [
+   165.0,
+   "EMMA",
+   "Then why do you keep looking east?",
+   "walk_home"
+  ],
+  [
+   168.6,
+   "JACK",
+   "I am not. I am looking at... a tree.",
+   "walk_home"
+  ],
+  [
+   173.0,
+   "DOT",
+   "Cocoa! Nana's story was the scary one.",
+   "cocoa"
+  ],
+  [
+   176.6,
+   "POPS",
+   "Nana tells it every Bolt Day. Every year a bit scarier.",
+   "cocoa"
+  ],
+  [
+   181.2,
+   "MAMA",
+   "It is a story about being careful. That is all.",
+   "cocoa"
+  ],
+  [
+   185.4,
+   "WILLIAM",
+   "Has anybody ever opened a door to the outside?",
+   "cocoa"
+  ],
+  [
+   189.4,
+   "POPS",
+   "Not in my lifetime.",
+   "cocoa"
+  ],
+  [
+   192.6,
+   "MAMA",
+   "Bed. All of you.",
+   "cocoa"
+  ],
+  [
+   197.0,
+   "WILLIAM",
+   "If the story is true, the lock is in the core.",
+   "bunks"
+  ],
+  [
+   201.4,
+   "EMMA",
+   "And the core is where the exit is, Sprocket said.",
+   "bunks"
+  ],
+  [
+   205.6,
+   "WILLIAM",
+   "So the exit and the storm are in the same place. Great design.",
+   "bunks"
+  ],
+  [
+   210.4,
+   "EMMA",
+   "Jack? You are quiet.",
+   "bunks"
+  ],
+  [
+   213.0,
+   "JACK",
+   "Just tired. Night.",
+   "bunks"
+  ],
+  [
+   226.4,
+   "JACK",
+   "Just a look. Just one look.",
+   "slip_out"
+  ],
+  [
+   233.0,
+   "JACK",
+   "It is just a story.",
+   "cant_sleep"
+  ],
+  [
+   239.6,
+   "DOT",
+   "Jack? You are supposed to be asleep.",
+   "cant_sleep"
+  ],
+  [
+   242.6,
+   "JACK",
+   "Did that lamp just blink?",
+   "cant_sleep"
+  ],
+  [
+   245.4,
+   "DOT",
+   "Lamps do not blink. Lamps are lamps.",
+   "cant_sleep"
+  ],
+  [
+   249.0,
+   "JACK",
+   "Yeah. Go back to bed, Dot. I am coming.",
+   "cant_sleep"
+  ],
+  [
+   262.0,
+   "VIRUS",
+   "Someone opened the door.",
+   "edge_night"
+  ],
+  [
+   266.0,
+   "VIRUS",
+   "Thank you.",
+   "edge_night"
+  ],
+  [
+   273.0,
+   "PING",
+   "Lamp nine, fine. Lamp ten, fine.",
+   "patrol"
+  ],
+  [
+   278.6,
+   "PING",
+   "Quietest night of the year. Love it.",
+   "patrol"
+  ],
+  [
+   285.0,
+   "PING",
+   "Lamp eleven, you are blinking at me.",
+   "patrol"
+  ],
+  [
+   298.0,
+   "VIRUS",
+   "So many little lights.",
+   "fog_creeps"
+  ],
+  [
+   303.0,
+   "VIRUS",
+   "So much noise.",
+   "fog_creeps"
+  ],
+  [
+   334.0,
+   "VIRUS",
+   "Go. Make them quiet.",
+   "lurch"
+  ],
+  [
+   339.0,
+   "VIRUS",
+   "One light at a time.",
+   "lurch"
+  ],
+  [
+   346.6,
+   "POPS",
+   "That is the alarm bell. It has not rung in my lifetime.",
+   "alarm"
+  ],
+  [
+   351.0,
+   "DOT",
+   "What is that? Over by the edge?",
+   "alarm"
+  ],
+  [
+   354.0,
+   "MAMA",
+   "Fog. Grey fog. Children, inside. Now.",
+   "alarm"
+  ],
+  [
+   357.0,
+   "JACK",
+   "No. Somebody is in there.",
+   "alarm"
+  ],
+  [
+   359.4,
+   "EMMA",
+   "Jack, wait for us!",
+   "alarm"
+  ],
+  [
+   362.0,
+   "WILLIAM",
+   "This is the opposite of inside.",
+   "alarm"
+  ],
+  [
+   368.8,
+   "PING",
+   "Stay back! Nobody past the lamp!",
+   "the_line"
+  ],
+  [
+   372.6,
+   "JACK",
+   "That gim. It was blue an hour ago.",
+   "the_line"
+  ],
+  [
+   375.8,
+   "WILLIAM",
+   "It has lost its colour. And its energy reading.",
+   "the_line"
+  ],
+  [
+   379.2,
+   "EMMA",
+   "Are you okay? Can you hear me?",
+   "the_line"
+  ],
+  [
+   382.4,
+   "PING",
+   "They cannot hear you. Not anymore.",
+   "the_line"
+  ],
+  [
+   386.0,
+   "JACK",
+   "The story. The storm. It is real.",
+   "the_line"
+  ],
+  [
+   391.0,
+   "DOC",
+   "Let me through. Doctor. Let me through.",
+   "doc"
+  ],
+  [
+   395.6,
+   "DOC",
+   "No fever. No injury. Energy reading...",
+   "doc"
+  ],
+  [
+   400.4,
+   "DOC",
+   "Nothing. Not low. Nothing.",
+   "doc"
+  ],
+  [
+   404.0,
+   "WILLIAM",
+   "Can you fix it?",
+   "doc"
+  ],
+  [
+   406.4,
+   "DOC",
+   "I fix things that are broken. This is just... quiet.",
+   "doc"
+  ],
+  [
+   413.0,
+   "SPROCKET",
+   "Is everybody okay? I heard the bell!",
+   "cog"
+  ],
+  [
+   418.0,
+   "SPROCKET",
+   "Wait. Who is that?",
+   "cog"
+  ],
+  [
+   422.2,
+   "SPROCKET",
+   "Cog?",
+   "cog"
+  ],
+  [
+   424.4,
+   "SPROCKET",
+   "Cog! It is me! It is your brother!",
+   "cog"
+  ],
+  [
+   428.4,
+   "GLITCH",
+   "No brother. No noise.",
+   "cog"
+  ],
+  [
+   431.0,
+   "SPROCKET",
+   "Cog, come back!",
+   "cog"
+  ],
+  [
+   434.6,
+   "JACK",
+   "Sprocket! Get out of there!",
+   "drag_back"
+  ],
+  [
+   439.0,
+   "SPROCKET",
+   "That was my brother. That was Cog.",
+   "drag_back"
+  ],
+  [
+   442.6,
+   "EMMA",
+   "Your brother is in the fog?",
+   "drag_back"
+  ],
+  [
+   445.2,
+   "SPROCKET",
+   "He went missing a whole season ago. Everybody said he logged out.",
+   "drag_back"
+  ],
+  [
+   452.0,
+   "PING",
+   "Everybody stay behind the lamp line!",
+   "town_wakes"
+  ],
+  [
+   458.0,
+   "ZIP",
+   "What is it? Is it a game? Is it a glitch?",
+   "town_wakes"
+  ],
+  [
+   466.0,
+   "MAYOR",
+   "What is happening? Who rang my bell?",
+   "mayor_panic"
+  ],
+  [
+   469.8,
+   "PING",
+   "Fog on the east edge, Mayor. Two gone grey.",
+   "mayor_panic"
+  ],
+  [
+   473.0,
+   "MAYOR",
+   "Grey? On my street? Before Bolt Day cleanup?",
+   "mayor_panic"
+  ],
+  [
+   476.6,
+   "WILLIAM",
+   "Sir. It is moving about one lamp every hour.",
+   "mayor_panic"
+  ],
+  [
+   480.4,
+   "MAYOR",
+   "Then we need a meeting! An emergency meeting!",
+   "mayor_panic"
+  ],
+  [
+   484.2,
+   "SPROCKET",
+   "At dawn. Everybody at the fountain.",
+   "mayor_panic"
+  ],
+  [
+   488.0,
+   "JACK",
+   "A door to the outside. The storm is listening.",
+   "truth"
+  ],
+  [
+   492.4,
+   "EMMA",
+   "You are thinking about the lab.",
+   "truth"
+  ],
+  [
+   495.6,
+   "JACK",
+   "I pressed it twice, Emma. The big red one.",
+   "truth"
+  ],
+  [
+   499.0,
+   "EMMA",
+   "We all walked in there. Tyler dared all of us.",
+   "truth"
+  ],
+  [
+   502.6,
+   "JACK",
+   "But I pressed it.",
+   "truth"
+  ],
+  [
+   505.4,
+   "EMMA",
+   "Then tomorrow we tell them. Together.",
+   "truth"
+  ],
+  [
+   511.0,
+   "MAYOR",
+   "Citizens. Please. Remain calm. I am remaining calm.",
+   "dawn_meeting"
+  ],
+  [
+   516.4,
+   "MAYOR",
+   "The fog is three streets away. Maybe two.",
+   "dawn_meeting"
+  ],
+  [
+   520.6,
+   "JACK",
+   "Mister Mayor. We have to tell you something.",
+   "dawn_meeting"
+  ],
+  [
+   524.4,
+   "MAYOR",
+   "Not now, young gim. The council meets at noon.",
+   "dawn_meeting"
+  ],
+  [
+   528.6,
+   "EMMA",
+   "It is about where we came from.",
+   "dawn_meeting"
+  ],
+  [
+   532.4,
+   "MAYOR",
+   "Noon! Everybody! Town hall!",
+   "dawn_meeting"
+  ]
+ ]
+}

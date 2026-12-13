@@ -1,0 +1,788 @@
+{
+ "shots": [
+  [
+   "cog_where",
+   18
+  ],
+  [
+   "mode_portal",
+   14
+  ],
+  [
+   "tag_intro",
+   20
+  ],
+  [
+   "tag_run",
+   26
+  ],
+  [
+   "tag_trick",
+   22
+  ],
+  [
+   "tag_win",
+   16
+  ],
+  [
+   "snap1",
+   20
+  ],
+  [
+   "flag_intro",
+   20
+  ],
+  [
+   "flag_run",
+   28
+  ],
+  [
+   "flag_carry",
+   24
+  ],
+  [
+   "flag_win",
+   18
+  ],
+  [
+   "snap2",
+   22
+  ],
+  [
+   "glitch_appears",
+   22
+  ],
+  [
+   "replay",
+   26
+  ],
+  [
+   "heard",
+   20
+  ],
+  [
+   "jack_runs",
+   18
+  ],
+  [
+   "lava_climb",
+   26
+  ],
+  [
+   "lava_slip",
+   20
+  ],
+  [
+   "lava_top",
+   18
+  ],
+  [
+   "snow_intro",
+   18
+  ],
+  [
+   "snow_fight",
+   26
+  ],
+  [
+   "snow_win",
+   18
+  ],
+  [
+   "sprocket_cog",
+   22
+  ],
+  [
+   "regroup",
+   20
+  ],
+  [
+   "apart",
+   20
+  ],
+  [
+   "core_light",
+   18
+  ]
+ ],
+ "vo": [
+  [
+   0.6,
+   "SPROCKET",
+   "Q says the fog took the game modes. All of them, between here and the core.",
+   "cog_where"
+  ],
+  [
+   6.6,
+   "SPROCKET",
+   "And a black gim with cracks runs them. That is Cog.",
+   "cog_where"
+  ],
+  [
+   11.6,
+   "EMMA",
+   "So we go through the games.",
+   "cog_where"
+  ],
+  [
+   14.0,
+   "WILLIAM",
+   "Games. Finally, something Jack is good at.",
+   "cog_where"
+  ],
+  [
+   19.0,
+   "SPROCKET",
+   "Mode portal. Hold your breath. It tickles.",
+   "mode_portal"
+  ],
+  [
+   33.0,
+   "WILLIAM",
+   "Tag Zone. Four of them. Four of us, plus pets.",
+   "tag_intro"
+  ],
+  [
+   37.6,
+   "SPROCKET",
+   "If they tag you, you go grey. Like Cog.",
+   "tag_intro"
+  ],
+  [
+   42.4,
+   "JACK",
+   "Then we do not get tagged. I have played this a thousand times.",
+   "tag_intro"
+  ],
+  [
+   47.6,
+   "EMMA",
+   "Not like this, you have not.",
+   "tag_intro"
+  ],
+  [
+   53.6,
+   "EMMA",
+   "Scatter!",
+   "tag_run"
+  ],
+  [
+   58.4,
+   "JACK",
+   "Too slow! Too slow!",
+   "tag_run"
+  ],
+  [
+   63.4,
+   "WILLIAM",
+   "Corners are traps! Stay in the open!",
+   "tag_run"
+  ],
+  [
+   68.0,
+   "SPROCKET",
+   "Watch your left, Emma!",
+   "tag_run"
+  ],
+  [
+   73.0,
+   "EMMA",
+   "We cannot run forever!",
+   "tag_run"
+  ],
+  [
+   78.6,
+   "JACK",
+   "Emma! Sprint, turn! Like Flag said!",
+   "tag_trick"
+  ],
+  [
+   82.4,
+   "EMMA",
+   "It worked! They ran right past!",
+   "tag_trick"
+  ],
+  [
+   86.6,
+   "WILLIAM",
+   "And now they are facing each other...",
+   "tag_trick"
+  ],
+  [
+   91.6,
+   "JACK",
+   "Bonk!",
+   "tag_trick"
+  ],
+  [
+   94.4,
+   "SPROCKET",
+   "Captain Flag would be so proud.",
+   "tag_trick"
+  ],
+  [
+   101.6,
+   "WILLIAM",
+   "Tag Zone, clear!",
+   "tag_win"
+  ],
+  [
+   104.4,
+   "JACK",
+   "Told you. A thousand times.",
+   "tag_win"
+  ],
+  [
+   108.6,
+   "EMMA",
+   "You almost got tagged twice.",
+   "tag_win"
+  ],
+  [
+   111.8,
+   "JACK",
+   "Almost does not count.",
+   "tag_win"
+  ],
+  [
+   116.6,
+   "WILLIAM",
+   "Next time we plan first. I have a system for these.",
+   "snap1"
+  ],
+  [
+   120.6,
+   "JACK",
+   "Your system is too slow. Games are about feel.",
+   "snap1"
+  ],
+  [
+   125.0,
+   "WILLIAM",
+   "Your feel almost got Emma tagged!",
+   "snap1"
+  ],
+  [
+   128.4,
+   "JACK",
+   "My feel got us through!",
+   "snap1"
+  ],
+  [
+   131.6,
+   "SPROCKET",
+   "Flag Field next. Please be friends in Flag Field.",
+   "snap1"
+  ],
+  [
+   137.0,
+   "SPROCKET",
+   "Flag Field. Their flag, our base. That is the whole game.",
+   "flag_intro"
+  ],
+  [
+   142.0,
+   "WILLIAM",
+   "Four guards. We need a distraction and a runner.",
+   "flag_intro"
+  ],
+  [
+   146.6,
+   "EMMA",
+   "Finx and I run.",
+   "flag_intro"
+  ],
+  [
+   149.0,
+   "JACK",
+   "Dagon and I distract. We are great at distracting.",
+   "flag_intro"
+  ],
+  [
+   152.6,
+   "WILLIAM",
+   "That I believe.",
+   "flag_intro"
+  ],
+  [
+   157.0,
+   "JACK",
+   "Hey! Hey, grey guys! Over here!",
+   "flag_run"
+  ],
+  [
+   161.6,
+   "WILLIAM",
+   "Three of them took the bait!",
+   "flag_run"
+  ],
+  [
+   165.4,
+   "EMMA",
+   "Finx, now!",
+   "flag_run"
+  ],
+  [
+   172.6,
+   "EMMA",
+   "Got it! I have the flag!",
+   "flag_run"
+  ],
+  [
+   177.0,
+   "WILLIAM",
+   "The fourth one has seen you! Run!",
+   "flag_run"
+  ],
+  [
+   184.6,
+   "EMMA",
+   "Coming through!",
+   "flag_carry"
+  ],
+  [
+   187.0,
+   "WILLIAM",
+   "Shield up! Go past me!",
+   "flag_carry"
+  ],
+  [
+   191.6,
+   "SPROCKET",
+   "Home base! Home base!",
+   "flag_carry"
+  ],
+  [
+   196.0,
+   "EMMA",
+   "Did we... did we do it?",
+   "flag_carry"
+  ],
+  [
+   199.6,
+   "WILLIAM",
+   "We did it.",
+   "flag_carry"
+  ],
+  [
+   208.6,
+   "SPROCKET",
+   "Flag Field clear!",
+   "flag_win"
+  ],
+  [
+   212.0,
+   "EMMA",
+   "Finx! Best partner ever!",
+   "flag_win"
+  ],
+  [
+   216.0,
+   "JACK",
+   "Thanks to my distraction.",
+   "flag_win"
+  ],
+  [
+   219.4,
+   "WILLIAM",
+   "And my shield. And Emma. Mostly Emma.",
+   "flag_win"
+  ],
+  [
+   226.6,
+   "JACK",
+   "My distraction was the whole plan, you know.",
+   "snap2"
+  ],
+  [
+   230.4,
+   "EMMA",
+   "Can you not make everything about you for one minute?",
+   "snap2"
+  ],
+  [
+   234.4,
+   "JACK",
+   "Where did that come from?",
+   "snap2"
+  ],
+  [
+   237.6,
+   "EMMA",
+   "The swamp. The bridge. The red button you will not talk about.",
+   "snap2"
+  ],
+  [
+   241.6,
+   "SPROCKET",
+   "Hey. Hey. We are winning. Let us keep winning.",
+   "snap2"
+  ],
+  [
+   249.0,
+   "WILLIAM",
+   "Someone is coming through the fog.",
+   "glitch_appears"
+  ],
+  [
+   254.4,
+   "SPROCKET",
+   "Cog! Cog, it is me!",
+   "glitch_appears"
+  ],
+  [
+   258.4,
+   "GLITCH",
+   "Brother. Not now. I am here for the button boy.",
+   "glitch_appears"
+  ],
+  [
+   263.0,
+   "GLITCH",
+   "Want to see a replay?",
+   "glitch_appears"
+  ],
+  [
+   266.6,
+   "JACK",
+   "No. No, don't\u2014",
+   "glitch_appears"
+  ],
+  [
+   271.6,
+   "GLITCH",
+   "Your school. Your lab. Midnight. Look who walks in.",
+   "replay"
+  ],
+  [
+   277.6,
+   "VIRUS",
+   "One press. The door cracked open.",
+   "replay"
+  ],
+  [
+   283.4,
+   "VIRUS",
+   "Two presses. And I came through.",
+   "replay"
+  ],
+  [
+   289.6,
+   "GLITCH",
+   "Thank you, Jack.",
+   "replay"
+  ],
+  [
+   292.4,
+   "JACK",
+   "Turn it off.",
+   "replay"
+  ],
+  [
+   298.0,
+   "EMMA",
+   "You pressed it. On purpose. Twice.",
+   "heard"
+  ],
+  [
+   301.6,
+   "WILLIAM",
+   "You knew. At the council. You knew the whole time.",
+   "heard"
+  ],
+  [
+   305.6,
+   "JACK",
+   "I did not know it would do this!",
+   "heard"
+  ],
+  [
+   309.4,
+   "EMMA",
+   "You could have told us. You told us it was a story.",
+   "heard"
+  ],
+  [
+   313.4,
+   "JACK",
+   "I was scared, okay?",
+   "heard"
+  ],
+  [
+   317.0,
+   "JACK",
+   "Forget it. I will fix it myself.",
+   "jack_runs"
+  ],
+  [
+   321.0,
+   "EMMA",
+   "Jack! Jack, wait!",
+   "jack_runs"
+  ],
+  [
+   325.4,
+   "WILLIAM",
+   "Let him go. He always does it alone anyway.",
+   "jack_runs"
+  ],
+  [
+   329.6,
+   "SPROCKET",
+   "That way is Lava Climb.",
+   "jack_runs"
+  ],
+  [
+   335.0,
+   "JACK",
+   "Rising lava. Sure. Why not.",
+   "lava_climb"
+  ],
+  [
+   340.6,
+   "JACK",
+   "One platform. Two. Easy.",
+   "lava_climb"
+  ],
+  [
+   346.4,
+   "VIRUS",
+   "Alone at last.",
+   "lava_climb"
+  ],
+  [
+   351.0,
+   "JACK",
+   "Go away.",
+   "lava_climb"
+  ],
+  [
+   354.6,
+   "VIRUS",
+   "You are the only one who is not afraid of me. You let me in.",
+   "lava_climb"
+  ],
+  [
+   361.4,
+   "JACK",
+   "Whoa! Whoa!",
+   "lava_slip"
+  ],
+  [
+   364.0,
+   "JACK",
+   "Dagon!",
+   "lava_slip"
+  ],
+  [
+   368.6,
+   "JACK",
+   "You came. Even after all that.",
+   "lava_slip"
+  ],
+  [
+   372.6,
+   "JACK",
+   "Pets pick you. Not the other way round.",
+   "lava_slip"
+  ],
+  [
+   376.4,
+   "JACK",
+   "Thanks, buddy.",
+   "lava_slip"
+  ],
+  [
+   388.6,
+   "JACK",
+   "Lava Climb, clear. Nobody to tell.",
+   "lava_top"
+  ],
+  [
+   393.0,
+   "JACK",
+   "That is what I wanted, right? To do it alone.",
+   "lava_top"
+  ],
+  [
+   399.0,
+   "SPROCKET",
+   "Snow Scrap. Three hits and you are out.",
+   "snow_intro"
+  ],
+  [
+   403.4,
+   "WILLIAM",
+   "Four of them. Two of us. One Sprocket.",
+   "snow_intro"
+  ],
+  [
+   407.4,
+   "EMMA",
+   "We could use Jack right now.",
+   "snow_intro"
+  ],
+  [
+   410.6,
+   "WILLIAM",
+   "We could use the Jack who tells the truth.",
+   "snow_intro"
+  ],
+  [
+   417.0,
+   "WILLIAM",
+   "Angle forty five degrees, a bit of lead. Throw!",
+   "snow_fight"
+  ],
+  [
+   420.4,
+   "EMMA",
+   "Got one!",
+   "snow_fight"
+  ],
+  [
+   424.6,
+   "SPROCKET",
+   "Two down!",
+   "snow_fight"
+  ],
+  [
+   427.4,
+   "EMMA",
+   "Axolotl, heal Sprocket!",
+   "snow_fight"
+  ],
+  [
+   431.4,
+   "WILLIAM",
+   "Three! Last one!",
+   "snow_fight"
+  ],
+  [
+   435.6,
+   "EMMA",
+   "Four! Four! That is all of them!",
+   "snow_fight"
+  ],
+  [
+   443.0,
+   "EMMA",
+   "Look. They are flickering.",
+   "snow_win"
+  ],
+  [
+   447.0,
+   "SPROCKET",
+   "Colour! A little colour! Noise wakes them up!",
+   "snow_win"
+  ],
+  [
+   452.4,
+   "WILLIAM",
+   "Like Q. Like the Slime King.",
+   "snow_win"
+  ],
+  [
+   456.0,
+   "EMMA",
+   "Then there is hope for Cog.",
+   "snow_win"
+  ],
+  [
+   461.0,
+   "SPROCKET",
+   "Cog was the best prop-hand backstage. Better than me.",
+   "sprocket_cog"
+  ],
+  [
+   465.6,
+   "SPROCKET",
+   "Last season he went to the core to fix a flicker. He never came back.",
+   "sprocket_cog"
+  ],
+  [
+   472.0,
+   "EMMA",
+   "We will get him back. All of them.",
+   "sprocket_cog"
+  ],
+  [
+   475.4,
+   "WILLIAM",
+   "All of us, too. Including Jack.",
+   "sprocket_cog"
+  ],
+  [
+   478.8,
+   "EMMA",
+   "Including Jack.",
+   "sprocket_cog"
+  ],
+  [
+   491.4,
+   "SPROCKET",
+   "Jack.",
+   "regroup"
+  ],
+  [
+   493.6,
+   "JACK",
+   "Hey.",
+   "regroup"
+  ],
+  [
+   496.0,
+   "WILLIAM",
+   "Lava Climb?",
+   "regroup"
+  ],
+  [
+   497.6,
+   "JACK",
+   "Clear.",
+   "regroup"
+  ],
+  [
+   504.0,
+   "JACK",
+   "I know. You do not have to say it.",
+   "apart"
+  ],
+  [
+   508.4,
+   "EMMA",
+   "We were not going to say anything.",
+   "apart"
+  ],
+  [
+   512.4,
+   "JACK",
+   "That is worse.",
+   "apart"
+  ],
+  [
+   516.0,
+   "WILLIAM",
+   "The core is up there somewhere. We finish this. Then we talk.",
+   "apart"
+  ],
+  [
+   526.6,
+   "SPROCKET",
+   "That light. That is the core.",
+   "core_light"
+  ],
+  [
+   531.4,
+   "WILLIAM",
+   "It is right there.",
+   "core_light"
+  ],
+  [
+   534.6,
+   "EMMA",
+   "Then let us go home.",
+   "core_light"
+  ]
+ ]
+}

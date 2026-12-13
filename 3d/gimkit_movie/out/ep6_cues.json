@@ -1,0 +1,796 @@
+{
+ "shots": [
+  [
+   "through",
+   14
+  ],
+  [
+   "halfmap",
+   20
+  ],
+  [
+   "rustle",
+   16
+  ],
+  [
+   "finx",
+   24
+  ],
+  [
+   "dagon",
+   22
+  ],
+  [
+   "axolotl",
+   24
+  ],
+  [
+   "names",
+   22
+  ],
+  [
+   "tricks",
+   26
+  ],
+  [
+   "fog_attack",
+   22
+  ],
+  [
+   "pets_fight",
+   24
+  ],
+  [
+   "after_fight",
+   22
+  ],
+  [
+   "onward",
+   18
+  ],
+  [
+   "arena_door",
+   16
+  ],
+  [
+   "q_reveal",
+   20
+  ],
+  [
+   "rules",
+   20
+  ],
+  [
+   "round1",
+   24
+  ],
+  [
+   "round2",
+   22
+  ],
+  [
+   "round3",
+   22
+  ],
+  [
+   "freeze",
+   26
+  ],
+  [
+   "huddle",
+   22
+  ],
+  [
+   "final_q",
+   24
+  ],
+  [
+   "win",
+   18
+  ],
+  [
+   "q_snaps",
+   24
+  ],
+  [
+   "q_warning",
+   22
+  ],
+  [
+   "regroup",
+   26
+  ]
+ ],
+ "vo": [
+  [
+   2.0,
+   "SPROCKET",
+   "Okay. Stay close. Do not touch the unloaded bits.",
+   "through"
+  ],
+  [
+   15.0,
+   "SPROCKET",
+   "Pet park. Half loaded. Nobody finished it.",
+   "halfmap"
+  ],
+  [
+   20.0,
+   "EMMA",
+   "The ground is see-through.",
+   "halfmap"
+  ],
+  [
+   23.6,
+   "WILLIAM",
+   "It is wireframe. Somebody stopped building mid-polygon.",
+   "halfmap"
+  ],
+  [
+   28.6,
+   "SPROCKET",
+   "Wild pets live here. They are friendly. Mostly.",
+   "halfmap"
+  ],
+  [
+   35.0,
+   "WILLIAM",
+   "Did the bush just move?",
+   "rustle"
+  ],
+  [
+   41.0,
+   "JACK",
+   "Whoa! What was that?",
+   "rustle"
+  ],
+  [
+   45.4,
+   "EMMA",
+   "Something fast. Orange. With a tail.",
+   "rustle"
+  ],
+  [
+   52.0,
+   "SPROCKET",
+   "Nobody move. It is a Finx. They never come this close.",
+   "finx"
+  ],
+  [
+   58.0,
+   "JACK",
+   "It is sniffing everybody.",
+   "finx"
+  ],
+  [
+   62.2,
+   "WILLIAM",
+   "Judging us, more like.",
+   "finx"
+  ],
+  [
+   65.2,
+   "EMMA",
+   "Hi. Hi there. Do you want to come with us?",
+   "finx"
+  ],
+  [
+   70.0,
+   "SPROCKET",
+   "It picked you. Pets pick you, not the other way round.",
+   "finx"
+  ],
+  [
+   76.0,
+   "JACK",
+   "Dragon! Tiny dragon! Is it a dragon?",
+   "dagon"
+  ],
+  [
+   80.6,
+   "SPROCKET",
+   "Dagon. Do not make it nervous.",
+   "dagon"
+  ],
+  [
+   82.0,
+   "JACK",
+   "Hey buddy, I am super calm\u2014",
+   "dagon"
+  ],
+  [
+   85.6,
+   "WILLIAM",
+   "It sneezed fire on you.",
+   "dagon"
+  ],
+  [
+   87.4,
+   "JACK",
+   "It sneezed fire on me! It likes me!",
+   "dagon"
+  ],
+  [
+   92.4,
+   "EMMA",
+   "It is sitting on your foot. It definitely likes you.",
+   "dagon"
+  ],
+  [
+   97.6,
+   "WILLIAM",
+   "I am going to measure the polygon edge\u2014",
+   "axolotl"
+  ],
+  [
+   100.4,
+   "WILLIAM",
+   "Ow. Scraped. Mathematically unlucky.",
+   "axolotl"
+  ],
+  [
+   104.0,
+   "EMMA",
+   "William, look. Behind you.",
+   "axolotl"
+  ],
+  [
+   108.6,
+   "SPROCKET",
+   "An axolotl. They heal.",
+   "axolotl"
+  ],
+  [
+   113.4,
+   "WILLIAM",
+   "It does not hurt anymore. Thank you, small pink doctor.",
+   "axolotl"
+  ],
+  [
+   117.4,
+   "JACK",
+   "Three pets. Three of us. That is not a coincidence.",
+   "axolotl"
+  ],
+  [
+   121.0,
+   "SPROCKET",
+   "Pets in Gimtopia give you a power. Every pet a different one.",
+   "names"
+  ],
+  [
+   126.6,
+   "JACK",
+   "Mine sneezes fire. Best power.",
+   "names"
+  ],
+  [
+   129.6,
+   "EMMA",
+   "Mine is fast. Really fast.",
+   "names"
+  ],
+  [
+   132.4,
+   "WILLIAM",
+   "Mine heals. Which you will all need, statistically.",
+   "names"
+  ],
+  [
+   137.0,
+   "SPROCKET",
+   "And they only follow you if you look after them.",
+   "names"
+  ],
+  [
+   143.0,
+   "JACK",
+   "Dagon! Loop the loop! Yes!",
+   "tricks"
+  ],
+  [
+   148.0,
+   "EMMA",
+   "Finx, go! Go go go!",
+   "tricks"
+  ],
+  [
+   152.6,
+   "WILLIAM",
+   "Mine is asleep.",
+   "tricks"
+  ],
+  [
+   155.6,
+   "JACK",
+   "Dagon, little fire. Little. Little!",
+   "tricks"
+  ],
+  [
+   159.4,
+   "SPROCKET",
+   "Eyebrows grow back. Probably.",
+   "tricks"
+  ],
+  [
+   163.4,
+   "WILLIAM",
+   "Still asleep. I respect that.",
+   "tricks"
+  ],
+  [
+   172.0,
+   "SPROCKET",
+   "Fogged. Two of them. Back up slowly.",
+   "fog_attack"
+  ],
+  [
+   176.6,
+   "EMMA",
+   "They are grey. Like the one in town.",
+   "fog_attack"
+  ],
+  [
+   180.4,
+   "VIRUS",
+   "Quiet. Make them quiet.",
+   "fog_attack"
+  ],
+  [
+   184.6,
+   "JACK",
+   "No way. Not today.",
+   "fog_attack"
+  ],
+  [
+   191.0,
+   "JACK",
+   "Dagon! Fire! Big fire this time!",
+   "pets_fight"
+  ],
+  [
+   197.6,
+   "EMMA",
+   "Finx, around them! Go!",
+   "pets_fight"
+  ],
+  [
+   201.6,
+   "WILLIAM",
+   "Axolotl is... shielding us?",
+   "pets_fight"
+  ],
+  [
+   205.4,
+   "SPROCKET",
+   "They are running! Fogged gims running!",
+   "pets_fight"
+  ],
+  [
+   209.4,
+   "JACK",
+   "That is right! Run!",
+   "pets_fight"
+  ],
+  [
+   215.0,
+   "WILLIAM",
+   "We have a team. An actual team.",
+   "after_fight"
+  ],
+  [
+   218.6,
+   "EMMA",
+   "Those gims were not angry. They were empty.",
+   "after_fight"
+  ],
+  [
+   223.0,
+   "SPROCKET",
+   "Like Cog was. He looked right through me.",
+   "after_fight"
+  ],
+  [
+   227.6,
+   "JACK",
+   "We will find him, Sprocket. On the way.",
+   "after_fight"
+  ],
+  [
+   231.6,
+   "SPROCKET",
+   "The arena is next. The trivia gate.",
+   "after_fight"
+  ],
+  [
+   238.0,
+   "WILLIAM",
+   "Trivia. Finally something I am good at.",
+   "onward"
+  ],
+  [
+   242.4,
+   "JACK",
+   "I am good at trivia.",
+   "onward"
+  ],
+  [
+   245.0,
+   "EMMA",
+   "You are good at games, Jack. Not school.",
+   "onward"
+  ],
+  [
+   248.6,
+   "JACK",
+   "Trivia is a game.",
+   "onward"
+  ],
+  [
+   264.0,
+   "SPROCKET",
+   "This is where I work. Normally it is friendlier.",
+   "arena_door"
+  ],
+  [
+   275.6,
+   "QUIZ",
+   "Welcome, contestants, to the quietest game show in Gimtopia.",
+   "q_reveal"
+  ],
+  [
+   281.0,
+   "SPROCKET",
+   "Q? Boss? Your colour. Your eyes.",
+   "q_reveal"
+  ],
+  [
+   284.6,
+   "QUIZ",
+   "The questions are the same. Only the prize is new.",
+   "q_reveal"
+  ],
+  [
+   291.0,
+   "QUIZ",
+   "Three right answers and the gate opens.",
+   "rules"
+  ],
+  [
+   295.6,
+   "QUIZ",
+   "Three right for my fog friends, and you stay here.",
+   "rules"
+  ],
+  [
+   300.0,
+   "QUIZ",
+   "Forever. Quietly.",
+   "rules"
+  ],
+  [
+   304.0,
+   "WILLIAM",
+   "Three right answers. We can do that.",
+   "rules"
+  ],
+  [
+   307.0,
+   "JACK",
+   "Easy.",
+   "rules"
+  ],
+  [
+   312.0,
+   "QUIZ",
+   "Round one. Twelve times twelve.",
+   "round1"
+  ],
+  [
+   316.8,
+   "WILLIAM",
+   "One hundred forty four.",
+   "round1"
+  ],
+  [
+   320.0,
+   "QUIZ",
+   "Correct. How loud of you.",
+   "round1"
+  ],
+  [
+   324.4,
+   "EMMA",
+   "Go William!",
+   "round1"
+  ],
+  [
+   327.6,
+   "WILLIAM",
+   "Times tables are my love language.",
+   "round1"
+  ],
+  [
+   335.6,
+   "QUIZ",
+   "Round two. The capital of France.",
+   "round2"
+  ],
+  [
+   340.6,
+   "GLITCH",
+   "Paris.",
+   "round2"
+  ],
+  [
+   343.6,
+   "EMMA",
+   "They can answer?",
+   "round2"
+  ],
+  [
+   346.0,
+   "WILLIAM",
+   "They remember everything. They just do not care anymore.",
+   "round2"
+  ],
+  [
+   351.0,
+   "QUIZ",
+   "One all.",
+   "round2"
+  ],
+  [
+   357.6,
+   "QUIZ",
+   "H two O is better known as?",
+   "round3"
+  ],
+  [
+   361.0,
+   "WILLIAM",
+   "Water!",
+   "round3"
+  ],
+  [
+   363.4,
+   "QUIZ",
+   "Correct. Two to one.",
+   "round3"
+  ],
+  [
+   367.0,
+   "JACK",
+   "Okay, my turn. I got the next one.",
+   "round3"
+  ],
+  [
+   371.4,
+   "EMMA",
+   "You sure?",
+   "round3"
+  ],
+  [
+   373.4,
+   "JACK",
+   "I was born ready.",
+   "round3"
+  ],
+  [
+   379.6,
+   "QUIZ",
+   "Round four. How many sides on a triangle?",
+   "freeze"
+  ],
+  [
+   384.4,
+   "EMMA",
+   "Jack. Jack, that is yours.",
+   "freeze"
+  ],
+  [
+   387.6,
+   "JACK",
+   "It is... it has... um.",
+   "freeze"
+  ],
+  [
+   391.6,
+   "QUIZ",
+   "Tick. Tock.",
+   "freeze"
+  ],
+  [
+   394.4,
+   "GLITCH",
+   "Three.",
+   "freeze"
+  ],
+  [
+   397.4,
+   "QUIZ",
+   "Two all. One question left.",
+   "freeze"
+  ],
+  [
+   400.6,
+   "JACK",
+   "I knew that. I knew that!",
+   "freeze"
+  ],
+  [
+   405.0,
+   "JACK",
+   "I froze. I never freeze. In games I never freeze.",
+   "huddle"
+  ],
+  [
+   409.6,
+   "WILLIAM",
+   "This is not a game. That is the difference.",
+   "huddle"
+  ],
+  [
+   413.6,
+   "EMMA",
+   "It is okay. You were looking at me, that is all.",
+   "huddle"
+  ],
+  [
+   417.4,
+   "JACK",
+   "I was not... okay, I was.",
+   "huddle"
+  ],
+  [
+   420.6,
+   "EMMA",
+   "Last one is mine. Trust me.",
+   "huddle"
+  ],
+  [
+   427.8,
+   "QUIZ",
+   "Final question. The fastest land animal.",
+   "final_q"
+  ],
+  [
+   435.6,
+   "EMMA",
+   "Cheetah!",
+   "final_q"
+  ],
+  [
+   438.0,
+   "QUIZ",
+   "Correct.",
+   "final_q"
+  ],
+  [
+   441.0,
+   "WILLIAM",
+   "She buzzed before he finished reading!",
+   "final_q"
+  ],
+  [
+   445.4,
+   "JACK",
+   "Finx energy. Fast like Finx.",
+   "final_q"
+  ],
+  [
+   450.6,
+   "JACK",
+   "Yes! Three to two!",
+   "win"
+  ],
+  [
+   454.4,
+   "EMMA",
+   "We did it!",
+   "win"
+  ],
+  [
+   458.4,
+   "QUIZ",
+   "Three... to... two.",
+   "win"
+  ],
+  [
+   471.0,
+   "QUIZ",
+   "Whoa. Whoa! Who turned the lights back on?",
+   "q_snaps"
+  ],
+  [
+   475.6,
+   "SPROCKET",
+   "Q! You are you again!",
+   "q_snaps"
+  ],
+  [
+   479.0,
+   "QUIZ",
+   "I had the worst dream. Everybody was so quiet.",
+   "q_snaps"
+  ],
+  [
+   483.4,
+   "WILLIAM",
+   "Winning snapped you out of it.",
+   "q_snaps"
+  ],
+  [
+   486.6,
+   "QUIZ",
+   "Noise. Of course. Fog hates noise. Cheering, answering, playing.",
+   "q_snaps"
+  ],
+  [
+   493.0,
+   "QUIZ",
+   "The gate is yours. Beyond it, the swamp map.",
+   "q_warning"
+  ],
+  [
+   497.6,
+   "QUIZ",
+   "The Slime King lives there. Used to be a sweetheart.",
+   "q_warning"
+  ],
+  [
+   502.0,
+   "QUIZ",
+   "If the fog got him like it got me...",
+   "q_warning"
+  ],
+  [
+   505.4,
+   "EMMA",
+   "Then we win loud.",
+   "q_warning"
+  ],
+  [
+   508.4,
+   "QUIZ",
+   "Ha! I like her. Good luck, contestants.",
+   "q_warning"
+  ],
+  [
+   515.0,
+   "SPROCKET",
+   "I will catch up. I want to ask Q about Cog.",
+   "regroup"
+  ],
+  [
+   520.0,
+   "JACK",
+   "Emma. That last answer. That was awesome.",
+   "regroup"
+  ],
+  [
+   524.0,
+   "EMMA",
+   "You would have got it.",
+   "regroup"
+  ],
+  [
+   527.6,
+   "JACK",
+   "Maybe.",
+   "regroup"
+  ],
+  [
+   531.4,
+   "WILLIAM",
+   "Swamp next. I hate swamps.",
+   "regroup"
+  ],
+  [
+   535.0,
+   "JACK",
+   "Team. Let us go.",
+   "regroup"
+  ]
+ ]
+}

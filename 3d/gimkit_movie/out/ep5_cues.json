@@ -1,0 +1,866 @@
+{
+ "shots": [
+  [
+   "dawn_decide",
+   16
+  ],
+  [
+   "chamber",
+   18
+  ],
+  [
+   "council_open",
+   22
+  ],
+  [
+   "our_story",
+   24
+  ],
+  [
+   "uproar",
+   18
+  ],
+  [
+   "fog_math",
+   26
+  ],
+  [
+   "exit",
+   22
+  ],
+  [
+   "almost",
+   24
+  ],
+  [
+   "vote",
+   22
+  ],
+  [
+   "blessing",
+   24
+  ],
+  [
+   "coinz_offer",
+   18
+  ],
+  [
+   "outside",
+   20
+  ],
+  [
+   "broke",
+   16
+  ],
+  [
+   "shop",
+   22
+  ],
+  [
+   "haggle",
+   16
+  ],
+  [
+   "bakery",
+   18
+  ],
+  [
+   "parcels",
+   18
+  ],
+  [
+   "petstore",
+   18
+  ],
+  [
+   "tally",
+   14
+  ],
+  [
+   "buy",
+   26
+  ],
+  [
+   "drill",
+   28
+  ],
+  [
+   "trip",
+   18
+  ],
+  [
+   "dinner",
+   24
+  ],
+  [
+   "gift",
+   22
+  ],
+  [
+   "leave_town",
+   22
+  ],
+  [
+   "gate_out",
+   24
+  ]
+ ],
+ "vo": [
+  [
+   8.4,
+   "WILLIAM",
+   "Noon. That gives us four hours to practise what we say.",
+   "dawn_decide"
+  ],
+  [
+   12.2,
+   "EMMA",
+   "We just say the truth.",
+   "dawn_decide"
+  ],
+  [
+   14.4,
+   "JACK",
+   "Right. The truth.",
+   "dawn_decide"
+  ],
+  [
+   18.0,
+   "WILLIAM",
+   "It is bigger on the inside.",
+   "chamber"
+  ],
+  [
+   21.0,
+   "EMMA",
+   "Everybody is looking at us.",
+   "chamber"
+  ],
+  [
+   25.6,
+   "ELDER",
+   "Come closer, children. The table will not bite.",
+   "chamber"
+  ],
+  [
+   29.6,
+   "RAM",
+   "The table, no. I make no promises.",
+   "chamber"
+  ],
+  [
+   34.8,
+   "ELDER",
+   "This council is now in session. Judge Ram, the report.",
+   "council_open"
+  ],
+  [
+   39.0,
+   "RAM",
+   "Fog on the east edge. Two citizens grey. Lamps failing.",
+   "council_open"
+  ],
+  [
+   44.0,
+   "MEG",
+   "And the fog arrived the same week these three did.",
+   "council_open"
+  ],
+  [
+   48.4,
+   "MAYOR",
+   "Which is a coincidence! Probably! Is it?",
+   "council_open"
+  ],
+  [
+   52.4,
+   "ELDER",
+   "Let them speak.",
+   "council_open"
+  ],
+  [
+   57.4,
+   "EMMA",
+   "We are not from Gimtopia. We are from outside. From a school.",
+   "our_story"
+  ],
+  [
+   62.4,
+   "EMMA",
+   "There was a lab, and a machine, and a light.",
+   "our_story"
+  ],
+  [
+   66.8,
+   "WILLIAM",
+   "And then we were here. Shaped like this.",
+   "our_story"
+  ],
+  [
+   70.6,
+   "MEG",
+   "Outside. Through a door.",
+   "our_story"
+  ],
+  [
+   73.8,
+   "ELDER",
+   "Like the old story.",
+   "our_story"
+  ],
+  [
+   76.8,
+   "JACK",
+   "It is just a story, though. Right?",
+   "our_story"
+  ],
+  [
+   80.6,
+   "RAM",
+   "Outsiders! The storm came in behind them!",
+   "uproar"
+  ],
+  [
+   84.2,
+   "MAYOR",
+   "Order! Order! Somebody order, please!",
+   "uproar"
+  ],
+  [
+   87.6,
+   "MEG",
+   "Ram, they are children.",
+   "uproar"
+  ],
+  [
+   90.4,
+   "RAM",
+   "They are a door, Meg. And doors swing both ways.",
+   "uproar"
+  ],
+  [
+   94.4,
+   "ELDER",
+   "Enough. Fear does not measure anything.",
+   "uproar"
+  ],
+  [
+   99.0,
+   "WILLIAM",
+   "May I? I have been timing it. One lamp every hour.",
+   "fog_math"
+  ],
+  [
+   104.0,
+   "WILLIAM",
+   "The core is here. The fog is here. The gap closes like this.",
+   "fog_math"
+  ],
+  [
+   109.6,
+   "WILLIAM",
+   "Three days. Maybe less.",
+   "fog_math"
+  ],
+  [
+   113.0,
+   "MEG",
+   "And when it reaches the core?",
+   "fog_math"
+  ],
+  [
+   116.0,
+   "ELDER",
+   "Then the server forgets us. Every gim. Every street.",
+   "fog_math"
+  ],
+  [
+   120.8,
+   "MAYOR",
+   "Three days. I need to sit down. I am sitting down.",
+   "fog_math"
+  ],
+  [
+   124.8,
+   "ELDER",
+   "There is one way out of Gimtopia. The portal in the core.",
+   "exit"
+  ],
+  [
+   129.4,
+   "NANA",
+   "The founders built it. Only they ever used it.",
+   "exit"
+  ],
+  [
+   133.6,
+   "EMMA",
+   "So we go to the core, we go home.",
+   "exit"
+  ],
+  [
+   136.4,
+   "RAM",
+   "Through every work map. Through the fog. Past the guardian.",
+   "exit"
+  ],
+  [
+   141.0,
+   "JACK",
+   "We play games for a living. Kind of. We can do it.",
+   "exit"
+  ],
+  [
+   149.4,
+   "JACK",
+   "There is something else. In the lab, the machine had a button.",
+   "almost"
+  ],
+  [
+   154.6,
+   "ELDER",
+   "Yes?",
+   "almost"
+  ],
+  [
+   156.4,
+   "JACK",
+   "And it... it was red. Very red.",
+   "almost"
+  ],
+  [
+   160.0,
+   "RAM",
+   "That is not information.",
+   "almost"
+  ],
+  [
+   162.6,
+   "JACK",
+   "No. Sorry. Never mind.",
+   "almost"
+  ],
+  [
+   166.4,
+   "EMMA",
+   "Jack.",
+   "almost"
+  ],
+  [
+   170.8,
+   "ELDER",
+   "We vote. Do we help the children reach the core?",
+   "vote"
+  ],
+  [
+   175.6,
+   "MEG",
+   "Yes.",
+   "vote"
+  ],
+  [
+   177.0,
+   "NANA",
+   "Yes.",
+   "vote"
+  ],
+  [
+   178.4,
+   "MAYOR",
+   "Yes! Is it my turn? Yes.",
+   "vote"
+  ],
+  [
+   181.4,
+   "RAM",
+   "Hm. If they reach the core, the door closes behind them.",
+   "vote"
+  ],
+  [
+   184.4,
+   "RAM",
+   "Yes.",
+   "vote"
+  ],
+  [
+   186.8,
+   "ELDER",
+   "Then Gimtopia will lend you what it can.",
+   "vote"
+  ],
+  [
+   198.6,
+   "NANA",
+   "The founders faded because they went alone. Do not go alone.",
+   "blessing"
+  ],
+  [
+   204.0,
+   "WILLIAM",
+   "We have each other.",
+   "blessing"
+  ],
+  [
+   206.0,
+   "NANA",
+   "Then keep it that way. Whatever you learn on the road.",
+   "blessing"
+  ],
+  [
+   211.0,
+   "EMMA",
+   "We will.",
+   "blessing"
+  ],
+  [
+   217.0,
+   "COINZ",
+   "Lend? Ha. You will need boots, shields, maps.",
+   "coinz_offer"
+  ],
+  [
+   221.4,
+   "COINZ",
+   "Best gear in Gimtopia. Coinz Upgrades. Cash only.",
+   "coinz_offer"
+  ],
+  [
+   226.2,
+   "JACK",
+   "Cash?",
+   "coinz_offer"
+  ],
+  [
+   227.6,
+   "COINZ",
+   "Energy, kid. How much you got?",
+   "coinz_offer"
+  ],
+  [
+   230.6,
+   "WILLIAM",
+   "Zero. We have zero.",
+   "coinz_offer"
+  ],
+  [
+   235.0,
+   "SPROCKET",
+   "Did they say yes? They said yes!",
+   "outside"
+  ],
+  [
+   239.6,
+   "SPROCKET",
+   "I am coming too. If Cog is out there, I am finding him.",
+   "outside"
+  ],
+  [
+   244.4,
+   "EMMA",
+   "Jack. What was the red button thing?",
+   "outside"
+  ],
+  [
+   247.4,
+   "JACK",
+   "Nothing. I panicked. Big room.",
+   "outside"
+  ],
+  [
+   250.6,
+   "EMMA",
+   "Okay.",
+   "outside"
+  ],
+  [
+   255.0,
+   "WILLIAM",
+   "Total energy: zero.",
+   "broke"
+  ],
+  [
+   258.0,
+   "SPROCKET",
+   "Then you do what every gim does. You work.",
+   "broke"
+  ],
+  [
+   263.2,
+   "JACK",
+   "Like, a job?",
+   "broke"
+  ],
+  [
+   265.2,
+   "SPROCKET",
+   "Like five jobs. Three days, remember?",
+   "broke"
+  ],
+  [
+   271.0,
+   "COINZ",
+   "Welcome, welcome. Touch nothing you cannot afford.",
+   "shop"
+  ],
+  [
+   276.4,
+   "JACK",
+   "Speed boots. One hundred twenty.",
+   "shop"
+  ],
+  [
+   279.6,
+   "WILLIAM",
+   "Shield, two hundred. Map, sixty.",
+   "shop"
+  ],
+  [
+   283.0,
+   "EMMA",
+   "Mega Bolt, nine hundred ninety nine?",
+   "shop"
+  ],
+  [
+   286.4,
+   "COINZ",
+   "That one is for show. Like my smile.",
+   "shop"
+  ],
+  [
+   292.6,
+   "JACK",
+   "What if we paid you later? Like, after saving the world?",
+   "haggle"
+  ],
+  [
+   298.0,
+   "COINZ",
+   "Later is not a currency.",
+   "haggle"
+  ],
+  [
+   301.2,
+   "COINZ",
+   "Three hundred eighty energy for the set. Come back with it.",
+   "haggle"
+  ],
+  [
+   305.4,
+   "WILLIAM",
+   "Three hundred eighty. Noted.",
+   "haggle"
+  ],
+  [
+   308.6,
+   "CRUMB",
+   "Loaves to the diner! Hot! Do not drop them!",
+   "bakery"
+  ],
+  [
+   314.0,
+   "JACK",
+   "Not dropping! Not dropping!",
+   "bakery"
+  ],
+  [
+   318.4,
+   "EMMA",
+   "Jack, those are the burnt ones.",
+   "bakery"
+  ],
+  [
+   321.6,
+   "CRUMB",
+   "Good hustle. Twenty five each.",
+   "bakery"
+  ],
+  [
+   326.4,
+   "ZIP",
+   "Forty parcels, forty doors, one hour.",
+   "parcels"
+  ],
+  [
+   330.6,
+   "EMMA",
+   "Fastest route?",
+   "parcels"
+  ],
+  [
+   332.6,
+   "WILLIAM",
+   "Left, left, right, skip the fountain, left.",
+   "parcels"
+  ],
+  [
+   338.0,
+   "ZIP",
+   "You are hired forever. Fifty each.",
+   "parcels"
+  ],
+  [
+   344.6,
+   "WILLIAM",
+   "We clean the pet pens. How bad can it be?",
+   "petstore"
+  ],
+  [
+   350.4,
+   "JACK",
+   "Something in there sneezed fire!",
+   "petstore"
+  ],
+  [
+   353.6,
+   "EMMA",
+   "Wild pets. Beyond the gate. Sprocket said.",
+   "petstore"
+  ],
+  [
+   357.6,
+   "WILLIAM",
+   "Eighty energy. Worth it.",
+   "petstore"
+  ],
+  [
+   362.4,
+   "WILLIAM",
+   "Plus the diner. Plus the dishes. Plus Sprocket's crates.",
+   "tally"
+  ],
+  [
+   369.4,
+   "JACK",
+   "Three eighty five! We are rich!",
+   "tally"
+  ],
+  [
+   372.4,
+   "WILLIAM",
+   "We are exactly five energy rich.",
+   "tally"
+  ],
+  [
+   376.6,
+   "WILLIAM",
+   "Three hundred eighty. Counted twice.",
+   "buy"
+  ],
+  [
+   379.4,
+   "COINZ",
+   "Pleasure doing business.",
+   "buy"
+  ],
+  [
+   382.2,
+   "COINZ",
+   "Speed boots. Shield. Map.",
+   "buy"
+  ],
+  [
+   391.6,
+   "EMMA",
+   "Where do they go? We do not have pockets.",
+   "buy"
+  ],
+  [
+   394.6,
+   "COINZ",
+   "Inventory, kid. It is a server. Everything is in your inventory.",
+   "buy"
+  ],
+  [
+   399.0,
+   "JACK",
+   "Cool. Cool cool cool.",
+   "buy"
+  ],
+  [
+   402.6,
+   "FLAG",
+   "You want to cross the work maps? Then you move like workers.",
+   "drill"
+  ],
+  [
+   406.0,
+   "FLAG",
+   "Sprint! Turn! Jump! Again!",
+   "drill"
+  ],
+  [
+   421.0,
+   "FLAG",
+   "The fog does not care if you are tired.",
+   "drill"
+  ],
+  [
+   425.0,
+   "FLAG",
+   "It only cares if you are slow.",
+   "drill"
+  ],
+  [
+   430.4,
+   "JACK",
+   "Watch this. Speed boots plus a flip.",
+   "trip"
+  ],
+  [
+   436.0,
+   "FLAG",
+   "Showing off is a good way to fall off.",
+   "trip"
+  ],
+  [
+   440.4,
+   "EMMA",
+   "Are you okay?",
+   "trip"
+  ],
+  [
+   442.2,
+   "JACK",
+   "Totally planned. Totally.",
+   "trip"
+  ],
+  [
+   449.0,
+   "POPS",
+   "Eat. Heroes run on energy, and energy runs on soup.",
+   "dinner"
+  ],
+  [
+   454.0,
+   "MAMA",
+   "When I was champion, I never left without a hot meal.",
+   "dinner"
+  ],
+  [
+   458.6,
+   "DOT",
+   "Will you come back? After you go home?",
+   "dinner"
+  ],
+  [
+   462.4,
+   "JACK",
+   "Dot...",
+   "dinner"
+  ],
+  [
+   464.2,
+   "EMMA",
+   "We will visit. Somehow.",
+   "dinner"
+  ],
+  [
+   467.6,
+   "POPS",
+   "The door is always open. That is how doors should be.",
+   "dinner"
+  ],
+  [
+   475.6,
+   "DOT",
+   "Jack. This is my lucky sticker. From Bolt Day.",
+   "gift"
+  ],
+  [
+   480.4,
+   "JACK",
+   "I cannot take your lucky sticker.",
+   "gift"
+  ],
+  [
+   483.0,
+   "DOT",
+   "You need it more. You are the worst at sleeping.",
+   "gift"
+  ],
+  [
+   487.4,
+   "JACK",
+   "Thanks, Dot. I will bring it back.",
+   "gift"
+  ],
+  [
+   490.6,
+   "DOT",
+   "Promise?",
+   "gift"
+  ],
+  [
+   492.2,
+   "JACK",
+   "Promise.",
+   "gift"
+  ],
+  [
+   495.0,
+   "DOT",
+   "Bye Jack! Bye William! Bye Emma!",
+   "leave_town"
+  ],
+  [
+   499.4,
+   "MAMA",
+   "Come home grey and I will scrub you myself.",
+   "leave_town"
+  ],
+  [
+   504.6,
+   "SPROCKET",
+   "Gate is this way. Backstage. Keep up.",
+   "leave_town"
+  ],
+  [
+   509.6,
+   "WILLIAM",
+   "Inventory check. Boots. Shield. Map. Five energy.",
+   "leave_town"
+  ],
+  [
+   513.6,
+   "EMMA",
+   "And each other.",
+   "leave_town"
+  ],
+  [
+   517.0,
+   "SPROCKET",
+   "Last chance to stay where it is warm.",
+   "gate_out"
+  ],
+  [
+   524.6,
+   "JACK",
+   "Open it.",
+   "gate_out"
+  ],
+  [
+   528.6,
+   "SPROCKET",
+   "Beyond here the maps are half loaded. Wild pets. Fog.",
+   "gate_out"
+  ],
+  [
+   533.2,
+   "WILLIAM",
+   "Statistically, we will be fine.",
+   "gate_out"
+  ],
+  [
+   535.8,
+   "EMMA",
+   "Did you calculate that?",
+   "gate_out"
+  ],
+  [
+   537.6,
+   "WILLIAM",
+   "No.",
+   "gate_out"
+  ]
+ ]
+}
