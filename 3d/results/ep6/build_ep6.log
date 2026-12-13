@@ -1,0 +1,177 @@
+set GATE
+set PETPARK
+set ARENA
+cast 0 12
+separate through 8
+obstacles (0, 0, 0) 206
+resolve through 11
+separate through 8
+direct through hold 0 kept as written
+direct through hold 1 kept as written
+direct through hold 2 kept as written
+shot through 1 336
+separate halfmap 14
+obstacles (300, 0, 0) 79
+separate halfmap 8
+direct halfmap hold 0 (0.0-6.6s): 0.60 -> 0.79 aim=1 turn=-0.6 up=0.00 dist=0.75
+direct halfmap hold 1 (6.6-9.2s): 0.76 -> 0.94 aim=0 turn=0.3 up=0.00 dist=1.00
+direct halfmap hold 2 kept as written
+direct halfmap hold 3 (13.0-20.0s): 0.73 -> 0.85 aim=0 turn=-0.6 up=0.00 dist=1.00
+shot halfmap 337 816
+direct rustle hold 0 kept as written
+direct rustle hold 1 kept as written
+direct rustle hold 2 kept as written
+direct rustle hold 3 (11.2-16.0s): 0.67 -> 0.98 aim=0 turn=0.6 up=0.00 dist=1.00
+shot rustle 817 1200
+direct finx hold 0 kept as written
+direct finx hold 1 kept as written
+direct finx hold 2 kept as written
+direct finx hold 3 kept as written
+direct finx hold 4 (19.2-24.0s): 0.67 -> 0.93 aim=0 turn=-0.6 up=0.00 dist=1.00
+shot finx 1201 1776
+direct dagon hold 0 kept as written
+direct dagon hold 1 kept as written
+direct dagon hold 2 (10.6-14.9s): 0.75 -> 0.89 aim=0 turn=0.0 up=0.00 dist=1.35
+direct dagon hold 3 kept as written
+direct dagon hold 4 (18.2-22.0s): 0.61 -> 0.87 aim=0 turn=0.6 up=0.00 dist=1.35
+shot dagon 1777 2304
+resolve axolotl 1
+direct axolotl hold 0 kept as written
+direct axolotl hold 1 kept as written
+direct axolotl hold 2 kept as written
+direct axolotl hold 3 kept as written
+direct axolotl hold 4 kept as written
+direct axolotl hold 5 (20.0-24.0s): 0.61 -> 0.84 aim=0 turn=-0.6 up=0.00 dist=1.00
+shot axolotl 2305 2880
+direct names hold 0 kept as written
+direct names hold 1 (8.2-11.2s): 0.75 -> 0.95 aim=0 turn=0.3 up=0.00 dist=1.00
+direct names hold 2 (11.2-14.0s): 0.60 -> 0.93 aim=0 turn=-0.3 up=0.00 dist=1.00
+direct names hold 3 (14.0-17.4s): 0.75 -> 0.95 aim=0 turn=0.3 up=0.00 dist=1.00
+direct names hold 4 (17.4-22.0s): 0.67 -> 0.89 aim=0 turn=-0.3 up=0.00 dist=1.00
+shot names 2881 3408
+resolve tricks 2
+direct tricks hold 0 (0.0-5.6s): 0.40 -> 0.89 aim=0 turn=0.0 up=0.00 dist=1.35
+direct tricks hold 1 (5.6-8.0s): 0.67 -> 0.98 aim=0 turn=0.6 up=0.00 dist=1.00
+direct tricks hold 2 kept as written
+direct tricks hold 3 kept as written
+direct tricks hold 4 (13.3-17.2s): 0.49 -> 0.86 aim=0 turn=0.6 up=0.00 dist=1.35
+direct tricks hold 5 kept as written
+direct tricks hold 6 (21.2-26.0s): 0.74 -> 0.94 aim=0 turn=-0.6 up=0.00 dist=1.00
+shot tricks 3409 4032
+direct fog_attack hold 0 kept as written
+direct fog_attack hold 1 (3.8-9.0s): 0.65 -> 0.80 aim=1 turn=0.3 up=0.00 dist=1.80
+direct fog_attack hold 2 (9.0-12.2s): 0.71 -> 0.91 aim=0 turn=0.3 up=0.00 dist=1.35
+direct fog_attack hold 3 kept as written
+direct fog_attack hold 4 (16.4-22.0s): 0.75 -> 0.92 aim=0 turn=0.3 up=0.00 dist=1.00
+shot fog_attack 4033 4560
+direct pets_fight hold 0 kept as written
+direct pets_fight hold 1 kept as written
+direct pets_fight hold 2 (7.4-11.4s): 0.49 -> 0.70 aim=0 turn=3.1 up=0.00 dist=1.00
+direct pets_fight hold 3 (11.4-15.2s): 0.64 -> 0.93 aim=0 turn=0.0 up=0.00 dist=1.35
+direct pets_fight hold 4 kept as written
+direct pets_fight hold 5 (19.2-24.0s): 0.17 -> 0.92 aim=0 turn=0.3 up=0.00 dist=1.35
+shot pets_fight 4561 5136
+direct after_fight hold 0 kept as written
+direct after_fight hold 1 kept as written
+direct after_fight hold 2 kept as written
+direct after_fight hold 3 kept as written
+direct after_fight hold 4 kept as written
+shot after_fight 5137 5664
+direct onward hold 0 kept as written
+direct onward hold 1 (5.6-8.6s): 0.64 -> 0.96 aim=0 turn=-0.6 up=0.00 dist=1.35
+direct onward hold 2 (8.6-12.3s): 0.57 -> 0.92 aim=0 turn=0.0 up=0.00 dist=1.35
+direct onward hold 3 kept as written
+shot onward 5665 6096
+obstacles (600, 0, 0) 87
+direct arena_door hold 0 kept as written
+direct arena_door hold 1 (5.0-9.8s): 0.51 -> 0.91 aim=0 turn=0.3 up=0.00 dist=1.35
+direct arena_door hold 2 kept as written
+direct arena_door hold 3 kept as written
+shot arena_door 6097 6480
+direct q_reveal hold 0 kept as written
+direct q_reveal hold 1 kept as written
+direct q_reveal hold 2 kept as written
+direct q_reveal hold 3 kept as written
+direct q_reveal hold 4 kept as written
+shot q_reveal 6481 6960
+resolve rules 4
+direct rules hold 0 kept as written
+direct rules hold 1 kept as written
+direct rules hold 2 kept as written
+direct rules hold 3 kept as written
+shot rules 6961 7440
+direct round1 hold 0 kept as written
+direct round1 hold 1 kept as written
+direct round1 hold 2 kept as written
+direct round1 hold 3 kept as written
+direct round1 hold 4 kept as written
+direct round1 hold 5 kept as written
+shot round1 7441 8016
+direct round2 hold 0 kept as written
+direct round2 hold 1 kept as written
+direct round2 hold 2 kept as written
+direct round2 hold 3 kept as written
+direct round2 hold 4 kept as written
+direct round2 hold 5 kept as written
+shot round2 8017 8544
+direct round3 hold 0 kept as written
+direct round3 hold 1 kept as written
+direct round3 hold 2 kept as written
+direct round3 hold 3 kept as written
+direct round3 hold 4 kept as written
+direct round3 hold 5 kept as written
+direct round3 hold 6 kept as written
+shot round3 8545 9072
+direct freeze hold 0 kept as written
+direct freeze hold 1 kept as written
+direct freeze hold 2 kept as written
+direct freeze hold 3 kept as written
+direct freeze hold 4 kept as written
+direct freeze hold 5 kept as written
+direct freeze hold 6 kept as written
+shot freeze 9073 9696
+direct huddle hold 0 kept as written
+direct huddle hold 1 kept as written
+direct huddle hold 2 kept as written
+direct huddle hold 3 kept as written
+direct huddle hold 4 kept as written
+direct huddle hold 5 kept as written
+shot huddle 9697 10224
+direct final_q hold 0 kept as written
+direct final_q hold 1 kept as written
+direct final_q hold 2 kept as written
+direct final_q hold 3 kept as written
+direct final_q hold 4 kept as written
+direct final_q hold 5 kept as written
+shot final_q 10225 10800
+direct win hold 0 kept as written
+direct win hold 1 kept as written
+direct win hold 2 kept as written
+direct win hold 3 kept as written
+direct win hold 4 kept as written
+shot win 10801 11232
+resolve q_snaps 5
+direct q_snaps hold 0 kept as written
+direct q_snaps hold 1 kept as written
+direct q_snaps hold 2 kept as written
+direct q_snaps hold 3 kept as written
+direct q_snaps hold 4 kept as written
+direct q_snaps hold 5 kept as written
+shot q_snaps 11233 11808
+direct q_warning hold 0 kept as written
+direct q_warning hold 1 kept as written
+direct q_warning hold 2 kept as written
+direct q_warning hold 3 kept as written
+direct q_warning hold 4 kept as written
+shot q_warning 11809 12336
+resolve regroup 1
+direct regroup hold 0 kept as written
+direct regroup hold 1 kept as written
+direct regroup hold 2 kept as written
+direct regroup hold 3 kept as written
+direct regroup hold 4 kept as written
+direct regroup hold 5 kept as written
+direct regroup hold 6 kept as written
+shot regroup 12337 12960
+Info: Saved as "gimkit_movie_ep6.blend"
+SAVED /home/user/gimkit_movie/out/gimkit_movie_ep6.blend frames 12960 objects 941
