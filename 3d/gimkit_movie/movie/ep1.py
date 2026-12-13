@@ -91,7 +91,7 @@ def klass(pose=SIT, typing=False):
     a = {n: seat(i, "type" if typing else pose) for n, i in SEATING.items()}
     a["MsOrtiz"] = Act(5.3, 6.9, So, "stand"); return a
 
-import gk_direct; gk_direct.KEEP |= {("arrival", 1), ("class_play", 0), ("class_play", 3), ("lab_door", 0), ("lab_door", 2)}
+import gk_direct; gk_direct.KEEP |= {("arrival", 1), ("hall_meet", 1), ("class_play", 0), ("class_play", 3), ("lab_door", 0), ("lab_door", 2)}
 # =================================================================== CHAPTER 1: SCHOOL DAY
 # 1. crane down on the school at dawn; the bus pulls up
 def a():
@@ -112,12 +112,12 @@ def a():
 shot("credits_lab", 14, "LAB", [(0, (2.0, 0.6, 1.6), (4.5, 5, 1.4), 22), (14, (2.4, 1.0, 1.55), (4.7, 5.2, 1.45), 22)], {}, "dawn_in", after=a)
 
 # 5. arrival: Jack plays on the walk in
-A = {"Jack": Act(-15, -12.5, E, "hold").go(0, 5.0, -9.28, -11.1).pose(5.0, "startle").pose(6.0, "stand").face(6.2, So + 0.5).look(11, 15.5, -1.0),
-     "William": Act(-19, -12.8, E).go(0.5, 2.0, -17, -12.8).pose(2.0, "point").go(5.2, 8.0, -10.3, -12.0, "run").pose(8.0, "stand").face(8.2, N * 0.6).pose(9, "shrug").pose(11, "stand"),
-     "Emma": Act(-22, -13.0, E).go(9.5, 16, -4, -12.7).look(12.5, 14.5, 1.2).pose(13, "wave").pose(14.5, "stand"),
+A = {"Jack": Act(-15, -12.5, E, "hold").go(0, 5.0, -9.28, -12.2).pose(5.0, "startle").pose(6.0, "stand").face(6.2, So + 0.5).look(11, 15.5, -1.0),
+     "William": Act(-19, -12.8, E).go(0.5, 2.0, -17, -12.8).pose(2.0, "point").go(5.2, 8.0, -10.4, -12.9, "run").pose(8.0, "stand").face(8.2, N * 0.6).pose(9, "shrug").pose(11, "stand"),
+     "Emma": Act(-22, -13.0, E).go(9.5, 16, -8.2, -13.2).look(12.5, 14.5, 1.2).pose(13, "wave").pose(14.5, "stand"),
      "Student1": Act(-3, -12.6, E).go(0, 6, 0, -12.4).go(6, 13, 0, -1.5), "Student2": Act(6, -12.7, W_).go(1, 6, 0.8, -12.4).go(6, 14, 0.7, -1.2),
      "Student3": Act(0.4, -8, N).go(0, 7, -0.4, -1.6), "Student4": Act(12, -12.9, W_).go(2, 12, 1.5, -12.5).go(12, 16, 0.9, -8)}
-shot("arrival", 16, "EXT", cut([(0, (-13.5, -14.6, 1.3), (-12.5, -12, 0.9), 30), (5, (-9.5, -14.8, 1.3), (-9.4, -11.6, 0.9), 30), None, (5.03, (-6.6, -11.45, 1.25), (-9.8, -11.55, 1.0), 40), (16, (-6.8, -11.45, 1.25), (-9.8, -11.55, 1.0), 40)]), A, "day",
+shot("arrival", 16, "EXT", cut([(0, (-13.5, -14.6, 1.3), (-12.5, -12, 0.9), 30), (5, (-9.5, -14.8, 1.3), (-9.4, -11.6, 0.9), 30), None, (5.03, (-5.8, -12.4, 1.2), (-9.3, -12.6, 0.95), 45), (16, (-6.0, -12.4, 1.2), (-9.3, -12.6, 0.95), 45)]), A, "day",
      [(2, "WILLIAM", "Jack! Pole!"), (6, "JACK", "Ow. I had a twelve answer streak going."), (9, "WILLIAM", "You play Gimkit on the walk to school?"), (12, "JACK", "The leaderboard doesn't climb itself, William.")],
      after=lambda: hold(X["bus"], "location", (-14, -16.2, 0)))
 
@@ -127,7 +127,7 @@ A = {"Jack": Act(13.0, 0.75, So, "reach").pose(6.6, "stand").face(6.8, N).pose(9
      "Emma": Act(4, 1.9, E).go(1.5, 7.0, 12.4, 1.9).face(7.1, So * 0.9).pose(7.2, "wave").pose(8.4, "stand").go(17.6, 20, 18, 2.4),
      "Tyler": Act(25, 2.2, W_).go(10.5, 14.4, 13.9, 1.5).go(14.4, 20, 2, 1.9).look(14.5, 16, 0.9),
      "Student5": Act(30, 2.9, W_).go(0, 14, 9, 2.9), "Student6": Act(1, 1.2, E).go(3, 20, 22, 1.1), "Student7": Act(27.5, 0.8, So, "reach"), "Student8": Act(8.2, 0.8, So, "reach").pose(9, "stand").go(10, 20, 0.5, 1.5)}
-shot("hall_meet", 20, "HALL", cut([(0, (10.4, 3.0, 1.25), (13.6, 0.9, 0.9), 30), (6.5, (10.8, 3.1, 1.2), (13.5, 1.0, 0.9), 30), None, (6.53, (14.9, 2.9, 1.0), (12.9, 1.3, 0.85), 40), (13.5, (15.1, 2.8, 1.0), (12.9, 1.3, 0.85), 40), None,
+shot("hall_meet", 20, "HALL", cut([(0, (10.4, 3.0, 1.25), (13.6, 0.9, 0.9), 30), (6.5, (10.8, 3.1, 1.2), (13.5, 1.0, 0.9), 30), None, (6.53, (16.4, 2.6, 1.2), (12.9, 1.3, 0.95), 35), (13.5, (16.2, 2.6, 1.2), (12.9, 1.3, 0.95), 35), None,
                                   (13.53, (10.6, 3.05, 1.2), (14, 1.2, 0.9), 30), (20, (10.2, 3.1, 1.2), (14.5, 1.6, 0.9), 30)]), A, "indoor",
      [(1, "WILLIAM", "Did you study for the science quiz?"), (3, "JACK", "It's a Gimkit quiz. I was born studying."), (7, "EMMA", "Hi Jack. Hi William."), (9, "JACK", "H-hi, Emma! Cool, um, backpack."), (12, "WILLIAM", "Smooth."),
       (14, "TYLER", "Move it, nerds."), (17, "EMMA", "Ignore him. See you in class.")], after=lambda: lights(HL["lights"], 150))
@@ -173,7 +173,7 @@ A["Jack"].look(0.8, 4, -0.5).pose(19, "sit_cheer").pose(21.5, "type"); A["Willia
 A["Tyler"] = seat(3, "sit_slump"); A["Tyler"].look(14.5, 17, 0.6)
 for n in STUD[:4]: A[n].pose(17.2, "sit_cheer").pose(18.6, "type")
 def a(): lights(CL["lights"], 140); screens(1.6)
-shot("class_play", 28, "CLASS", cut([(0, (5.0, 4.75, 1.0), (5.0, 3.15, 0.82), 26), (7.6, (5.0, 4.65, 1.0), (5.0, 3.15, 0.82), 26), None, (7.63, (2.9, 6.5, 1.35), (4.0, 4.9, 1.0), 50), (10.8, (3.0, 6.4, 1.35), (4.0, 4.9, 1.0), 50), None,
+shot("class_play", 28, "CLASS", cut([(0, (5.0, 5.6, 0.9), (5.0, 3.15, 0.6), 32), (7.6, (5.0, 5.5, 0.9), (5.0, 3.15, 0.6), 32), None, (7.63, (2.9, 6.5, 1.35), (4.0, 4.9, 1.0), 50), (10.8, (3.0, 6.4, 1.35), (4.0, 4.9, 1.0), 50), None,
                                    (10.83, (6.6, 5.4, 1.5), (8.4, 3.0, 1.0), 30), (18.6, (6.7, 5.3, 1.5), (8.4, 2.9, 1.0), 30), None, (18.63, (4.6, 4.75, 1.1), (4.1, 3.15, 0.88), 30), (28, (4.7, 4.6, 1.1), (4.3, 3.15, 0.88), 30)]), A, "indoor",
      [(1, "JACK", "Who is Finx Queen? They are destroying me."), (5, "WILLIAM", "Statistically, someone in this room."), (8, "EMMA", "Come on, come on."), (11, "TYLER", "This game is for babies."),
       (14, "ORTIZ", "Tyler, you are in last place."), (19, "JACK", "Okay. Double energy. All in."), (23, "WILLIAM", "That is a terrible investment.")], after=a)
@@ -235,7 +235,7 @@ shot("afternoon", 14, "CLASS", cut([(0, (4.6, 3.6, 1.3), (7.4, 5.8, 1.25), 35), 
 def a():
     hold(X["bus"], "location", (70, -16.2, 0)); at(X["bus"], "location", 0, (-14, -16.2, 0)); at(X["bus"], "location", 1.5, (-12, -16.2, 0)); at(X["bus"], "location", 9, (60, -16.2, 0))
     for o in X["win_glow"]: glowk(o, 0, 8); glowk(o, 12, 8)
-shot("dusk_ext", 12, "EXT", [(0, (3.9, -16.95, 1.35), (3.5, -7, 2.9), 30), (12, (3.3, -17.4, 1.3), (3.0, -7.4, 3.0), 30)],
+shot("dusk_ext", 12, "EXT", [(0, (3.9, -13.3, 1.4), (3.6, -4, 3.6), 22), (12, (3.5, -13.6, 1.35), (3.3, -4, 3.7), 22)],
      {"Tyler": Act(8.6, -12.9, N * 1.3, "cross").pose(3, "stand").pose(7.5, "shrug").go(9, 12, 16, -12.8)}, "dusk", [(3, "TYLER", "No way they actually do it.")], after=a)
 
 # 15. sneaking down the dark hall
