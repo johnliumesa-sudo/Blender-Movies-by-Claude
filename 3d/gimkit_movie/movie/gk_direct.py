@@ -111,20 +111,27 @@ def direct(s, name, cam, acts, seconds, log=print):
         base = score(ks)
         if base >= 0.82: continue
         best = (base, ks, "keep")
+        ts2 = [ts[0], ts[2]] if t1 - t0 > 3.0 else [ts[1]]
+        def score2(keys): return sum(ev(*at(keys, t), t, subj, w, anc) for t in ts2) / len(ts2)
+        cands = []
         for rtg in ((False, True) if subj else (False,)):
-            sh = (cen - q0) if rtg else Vector((0, 0, 0))
             for dz in (0.0, 0.45, 0.9, -0.3):
-                for sc_ in (1.0, 0.75, 1.35, 0.55, 1.8):
-                    for da in (0.0, 0.3, -0.3, 0.6, -0.6, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7, math.pi):
+                for sc_ in (1.0, 0.75, 1.35, 1.8, 0.55):
+                    for da in (0.0, 0.3, -0.3, 0.6, -0.6, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2, math.pi):
                         if not rtg and da == 0 and dz == 0 and sc_ == 1: continue
-                        R = Matrix.Rotation(da, 3, "Z"); nk = []; ok = True
-                        for (t, p, q, ln) in ks:
-                            q2 = Vector(q) + sh; p2 = q2 + (R @ (Vector(p) - Vector(q))) * sc_ + Vector((0, 0, dz))
-                            if p2.z - O.z < 0.25 or sethit(q2, p2, 0.0) is not None: ok = False; break
-                            nk.append((t, tuple(p2), tuple(q2), ln))
-                        if not ok: continue
-                        sc2 = score(nk) - 0.03 * abs(da) - 0.05 * abs(dz) - 0.06 * abs(sc_ - 1) - (0.04 if rtg else 0)
-                        if sc2 > best[0]: best = (sc2, nk, "aim=%d turn=%.1f up=%.2f dist=%.2f" % (rtg, da, dz, sc_))
+                        cands.append((0.03 * abs(da) + 0.05 * abs(dz) + 0.06 * abs(sc_ - 1) + (0.04 if rtg else 0), rtg, dz, sc_, da))
+        cands.sort(key=lambda c: c[0])                           # smallest change first; stop at the first clearly good one
+        for cost, rtg, dz, sc_, da in cands:
+            if 1.0 - cost <= best[0]: break                      # nothing later can beat what we have
+            sh = (cen - q0) if rtg else Vector((0, 0, 0)); R = Matrix.Rotation(da, 3, "Z"); nk = []; ok = True
+            for (t, p, q, ln) in ks:
+                q2 = Vector(q) + sh; p2 = q2 + (R @ (Vector(p) - Vector(q))) * sc_ + Vector((0, 0, dz))
+                if p2.z - O.z < 0.25 or sethit(q2, p2, 0.0) is not None: ok = False; break
+                nk.append((t, tuple(p2), tuple(q2), ln))
+            if not ok: continue
+            sc2 = score2(nk) - cost
+            if sc2 > best[0]: best = (sc2, nk, "aim=%d turn=%.1f up=%.2f dist=%.2f" % (rtg, da, dz, sc_))
+            if best[0] >= 0.86: break
         if best[0] > base + 0.12:
             for j, i in enumerate(idx): out[i] = best[1][j]
             log("direct %s hold %d (%.1f-%.1fs): %.2f -> %.2f %s" % (name, si, t0, t1, base, best[0], best[2]), flush=True)
