@@ -1,0 +1,86 @@
+set TOWN
+set COUNCIL
+set SHOP
+set HOME
+set GATE
+cast 0 47
+separate dawn_decide 678
+obstacles (0, 0, 0) 797
+resolve dawn_decide 259
+separate dawn_decide 487
+shot dawn_decide 1 384
+obstacles (300, 0, 0) 22
+shot chamber 385 816
+shot council_open 817 1344
+shot our_story 1345 1920
+shot uproar 1921 2352
+shot fog_math 2353 2976
+shot exit 2977 3504
+VIEW almost 10.2-13.8 JackGim,WilliamGim,EmmaGim pen=1.00 ang=0.12
+VIEW almost 20.2-24.0 EmmaGim,JackGim,WilliamGim pen=1.00 ang=0.12
+shot almost 3505 4080
+shot vote 4081 4608
+shot blessing 4609 5184
+VIEW coinz_offer 15.3-18.0 WilliamGim pen=0.95 ang=-3.24
+shot coinz_offer 5185 5616
+shot outside 5617 6096
+separate broke 8
+VIEW broke 11.1-16.0 Sprocket,WilliamGim,JackGim pen=0.60 ang=-2.15
+separate broke 8
+shot broke 6097 6480
+obstacles (600, 0, 0) 22
+resolve shop 3
+shot shop 6481 7008
+shot haggle 7009 7392
+resolve bakery 2
+VIEW bakery 13.4-18.0 BakerCrumb,WilliamGim,EmmaGim pen=0.38 ang=-1.47
+shot bakery 7393 7824
+separate parcels 12
+resolve parcels 4
+separate parcels 12
+direct parcels hold 0 (0.0-2.5s): 0.39 -> 0.60 aim=0 turn=0.6 up=0.00 dist=0.55
+direct parcels hold 2 (4.5-6.5s): -0.41 -> 0.80 aim=0 turn=-0.6 up=0.00 dist=1.00
+direct parcels hold 3 (6.5-11.8s): -0.80 -> 0.51 aim=0 turn=-1.0 up=-0.30 dist=0.55
+shot parcels 7825 8256
+separate petstore 24
+resolve petstore 3
+VIEW petstore 6.2-9.4 JackGim pen=0.43 ang=-2.07
+VIEW petstore 13.4-18.0 WilliamGim,JackGim,EmmaGim pen=0.60 ang=2.94
+separate petstore 20
+shot petstore 8257 8688
+shot tally 8689 9024
+shot buy 9025 9648
+separate drill 4
+resolve drill 3
+VIEW drill 12.8-15.0 JackGim,WilliamGim,EmmaGim pen=1.35 ang=1.10
+VIEW drill 15.0-18.6 JackGim,WilliamGim,EmmaGim pen=0.60 ang=-1.17
+shot drill 9649 10320
+resolve trip 1
+shot trip 10321 10752
+separate dinner 30
+obstacles (900, 0, 0) 63
+resolve dinner 4
+VIEW dinner 0.0-3.6 Mama,Pops,Dot,JackGim,WilliamGim,EmmaGim pen=0.60 ang=0.60
+VIEW dinner 7.2-11.0 Mama pen=0.90 ang=0.40
+VIEW dinner 11.0-14.2 Dot pen=0.50 ang=-2.67
+VIEW dinner 14.2-16.0 JackGim,WilliamGim,EmmaGim pen=0.70 ang=0.60
+VIEW dinner 16.0-19.4 EmmaGim pen=0.95 ang=-0.10
+VIEW dinner 19.4-24.0 Pops pen=0.90 ang=2.74
+separate dinner 24
+shot dinner 10753 11328
+shot gift 11329 11856
+separate leave_town 11
+resolve leave_town 6
+separate leave_town 8
+direct leave_town hold 0 (0.0-2.5s): 0.42 -> 0.89 aim=0 turn=0.3 up=0.00 dist=0.55
+direct leave_town hold 1 (2.5-5.2s): 0.48 -> 0.90 aim=0 turn=0.3 up=0.45 dist=1.35
+direct leave_town hold 3 (10.4-15.4s): 0.17 -> 0.62 aim=1 turn=2.2 up=0.00 dist=1.00
+direct leave_town hold 4 (15.4-21.3s): 0.78 -> 0.95 aim=0 turn=-0.3 up=0.00 dist=1.35
+direct leave_town hold 5 (21.3-22.0s): -1.00 -> 0.70 aim=1 turn=1.0 up=0.00 dist=0.55
+shot leave_town 11857 12384
+separate gate_out 8
+obstacles (1200, 0, 0) 206
+resolve gate_out 15
+shot gate_out 12385 12960
+Info: Saved as "gimkit_movie_ep5.blend"
+SAVED /home/user/gimkit_movie/out/gimkit_movie_ep5.blend frames 12960 objects 2532
