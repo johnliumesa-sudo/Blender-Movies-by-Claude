@@ -1,0 +1,154 @@
+set TOWN
+set HOME
+set DINER
+cast 0 46
+direct dark_lamp hold 0 (0.0-5.0s): 0.00 UNFIXED subjects=
+shot dark_lamp 1 120
+obstacles (300, 0, 0) 63
+shot morning 121 504
+separate porridge 52
+resolve porridge 4
+VIEW porridge 0.0-4.3 Mama,Pops,Dot,JackGim,WilliamGim,EmmaGim pen=1.64 ang=-1.52
+VIEW porridge 6.8-10.3 Mama pen=0.90 ang=-1.10
+VIEW porridge 12.3-15.3 Pops pen=0.90 ang=-2.67
+VIEW porridge 17.7-21.6 Pops,Dot,Mama pen=0.90 ang=-2.66
+VIEW porridge 21.6-24.0 Dot pen=0.90 ang=-3.24
+separate porridge 56
+shot porridge 505 1080
+separate energy_rule 40
+resolve energy_rule 6
+VIEW energy_rule 4.6-9.5 Pops pen=0.90 ang=-2.32
+VIEW energy_rule 12.9-15.8 Mama pen=0.90 ang=1.10
+VIEW energy_rule 17.4-20.0 Mama,Pops,JackGim pen=0.90 ang=1.10
+separate energy_rule 40
+shot energy_rule 1081 1560
+separate walk_diner 74
+obstacles (0, 0, 0) 652
+resolve walk_diner 20
+separate walk_diner 48
+direct walk_diner hold 0 (0.0-2.5s): 0.49 -> 0.67 aim=0 turn=-1.5 up=0.00 dist=1.00
+direct walk_diner hold 1 (2.5-7.2s): 0.61 -> 0.75 aim=0 turn=0.0 up=0.45 dist=1.00
+direct walk_diner hold 2 (7.3-9.2s): 0.66 -> 0.96 aim=0 turn=-0.6 up=0.00 dist=1.00
+direct walk_diner hold 3 (9.3-11.2s): -1.03 -> 0.79 aim=1 turn=-1.0 up=0.00 dist=1.00
+direct walk_diner hold 4 (11.3-13.2s): 0.64 -> 0.87 aim=0 turn=-0.6 up=0.00 dist=1.35
+direct walk_diner hold 5 (13.3-14.0s): 0.50 -> 0.79 aim=0 turn=-1.5 up=0.45 dist=1.35
+shot walk_diner 1561 1896
+separate diner_hire 20
+obstacles (600, 0, 0) 80
+resolve diner_hire 4
+VIEW diner_hire 0.0-4.0 ChefByte,JackGim,WilliamGim,EmmaGim,Dot pen=0.80 ang=0.60
+VIEW diner_hire 4.0-8.1 ChefByte pen=0.90 ang=-0.47
+VIEW diner_hire 13.8-18.0 ChefByte pen=0.90 ang=-0.47
+separate diner_hire 24
+shot diner_hire 1897 2424
+separate rush 50
+resolve rush 8
+VIEW rush 0.0-5.0 ChefByte,JackGim,WilliamGim,EmmaGim pen=1.20 ang=-1.45
+VIEW rush 17.1-20.0 ChefByte pen=1.00 ang=-1.17
+VIEW rush 21.3-27.7 WilliamGim,JackGim,ChefByte pen=2.56 ang=-3.92
+separate rush 48
+shot rush 2425 3144
+separate system 28
+resolve system 4
+VIEW system 0.0-3.8 ChefByte,JackGim,WilliamGim,EmmaGim pen=1.00 ang=-1.47
+VIEW system 8.5-11.8 WilliamGim,ChefByte,EmmaGim pen=2.33 ang=-0.18
+VIEW system 11.8-16.4 ChefByte pen=3.00 ang=-1.97
+VIEW system 16.4-18.0 EmmaGim pen=0.90 ang=-0.58
+VIEW system 18.0-22.0 ChefByte,WilliamGim,JackGim pen=1.00 ang=-0.05
+separate system 28
+shot system 3145 3672
+separate pay 16
+resolve pay 2
+VIEW pay 0.0-4.4 Coinz,JackGim,WilliamGim,EmmaGim,ChefByte pen=1.50 ang=2.19
+VIEW pay 10.6-13.6 WilliamGim,JackGim,EmmaGim pen=0.60 ang=-2.67
+separate pay 16
+shot pay 3673 4056
+separate sprocket_late 10
+resolve sprocket_late 19
+separate sprocket_late 8
+direct sprocket_late hold 0 (0.0-2.5s): 0.31 -> 0.46 aim=0 turn=-0.3 up=0.45 dist=0.55
+direct sprocket_late hold 2 (5.1-7.1s): 0.75 -> 0.93 aim=0 turn=0.3 up=0.45 dist=1.00
+direct sprocket_late hold 3 (7.1-13.7s): -0.34 -> 0.55 aim=0 turn=2.2 up=0.00 dist=0.55
+direct sprocket_late hold 4 (13.7-15.7s): 0.49 -> 0.62 aim=0 turn=-0.6 up=0.45 dist=1.35
+direct sprocket_late hold 5 (15.7-17.8s): 0.49 -> 0.81 aim=1 turn=0.3 up=0.45 dist=1.00
+shot sprocket_late 4057 4488
+separate dayoff 16
+resolve dayoff 2
+VIEW dayoff 8.7-11.4 WilliamGim pen=0.90 ang=1.97
+VIEW dayoff 11.5-16.2 Dot,EmmaGim,Pops pen=1.30 ang=3.54
+separate dayoff 16
+shot dayoff 4489 4968
+separate setup 23
+resolve setup 15
+separate setup 16
+shot setup 4969 5424
+shot bedtime 5425 6000
+shot window 6001 6480
+separate bolt_day 198
+resolve bolt_day 20
+separate bolt_day 204
+direct bolt_day hold 0 (0.0-2.5s): 0.27 -> 0.78 aim=0 turn=1.5 up=0.00 dist=0.55
+direct bolt_day hold 1 (2.5-5.4s): 0.50 -> 0.75 aim=1 turn=-1.5 up=0.00 dist=1.00
+direct bolt_day hold 2 (5.4-10.5s): 0.69 -> 0.89 aim=1 turn=0.0 up=0.00 dist=1.80
+direct bolt_day hold 3 (10.6-13.4s): 0.18 -> 0.85 aim=0 turn=-2.2 up=0.00 dist=1.00
+direct bolt_day hold 4 (13.4-16.2s): 0.71 -> 0.89 aim=0 turn=0.6 up=0.90 dist=1.35
+direct bolt_day hold 5 (16.2-19.2s): 0.41 -> 0.87 aim=0 turn=0.3 up=0.90 dist=1.00
+direct bolt_day hold 6 (19.2-22.8s): 0.23 -> 0.84 aim=0 turn=-2.2 up=0.00 dist=1.00
+direct bolt_day hold 7 (22.8-25.8s): 0.41 -> 0.87 aim=0 turn=1.5 up=0.90 dist=1.00
+shot bolt_day 6481 7104
+separate speech 168
+resolve speech 12
+VIEW speech 0.0-3.8 MayorPip,EmmaGim,NanaGloop,JackGim pen=2.25 ang=-0.02
+separate speech 151
+shot speech 7105 7632
+separate dj 108
+resolve dj 3
+VIEW dj 11.1-12.8 EmmaGim,JackGim,WilliamGim pen=0.70 ang=-1.99
+separate dj 104
+shot dj 7633 8064
+separate hats 24
+resolve hats 4
+VIEW hats 7.8-10.0 WilliamGim pen=0.90 ang=1.97
+VIEW hats 10.0-11.7 JackGim,WilliamGim,EmmaGim pen=0.60 ang=2.67
+VIEW hats 11.7-13.2 EmmaGim pen=0.44 ang=2.32
+VIEW hats 25.7-28.0 WilliamGim,JackGim,EmmaGim pen=0.60 ang=2.67
+separate hats 24
+shot hats 8065 8736
+separate race_call 228
+resolve race_call 20
+VIEW race_call 9.3-14.4 EmmaGim,WilliamGim,CaptainFlag pen=0.94 ang=2.22
+separate race_call 200
+shot race_call 8737 9168
+separate race 248
+resolve race 23
+VIEW race 8.8-13.0 WilliamGim pen=0.36 ang=1.25
+VIEW race 13.0-17.2 JackGim,Astro pen=0.60 ang=-0.15
+VIEW race 27.2-32.0 WilliamGim,EmmaGim,JackGim pen=0.67 ang=-2.97
+separate race 220
+shot race 9169 9936
+VIEW race_after 10.5-13.2 WilliamGim,EmmaGim,CaptainFlag pen=0.60 ang=-2.43
+shot race_after 9937 10368
+separate best_thing 8
+separate best_thing 8
+shot best_thing 10369 10944
+separate emma_quiet 16
+resolve emma_quiet 2
+separate emma_quiet 16
+direct emma_quiet hold 0 (0.0-2.5s): 0.43 -> 0.90 aim=1 turn=1.0 up=0.00 dist=0.55
+direct emma_quiet hold 3 (6.6-10.2s): 0.39 -> 0.90 aim=1 turn=1.0 up=0.00 dist=0.55
+direct emma_quiet hold 7 (26.8-28.0s): 0.33 -> 0.87 aim=0 turn=1.0 up=0.00 dist=0.75
+shot emma_quiet 10945 11616
+separate fireworks 248
+resolve fireworks 27
+VIEW fireworks 5.8-12.3 WilliamGim,JackGim,EmmaGim,Dot pen=1.00 ang=2.07
+separate fireworks 239
+shot fireworks 11617 12336
+separate gather 25
+resolve gather 6
+VIEW gather 0.0-2.0 NanaGloop,JackGim,WilliamGim,EmmaGim,Dot pen=0.60 ang=0.43
+VIEW gather 6.4-9.5 NanaGloop pen=0.75 ang=-0.47
+VIEW gather 9.5-12.5 NanaGloop,JackGim,WilliamGim,EmmaGim,Dot pen=0.47 ang=2.37
+separate gather 16
+shot gather 12337 12960
+Info: Saved as "gimkit_movie_ep3.blend"
+SAVED /home/user/gimkit_movie/out/gimkit_movie_ep3.blend frames 12960 objects 2353
