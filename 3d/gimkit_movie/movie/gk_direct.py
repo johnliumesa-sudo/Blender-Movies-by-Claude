@@ -13,6 +13,7 @@ def _names(s):
             while st: o = st.pop(); out.add(o.name); st.extend(o.children)
         s._chn = out
     return s._chn
+KEEP = set()          # (shot name, hold index) pairs the director must leave alone
 def direct(s, name, cam, acts, seconds, log=print):
     if not cam or getattr(s, "no_direct", False): return cam
     S = s.S; dg = bpy.context.evaluated_depsgraph_get(); CH = _names(s); O = Vector(s.O) if hasattr(s, "O") else Vector((0, 0, 0))
@@ -87,6 +88,7 @@ def direct(s, name, cam, acts, seconds, log=print):
     for si, idx in enumerate(segs):
         ks = [cam[i] for i in idx]; t0 = max(0.0, ks[0][0]); t1 = min(seconds, ks[-1][0] if len(ks) > 1 else (cam[idx[-1] + 1][0] if idx[-1] + 1 < len(cam) else seconds))
         if t1 - t0 < 0.4: continue
+        if (name, si) in KEEP: log("direct %s hold %d kept as written" % (name, si), flush=True); continue
         ts = [t0 + (t1 - t0) * q for q in (0.1, 0.5, 0.9)]
         def at(keys, t):
             if len(keys) == 1 or t <= keys[0][0]: k = keys[0]; return Vector(k[1]), Vector(k[2]), k[3]
