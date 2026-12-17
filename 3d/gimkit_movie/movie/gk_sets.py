@@ -162,7 +162,7 @@ def hallway(O):
     box(R, (-0.1, 0, 0), (0, W, 3.2), MAT["wall"], 0); box(R, (L, 0, 0), (L + 0.1, W, 3.2), MAT["wall"], 0)
     window(R, L, 1.0, 2.6, 1.0, 2.6, "x")
     ceiling(R, 0, L, 0, W, 3.2, MAT["white"])
-    lockc = [(0.25, 0.5, 0.75), (0.85, 0.35, 0.3), (0.95, 0.75, 0.25), (0.3, 0.65, 0.5)]
+    lockc = [(0.3, 0.46, 0.62), (0.72, 0.36, 0.3), (0.84, 0.7, 0.36), (0.36, 0.56, 0.47)]     # muted, so faces and costumes carry the colour
     doors_at = {0: [6.0, 16.0, 26.0], W: [10.0, 24.0]}
     for y in (0, W):
         s = 1 if y == 0 else -1; x = 0.3; i = 0
@@ -403,23 +403,23 @@ def collect(key, R):
         for uc in list(o.users_collection): uc.objects.unlink(o)
         c.objects.link(o)
     return c
+SHOWN = []                                                       # (first frame of shot, set key)
 def show_set(key, f):
-    """From frame f on, only the set `key` renders (keyed, stepped). Call at the first frame of every shot."""
-    for k, c in SETCOL.items():
-        c.hide_render = (k != key); c.keyframe_insert("hide_render", frame=max(1, f))
+    """From frame f on, only the set `key` is in the picture. Call at the first frame of every shot."""
+    SHOWN.append((max(1, f), key))
 def finish_sets():
-    """Sweep late-made children into their set's collection, mirror the render keys onto the viewport, step the curves."""
-    for k, R in SETROOT.items(): collect(k, R)
+    """Call once, after the last shot. Collection visibility cannot be keyframed in Blender, so: every set collection is
+    excluded from the view layer and shown through one collection-instance empty (SETINST_<key>) whose hide_render /
+    hide_viewport are keyed per shot. A set can never be seen from another set's shots, and hidden sets cost nothing."""
+    S = bpy.context.scene
+    for k, R in SETROOT.items(): collect(k, R)                   # sweep in anything parented to a set after it was built
     for k, c in SETCOL.items():
-        ad = c.animation_data
-        if not ad or not ad.action: continue
-        fc = [f for f in ad.action.fcurves if f.data_path == "hide_render"]
-        if not fc: continue
-        pts = [(int(round(p.co[0])), p.co[1] > 0.5) for p in fc[0].keyframe_points]
-        for f, v in pts: c.hide_viewport = v; c.keyframe_insert("hide_viewport", frame=f)
-        for f_ in ad.action.fcurves:
-            for p in f_.keyframe_points: p.interpolation = "CONSTANT"
-        c.hide_render = pts[0][1]; c.hide_viewport = pts[0][1]
+        e = bpy.data.objects.new("SETINST_" + k, None); S.collection.objects.link(e); e.instance_type = "COLLECTION"; e.instance_collection = c; e.empty_display_size = 0.01
+        for f, key in (SHOWN or [(1, None)]):
+            v = key != k; e.hide_render = v; e.hide_viewport = v; e.keyframe_insert("hide_render", frame=f); e.keyframe_insert("hide_viewport", frame=f)
+        v = (SHOWN[0][1] != k) if SHOWN else True; e.hide_render = v; e.hide_viewport = v
+        lc = bpy.context.view_layer.layer_collection.children.get(c.name)
+        if lc: lc.exclude = True
 
 # ------------------------------------------------------------------ title stage (its own clean set; nothing else in frame)
 def title_stage(O, title="GIMKIT: THE MOVIE", sub="A Nightshade Entertainment film"):

@@ -108,7 +108,9 @@ def day_counter(R, x, y, H):
 def set_day(H, day, work=True):
     """Show `day` (name or 0-6) on the town counter: text, WORK DAY / DAY OFF, and the lit lamp."""
     i = day if isinstance(day, int) else DAYS.index(day.upper()); H["day_text"].data.body = DAYS[i]; H["day_kind"].data.body = "WORK DAY" if work else "DAY OFF"
-    for k, b in enumerate(H["day_dots"]): b.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 7.0 if k == i else 0.05
+    for k, b in enumerate(H["day_dots"]):
+        n = b.data.materials[0].node_tree.nodes["Principled BSDF"]; n.inputs["Emission Strength"].default_value = 7.0 if k == i else 0.0
+        n.inputs["Base Color"].default_value = (1.0, 0.6, 0.12, 1) if k == i else (0.05, 0.045, 0.04, 1)
 def town(O):
     R = root("TOWN", O); H = dict(lights=[], lamps=[], wins=[]); random.seed(52)
     gk.fused("TownIsland", [gk.B((0, 0, -2.2), (44, 22, 2.3)), gk.B((0, 0, -6), (30, 14, 5)), gk.B((4, -2, -12), (14, 8, 6))], lambda x_, y_, z: (0.42 + 0.05 * math.sin(z * 2), 0.35, 0.32), R, h=0.9, rough=0.9)

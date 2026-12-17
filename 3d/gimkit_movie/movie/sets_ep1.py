@@ -158,13 +158,15 @@ def up_hallway(R, H):
     Lm = bpy.data.lights.new("HallMoon", "SPOT"); Lm.energy = 0.0; Lm.color = (0.55, 0.68, 1.0); Lm.spot_size = 0.7; Lm.spot_blend = 0.5; Lm.shadow_soft_size = 0.08      # moon through the end window (night)
     o = bpy.data.objects.new("HallMoon", Lm); bpy.context.scene.collection.objects.link(o); o.parent = R; o.location = (31.7, 1.8, 2.3)
     o.rotation_euler = (Vector((21.0, 1.8, 0.0)) - Vector(o.location)).to_track_quat("-Z", "Y").to_euler(); H["moon_in"] = o
+    H["exit_light"] = gs.point(R, (0.35, 1.8, 2.42), 6.0, (0.3, 1.0, 0.45), 0.1, "ExitGlow"); H["keypad_light"] = gs.point(R, (24.85, W - 0.2, 1.36), 0.6, (1.0, 0.2, 0.2), 0.03, "KeypadGlow")   # signs that light what is near them
     # wall clocks get faces, bucket gets a rim / handle / wringer, wet-floor sign, bins, bench, extinguisher
     for x in (8.0, 24.0):
         prim("torus", (0.3, 0.3, 0.3), (x, 0.04, 2.65), M["dark"], R, rot=(math.pi / 2, 0, 0), minor=0.07)
         for a in range(12): prim("cube", (0.008, 0.003, 0.025), (x + 0.25 * math.sin(a * 0.5236), 0.045, 2.65 + 0.25 * math.cos(a * 0.5236)), M["dark"], R, rot=(0, a * 0.5236, 0), bevel=0)
         prim("cube", (0.012, 0.004, 0.08), (x + 0.05, 0.05, 2.71), M["dark"], R, rot=(0, 0.7, 0), bevel=0); prim("cube", (0.008, 0.004, 0.11), (x - 0.06, 0.05, 2.74), M["dark"], R, rot=(0, -0.5, 0), bevel=0)
-    bk = H["bucket"]; prim("torus", (1.03, 1.03, 0.25), (0, 0, 0.98), M["metal"], bk, minor=0.06); prim("torus", (1.0, 1.0, 1.0), (0, 0, 1.0), M["metal"], bk, rot=(math.pi / 2 - 0.5, 0, 0), minor=0.035)
-    prim("cube", (0.5, 0.75, 0.3), (0.45, 0, 1.2), mat((0.25, 0.3, 0.4), 0.6), bk, bevel=0.08); prim("cyl", (0.92, 0.92, 0.04), (0, 0, 0.6), mat((0.4, 0.5, 0.55), 0.5), bk)
+    bk = H["bucket"]; prim("torus", (0.205, 0.205, 0.205), (0, 0, 0.2), M["metal"], bk, minor=0.07); prim("torus", (0.2, 0.2, 0.2), (0, 0, 0.2), M["metal"], bk, rot=(math.pi / 2 - 0.5, 0, 0), minor=0.04)
+    prim("cube", (0.09, 0.15, 0.05), (0.1, 0, 0.24), mat((0.25, 0.3, 0.4), 0.6), bk, bevel=0.015); prim("cyl", (0.185, 0.185, 0.008), (0, 0, 0.12), mat((0.4, 0.5, 0.55), 0.5), bk)
+    for z in (-0.08, 0.06): prim("torus", (0.202, 0.202, 0.202), (0, 0, z), mat((0.8, 0.66, 0.1), 0.6), bk, minor=0.03)
     for sx in (-1, 1): prim("cube", (0.22, 0.012, 0.33), (17.75, 0.42 + sx * 0.1, 0.32), mat((0.98, 0.82, 0.1), 0.6), R, rot=(sx * 0.3, 0, 0), bevel=0.01)
     gs.text("WET", (17.75, 0.27, 0.42), 0.09, R, M["dark"], rot=(math.pi / 2 - 0.3, 0, 0)); gs.text("FLOOR", (17.75, 0.3, 0.3), 0.07, R, M["dark"], rot=(math.pi / 2 - 0.3, 0, 0))
     for k, (x, c) in enumerate(((30.35, (0.3, 0.32, 0.36)), (30.95, (0.2, 0.45, 0.7)))):
@@ -192,12 +194,18 @@ def up_classroom(R, H):
         x = 1.25 + i * 0.5; c = PAL[(i * 3) % 7]
         if rnd.random() < 0.8:
             z = 0.04 if rnd.random() < 0.5 else 0.54; prim("cube", (0.15, 0.11, 0.19), (x, 0.19, z + 0.19), mat(c, 0.85), R, bevel=0.07, rot=(0, 0, rnd.uniform(-0.2, 0.2))); prim("cube", (0.1, 0.03, 0.08), (x, 0.31, z + 0.13), mat(tuple(v * 0.75 for v in c), 0.85), R, bevel=0.03)
-        elif rnd.random() < 0.6: prim("sphere", (0.12, 0.12, 0.12), (x, 0.2, 0.16), mat((0.85, 0.5, 0.2), 0.8), R, smooth=True)
+        elif rnd.random() < 0.6:                                 # a basketball, seams and all
+            prim("sphere", (0.12, 0.12, 0.12), (x, 0.2, 0.16), mat((0.8, 0.45, 0.2), 0.85), R, smooth=True)
+            for rr in ((0, 0, 0), (math.pi / 2, 0, 0), (0, math.pi / 2, 0.6)): prim("torus", (0.121, 0.121, 0.121), (x, 0.2, 0.16), M["dark"], R, rot=rr, minor=0.03)
         if i % 2 == 0: box(R, (x - 0.1, 0.03, 1.05), (x + 0.1, 0.22, 1.05 + rnd.uniform(0.05, 0.14)), mat(PAL[(i + 2) % 7], 0.8), 0.01)                      # lunch boxes / folders on top
     box(R, (1.0, 0.02, 1.5), (9.0, 0.05, 1.58), wd, 0.01)
     for i in range(16):
         x = 1.25 + i * 0.5; prim("cyl", (0.012, 0.012, 0.05), (x, 0.09, 1.54), M["metal"], R, rot=(math.pi / 2, 0, 0))
-        if rnd.random() < 0.45: prim("cube", (0.17, 0.05, 0.26), (x, 0.12, 1.27), mat(PAL[(i * 5) % 7], 0.9), R, bevel=0.05, rot=(0, rnd.uniform(-0.1, 0.1), 0))     # jackets on hooks
+        if rnd.random() < 0.45:                                  # jackets on hooks: body, sleeves, hood
+            jc = tuple(v * 0.8 for v in PAL[(i * 5) % 7]); jm_ = mat(jc, 0.95); t_ = rnd.uniform(-0.08, 0.08)
+            prim("cube", (0.14, 0.05, 0.22), (x, 0.11, 1.24), jm_, R, bevel=0.05, rot=(0, t_, 0)); prim("sphere", (0.09, 0.05, 0.08), (x, 0.11, 1.48), jm_, R, smooth=True)
+            for sx in (-1, 1): prim("cyl", (0.04, 0.035, 0.19), (x + sx * 0.16, 0.12, 1.22), jm_, R, rot=(0, sx * 0.18 + t_, 0), smooth=True)
+            prim("cube", (0.006, 0.052, 0.2), (x, 0.115, 1.24), mat(tuple(v * 0.6 for v in jc), 0.8), R, rot=(0, t_, 0), bevel=0)
     # window wall: sills, roller blinds at different heights, plants, a radiator under each window
     for k, (y0, y1) in enumerate(((0.6, 2.5), (3.1, 5.0), (5.6, 7.5))):
         box(R, (9.78, y0 - 0.05, 0.84), (10.02, y1 + 0.05, 0.9), M["white"], 0.012); h = (0.35, 0.75, 0.5)[k]
@@ -226,6 +234,11 @@ def up_classroom(R, H):
     prim("cyl", (0.003, 0.003, 0.03), (8.3, 6.6, 0.97), mat((0.35, 0.22, 0.12), 0.8), R, rot=(0.2, 0, 0), segs=6); prim("sphere", (0.03, 0.015, 0.006), (8.33, 6.6, 0.985), mat((0.3, 0.6, 0.25), 0.7), R, smooth=True)
     prim("cyl", (0.08, 0.08, 0.012), (8.45, 6.85, 0.762), M["dark"], R); prim("cyl", (0.012, 0.012, 0.17), (8.45, 6.85, 0.93), M["dark"], R, rot=(0, -0.25, 0)); prim("cone", (0.09, 0.09, 0.06), (8.38, 6.85, 1.13), mat((0.25, 0.45, 0.4), 0.6), R, rot=(0, -0.4, 0))
     H["desk_lamp"] = gs.point(R, (8.36, 6.85, 1.07), 0.0, (1.0, 0.8, 0.55), 0.04, "DeskLamp")
+    wm = mat((0.72, 0.8, 0.84), 0.75)                             # wainscot under the board and along the door wall: the lower walls were bare
+    box(R, (0.02, 7.955, 0.12), (10, 7.98, 0.88), wm, 0.0); box(R, (0.02, 7.94, 0.88), (10, 7.98, 0.93), M["white"], 0.008)
+    for i in range(1, 20): box(R, (i * 0.5 - 0.006, 7.95, 0.12), (i * 0.5 + 0.006, 7.956, 0.88), mat((0.6, 0.7, 0.75), 0.75), 0)
+    box(R, (0.02, 2.65, 0.12), (0.045, 6.3, 0.88), wm, 0.0); box(R, (0.02, 2.65, 0.88), (0.06, 6.3, 0.93), M["white"], 0.008)
+    box(R, (0.3, 7.6, 0), (0.6, 7.9, 0.34), mat((0.3, 0.45, 0.6), 0.7), 0.03); box(R, (0.33, 7.63, 0.3), (0.57, 7.87, 0.36), mat((0.95, 0.95, 0.92), 0.9), 0.02)   # paper recycling bin by the door
     # floor: vinyl tile joints, a reading rug by the bookshelf, chair scuffs
     jm = mat((0.62, 0.5, 0.36), 0.8)
     for i in range(1, 17): box(R, (i * 0.6 - 0.004, 0.36, 0.0), (i * 0.6 + 0.004, 7.98, 0.0015), jm, 0)
@@ -260,7 +273,10 @@ def up_lab(R, H):
         x = 3.28
         while x < 5.3:
             w = rnd.uniform(0.25, 0.5); h = rnd.uniform(0.2, 0.45); k = rnd.randrange(5)
-            if k < 3: box(R, (x, 0.1, z), (x + w, 0.46, z + h), crate[rnd.randrange(4)], 0.015); box(R, (x + w * 0.3, 0.09, z + h * 0.5), (x + w * 0.7, 0.1, z + h * 0.75), mat((0.93, 0.92, 0.86), 0.85), 0.0)
+            if k < 3:                                            # crate: lid lip, strap, paper label on the room side
+                box(R, (x, 0.1, z), (x + w, 0.46, z + h), crate[rnd.randrange(4)], 0.015); box(R, (x - 0.008, 0.092, z + h - 0.05), (x + w + 0.008, 0.468, z + h + 0.006), dk, 0.008)
+                box(R, (x + w * 0.46, 0.094, z), (x + w * 0.54, 0.466, z + h + 0.008), mat((0.75, 0.72, 0.6), 0.8), 0.003); box(R, (x + w * 0.1, 0.46, z + h * 0.3), (x + w * 0.42, 0.464, z + h * 0.62), mat((0.93, 0.92, 0.86), 0.85), 0.0)
+                for q in range(2): box(R, (x + w * 0.14, 0.464, z + h * (0.38 + 0.1 * q)), (x + w * 0.36, 0.466, z + h * (0.41 + 0.1 * q)), dk, 0.0)
             elif k == 3: prim("torus", (0.17, 0.17, 0.17), (x + 0.18, 0.28, z + 0.09), mat(((0.1, 0.1, 0.12), (0.85, 0.5, 0.15), (0.2, 0.4, 0.8))[zi], 0.8), R, minor=0.35); w = 0.38
             else: prim("cyl", (0.1, 0.1, h / 2), (x + 0.12, 0.28, z + h / 2), mat((0.55, 0.6, 0.62), 0.5), R); w = 0.26
             x += w + rnd.uniform(0.04, 0.12)
@@ -273,6 +289,13 @@ def up_lab(R, H):
     prim("cyl", (0.02, 0.02, 0.5), (8.3, 0.04, 2.6), steel, R); gs.text("DANGER  240V", (8.3, 0.105, 1.95), 0.05, R, mat((0.8, 0.12, 0.1), 0.7), rot=(math.pi / 2, 0, math.pi))
     box(R, (1.35, 0.0, 2.3), (2.65, 0.02, 2.62), mat((0.95, 0.8, 0.1), 0.7), 0.004); gs.text("AUTHORISED STAFF ONLY", (2.0, 0.025, 2.46), 0.085, R, dk, rot=(math.pi / 2, 0, math.pi))
     H["door_lamp"] = prim("sphere", (0.07, 0.07, 0.05), (2.0, 0.06, 2.78), gs.glow((1.0, 0.25, 0.15), 1.5), R, smooth=True); prim("cyl", (0.08, 0.08, 0.02), (2.0, 0.03, 2.74), dk, R, rot=(math.pi / 2, 0, 0))
+    rz = (math.pi / 2, 0, math.pi / 2)                            # west wall by the door: cork board with safety notices, a pipe run with a valve
+    box(R, (0.0, 0.35, 1.15), (0.03, 1.75, 2.1), gs.noise_mat((0.66, 0.5, 0.33), (0.55, 0.4, 0.26), 40, 0.95, 0.3), 0.0)
+    for a_, b_ in (((0, 0.31, 1.11), (0.045, 1.79, 1.15)), ((0, 0.31, 2.1), (0.045, 1.79, 2.14)), ((0, 0.31, 1.11), (0.045, 0.35, 2.14)), ((0, 1.75, 1.11), (0.045, 1.79, 2.14))): box(R, a_, b_, M["wood"], 0.006)
+    box(R, (0.03, 0.45, 1.6), (0.036, 0.95, 2.02), mat((0.95, 0.8, 0.1), 0.8), 0.0); gs.text("CAUTION", (0.04, 0.7, 1.92), 0.075, R, dk, rot=rz); gs.text("live test rig", (0.04, 0.7, 1.78), 0.05, R, dk, rot=rz)
+    for j in range(4): prim("cube", (0.003, rnd.uniform(0.1, 0.16), rnd.uniform(0.1, 0.16)), (0.035, 1.15 + (j % 2) * 0.36, 1.85 - (j // 2) * 0.42), mat(((0.95, 0.94, 0.88), (0.8, 0.9, 0.95), (0.95, 0.85, 0.8))[j % 3], 0.9), R, rot=(rnd.uniform(-0.1, 0.1), 0, 0), bevel=0)
+    for z_ in (0.45, 0.6): prim("cyl", (0.03, 0.03, 0.95), (0.07, 1.0, z_), mat((0.7, 0.45, 0.2), 0.6), R, rot=(math.pi / 2, 0, 0))
+    prim("cyl", (0.07, 0.07, 0.012), (0.13, 1.2, 0.6), mat((0.75, 0.15, 0.12), 0.6), R, rot=(0, math.pi / 2, 0)); prim("cyl", (0.012, 0.012, 0.03), (0.1, 1.2, 0.6), steel, R, rot=(0, math.pi / 2, 0))
     # server racks on the window wall: rows of status lights, a practical glow
     H["rack_lights"] = []
     for k, y in enumerate((5.35, 6.1)):

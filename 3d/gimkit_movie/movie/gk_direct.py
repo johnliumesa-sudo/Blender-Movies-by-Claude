@@ -80,6 +80,31 @@ def direct(s, name, cam, acts, seconds, log=print):
         if ys and sum(ys) / len(ys) < -0.2: pen += 0.2          # everyone in the bottom of the frame under a blank wall
         if ys and sum(ys) / len(ys) > 0.6: pen += 0.1
         return tot / max(wt, 1e-6) - pen
+    def _compose(idx, si, t0, t1, tm, subj, w):
+        """Scope composition for singles: the one speaker (or the only person) sits on a vertical third with lead room in
+        front of the face and the eyes on the upper third. Skipped if it would push anyone else out of frame."""
+        if not subj: return
+        ks2 = [out[i] for i in idx]; spk = [n for n in subj if w[n] > 1.5]; one = spk[0] if len(spk) == 1 else (subj[0] if len(subj) == 1 else None)
+        if one is None or min(k[3] for k in ks2) < 40: return
+        ar = S.render.resolution_y / S.render.resolution_x; nk = []; note = ""
+        for (t, p, q, ln) in ks2:
+            tt = min(max(t, 0.0), seconds); P = Vector(p); h = head(one, tt); v0 = Vector(q) - P
+            if v0.length < 0.3 or (h - P).length < 0.4: return
+            fw = v0.normalized(); rt = fw.cross(Vector((0, 0, 1)))
+            if rt.length < 1e-3: return
+            rt.normalize(); up = rt.cross(fw); th = 18.0 / ln; tv = th * ar; d = h - P; z = d.dot(fw)
+            if z < 0.35: return
+            x0 = d.dot(rt) / z / th; y0 = d.dot(up) / z / tv; yaw = acts[one].yaw(tt); sx = Vector((math.cos(yaw), math.sin(yaw), 0)).dot(rt)
+            xs_ = -0.33 if sx > 0.25 else (0.33 if sx < -0.25 else 0.0); ys_ = 0.3; dx = xs_ - x0; dy = ys_ - y0
+            for m in subj:                                       # keep the listener(s) in frame
+                if m == one: continue
+                e = head(m, tt) - P; zm = e.dot(fw)
+                if zm > 0.35 and abs(e.dot(rt) / zm / th) < 0.9 and abs(e.dot(rt) / zm / th + dx) > 0.82: dx = 0.0
+            if abs(dx) < 0.04 and abs(dy) < 0.04: nk.append((t, p, q, ln)); continue
+            L = v0.length; q2 = P + (fw - rt * (dx * th) - up * (dy * tv)).normalized() * L; nk.append((t, p, tuple(q2), ln)); note = "x %+.2f y %+.2f" % (dx, dy)
+        if note:
+            for j, i in enumerate(idx): out[i] = nk[j]
+            log("direct %s hold %d compose single %s: %s" % (name, si, one, note), flush=True)
     segs = []; cur = [0]
     for i in range(1, len(cam)):
         if cam[i][0] - cam[i - 1][0] <= 0.06: segs.append(cur); cur = [i]
@@ -111,7 +136,7 @@ def direct(s, name, cam, acts, seconds, log=print):
         if anc is not q0 and sethit(anc + Vector((0, 0, 0.3)), anc, 0.0) is not None: anc = None
         def score(keys): return sum(ev(*at(keys, t), t, subj, w, anc) for t in ts) / len(ts)
         base = score(ks)
-        if base >= 0.82: continue
+        if base >= 0.82: _compose(idx, si, t0, t1, tm, subj, w); continue
         best = (base, ks, "keep")
         ts2 = [ts[0], ts[2]] if t1 - t0 > 3.0 else [ts[1]]
         def score2(keys): return sum(ev(*at(keys, t), t, subj, w, anc) for t in ts2) / len(ts2)
@@ -138,8 +163,22 @@ def direct(s, name, cam, acts, seconds, log=print):
             for j, i in enumerate(idx): out[i] = best[1][j]
             log("direct %s hold %d (%.1f-%.1fs): %.2f -> %.2f %s" % (name, si, t0, t1, base, best[0], best[2]), flush=True)
         elif base < 0.55: log("direct %s hold %d (%.1f-%.1fs): %.2f UNFIXED subjects=%s" % (name, si, t0, t1, base, ",".join(subj)), flush=True)
+        _compose(idx, si, t0, t1, tm, subj, w)
     return out
 
+def _fcurves(idb):
+    """Every F-curve animating this datablock, whichever way the action stores them (legacy list or 4.4+ layers / slots)."""
+    ad = idb.animation_data; act = ad.action if ad else None
+    if act is None: return []
+    out = []
+    try:
+        slot = getattr(ad, "action_slot", None)
+        for layer in act.layers:
+            for strip in layer.strips:
+                for cb in strip.channelbags:
+                    if slot is None or cb.slot_handle == slot.handle: out.extend(cb.fcurves)
+    except Exception: out = []
+    return out or list(act.fcurves)
 def focus(s, cam, acts, single=45.0, f_single=2.8, f_wide=11.0):
     """Depth of field for the shot just keyed (call right after Stage.shot). For every hold, the person nearest the
     lens axis (speakers preferred) is the focus subject and is followed frame by frame; singles (lens >= `single`)
@@ -147,7 +186,9 @@ def focus(s, cam, acts, single=45.0, f_single=2.8, f_wide=11.0):
     from mathutils import Euler
     C = s.S.camera; cd = C.data; cd.dof.use_dof = True
     if not cam or not C.animation_data or not cd.animation_data: return
-    fc = {(f.data_path, f.array_index): f for f in C.animation_data.action.fcurves}; lf = [f for f in cd.animation_data.action.fcurves if f.data_path == "lens"][0]
+    fc = {(f.data_path, f.array_index): f for f in _fcurves(C)}; lf = [f for f in _fcurves(cd) if f.data_path == "lens"]
+    if not lf or any(("location", i) not in fc or ("rotation_euler", i) not in fc for i in range(3)): return
+    lf = lf[0]
     O = Vector(s.O) if hasattr(s, "O") else Vector((0, 0, 0)); FPS = s.S.render.fps
     def hz(n):
         if n in s.H: return s.H[n].get("height", 1.55 * s.H[n].get("sc", 1.0)) * 0.9

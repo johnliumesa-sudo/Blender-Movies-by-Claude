@@ -83,13 +83,13 @@ def practicals(setk, look):
     if "panel_mat" in H:
         for f in (ST.f0, ST.f1): ekey(H["panel_mat"], f, 0.02 if night else 3.0)
     if setk == "EXT":
-        L("lamp_lights", 320 if low else 0); L("sconces", 90 if low else 0)
+        L("lamp_lights", 900 if low else 0); L("sconces", 220 if low else 0)
         for f in (ST.f0, ST.f1):
             ekey(H["win_lit"], f, 0.75 if low else 0.0)
             for o in H["sconce_glow"]: ekey(o.data.materials[0], f, 7.0 if low else 0.3)
     elif setk == "HALL": L("emerg", 110 if night else 0); L("moon_in", 500 if night else 0)
     elif setk == "CLASS": L("desk_lamp", 30 if dusk else 0)
-    elif setk == "LAB": L("mon_lights", 5 if night else 0); L("moon_in", 450 if night else 0); L("desk_lamp", 20 if night else 0); L("rack_lights", 4 if night else 0)
+    elif setk == "LAB": L("mon_lights", 3 if night else 0); L("moon_in", 450 if night else 0); L("desk_lamp", 20 if night else 0); L("rack_lights", 4 if night else 0)
 def cut(keys): return [k for k in keys if k]                  # None marks a hard cut (the keys either side are 0.03 s apart)
 
 # credits: text that rides in front of the lens
@@ -159,7 +159,7 @@ A = klass()
 A["MsOrtiz"].pose(1, "point").pose(4, "stand").pose(14, "point").pose(19, "cheer")
 for n in STUD + ["Emma"]: A[n].pose(4.6 + 0.1 * (hash(n) % 5), "sit_cheer").pose(6.6, SIT).pose(19.5, "type")
 A["Jack"].pose(4.6, "sit_cheer").pose(6.4, SIT).look(9.8, 12, -0.9).pose(19.3, "type"); A["William"].pose(19.4, "type").look(12, 14, 0.9); A["Tyler"].pose(0, "sit_slump")
-def a(): lights(CL["lights"], 90); screens(1.6); glowk(CL["projector"], 0, 0.8); glowk(CL["projector"], 22, 0.8)
+def a(): lights(CL["lights"], 90); screens(1.6); glowk(CL["projector"], 0, 0.45); glowk(CL["projector"], 22, 0.45)
 shot("class_start", 22, "CLASS", cut([(0, (9.3, 0.5, 2.1), (4.6, 6.2, 0.9), 26), (9.5, (8.6, 0.7, 1.9), (4.8, 6.4, 0.95), 26), None, (9.53, (5.0, 5.4, 0.95), (4.9, 3.0, 0.72), 45), (13.5, (5.1, 5.5, 0.95), (4.9, 3.0, 0.72), 45), None,
                                     (13.53, (4.6, 2.2, 1.1), (5.2, 7.9, 1.5), 30), (22, (4.8, 3.0, 1.1), (5.2, 7.9, 1.5), 30)]), A, "indoor",
      [(1, "ORTIZ", "Laptops open, everyone. Today's review is a Gimkit game."), (7, "ORTIZ", "Winner picks the Friday snack."), (10, "JACK", "It's snack time."), (12, "WILLIAM", "You say that every week."),
@@ -265,7 +265,7 @@ A = {"Jack": Act(7, 1.9, E, "sneak").go(0, 11.6, 17.2, 1.8, "sneak").pose(12.2, 
      "Emma": Act(5.8, 2.2, E, "sneak").go(0, 11.8, 16.0, 2.2, "sneak").pose(12.2, "scared").pose(17.4, "sneak").go(19, 30, 21.3, 2.5, "sneak"),
      "William": Act(4.6, 1.6, E, "sneak").go(0, 12.0, 18.6, 0.95, "sneak").pose(12.1, "startle").pose(13, "scared").pose(17.8, "sneak").go(19.5, 30, 20.2, 1.8, "sneak")}
 def a():
-    lights(HL["lights"], 2); hold(HL["bucket"], "location", (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.0, (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.5, (20.4, 0.9, 0.2)); at(HL["bucket"], "location", 13.4, (21.2, 1.3, 0.2))
+    lights(HL["lights"], 0.5); hold(HL["bucket"], "location", (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.0, (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.5, (20.4, 0.9, 0.2)); at(HL["bucket"], "location", 13.4, (21.2, 1.3, 0.2))
     at(HL["bucket"], "rotation_euler", 12.0, (0, 0, 0)); at(HL["bucket"], "rotation_euler", 12.5, (1.57, 0, 1)); at(HL["bucket"], "rotation_euler", 13.4, (1.57, 0, 5)); keyv(HL["bucket"], "rotation_euler", ST.f0, (0, 0, 0))
     at(HL["mop"], "rotation_euler", 12.0, (0.25, 0, 0)); at(HL["mop"], "rotation_euler", 12.6, (1.5, 0, 0.6)); keyv(HL["mop"], "rotation_euler", ST.f0, (0.25, 0, 0))
 shot("sneak_hall", 30, "HALL", cut([(0, (9.5, 3.2, 0.7), (6.5, 1.9, 0.75), 30), (11.5, (20.5, 3.2, 0.7), (17.2, 1.7, 0.75), 30), None, (11.53, (20.6, 2.6, 0.4), (18.8, 0.8, 0.5), 35), (17, (20.8, 2.7, 0.45), (17.6, 1.6, 0.7), 35), None,
@@ -277,7 +277,7 @@ A = {"Jack": Act(23.6, 2.6, N, "think").pose(13.6, "startle").pose(14.8, "stand"
      "William": Act(24.9, 2.4, N * 1.1, "stand").pose(3.2, "think").pose(8, "point").pose(10, "stand"),
      "Emma": Act(22.6, 2.3, N * 0.7, "cross").go(10.2, 11.6, 24.75, 3.05).pose(11.7, "reach").pose(13.6, "stand").face(15.5, W_ * 0.7).pose(17.2, "shrug")}
 def a():
-    lights(HL["lights"], 2); m = own(HL["keypad_led"]); b = m.node_tree.nodes["Principled BSDF"]
+    lights(HL["lights"], 0.5); m = own(HL["keypad_led"]); b = m.node_tree.nodes["Principled BSDF"]
     for t, c in ((0, (1, 0.05, 0.05, 1)), (13.2, (1, 0.05, 0.05, 1)), (13.3, (0.05, 1, 0.1, 1)), (20, (0.05, 1, 0.1, 1))):
         for k in ("Emission Color", "Base Color"): b.inputs[k].default_value = c; b.inputs[k].keyframe_insert("default_value", frame=ST.fr(t))
     hold(HL["lab_door"], "rotation_euler", (0, 0, 0)); at(HL["lab_door"], "rotation_euler", 13.6, (0, 0, 0)); at(HL["lab_door"], "rotation_euler", 15.2, (0, 0, 1.35)); keyv(HL["lab_door"], "rotation_euler", ST.f1, (0, 0, 1.35))
@@ -287,7 +287,7 @@ shot("lab_door", 20, "HALL", cut([(0, (24.0, 0.6, 1.15), (24.1, 3.6, 1.1), 28), 
       (15, "JACK", "You remembered that?"), (17, "EMMA", "Finx Queen remembers everything.")], after=a)
 
 # 17. the lab
-def lab_night(mon=1.2, mon1=None, room=1.5, moon=4500):
+def lab_night(mon=0.9, mon1=None, room=0.5, moon=4500):
     lights(LB["lights"], room); lights([LB["moon"]], moon)
     for m_ in LB["monitors"]: glowk(m_, 0, mon); ekey(own(m_), ST.f1, mon if mon1 is None else mon1)
     for f in (ST.f0, ST.f1): keyv(LB["door"], "rotation_euler", f, (0, 0, 1.35))
