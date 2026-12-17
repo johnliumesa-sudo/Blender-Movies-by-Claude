@@ -3,6 +3,7 @@ they talk); the Stage samples every Act and keys the rigs, the gims, the camera 
 import bpy, math
 from mathutils import Vector
 import gk_assets as gk
+import gk_life as life
 tm = gk.tm
 FPS = 24
 PARK = Vector((0, -400, 0))
@@ -17,7 +18,7 @@ def _base():
     p = {b: (0.0, 0.0, 0.0) for b in BONES}; p["lift"] = 0.0
     p["UpperArm_L"] = (0, 0, -1.27); p["UpperArm_R"] = (0, 0, 1.27); p["ForeArm_L"] = (0, -0.18, 0); p["ForeArm_R"] = (0, 0.18, 0)
     return p
-def pose(name, t, ph=0.0):
+def pose(name, t, ph=0.0, ty=1.0):
     p = _base(); s = math.sin; w = 2 * math.pi * ph
     if name == "stand":
         p["Chest"] = (0.02 * s(t * 1.7), 0, 0); p["Spine"] = (0, 0, 0.015 * s(t * 0.9))
@@ -34,12 +35,23 @@ def pose(name, t, ph=0.0):
             p["Hips"] = (-0.38, -0.05 * s(w), 0); p["Neck"] = (0.25, 0, 0); p["lift"] = -0.14 + 0.02 * math.cos(2 * w)
             for sd in "LR": th = p[f"Thigh_{sd}"]; p[f"Thigh_{sd}"] = (th[0] + 0.45, 0, 0); sh = p[f"Shin_{sd}"]; p[f"Shin_{sd}"] = (sh[0] - 0.5, 0, 0)
             p["UpperArm_L"] = (0.7, 0, -1.2); p["UpperArm_R"] = (0.7, 0, 1.2); p["ForeArm_L"] = (0, -1.5, 0); p["ForeArm_R"] = (0, 1.5, 0)
-    elif name in ("sit", "type", "sit_cheer", "sit_slump"):
+    elif name == "type" or name.startswith("sit"):
         for sd in "LR": p[f"Thigh_{sd}"] = (1.45, 0, 0); p[f"Shin_{sd}"] = (-1.45, 0, 0)
         p["lift"] = -0.42; p["Spine"] = (-0.06, 0, 0)
-        k = 0.12 * s(t * 14) if name == "type" else 0.0
-        p["UpperArm_L"] = (0.55, 0, -1.25); p["UpperArm_R"] = (0.55, 0, 1.25); p["ForeArm_L"] = (0, -1.25 + k, 0); p["ForeArm_R"] = (0, 1.25 + 0.12 * s(t * 14 + 2) * (name == "type"), 0)
-        if name == "type": p["Head"] = (-0.18, 0, 0)
+        k = 0.12 * s(t * 14) * ty if name == "type" else 0.0
+        p["UpperArm_L"] = (0.55, 0, -1.25); p["UpperArm_R"] = (0.55, 0, 1.25); p["ForeArm_L"] = (0, -1.25 + k, 0); p["ForeArm_R"] = (0, 1.25 + 0.12 * s(t * 11.3 + 2) * ty * (name == "type"), 0)
+        if name == "type": p["Head"] = (-0.18 + 0.12 * (1 - ty), 0, 0); p["Spine"] = (-0.1 + 0.05 * (1 - ty), 0, 0)
+        if name == "sit_raise": p["UpperArm_R"] = (0.1, 0, -1.2 - 0.04 * s(t * 2.3)); p["ForeArm_R"] = (0, 0.12 + 0.1 * s(t * 3.1), 0); p["Spine"] = (0.03, 0, -0.05); p["Head"] = (0.12, 0, 0)
+        if name == "sit_half": p["UpperArm_R"] = (0.75, 0, 0.75); p["ForeArm_R"] = (0, 1.85 + 0.08 * s(t * 2.7), 0); p["Head"] = (0.04, 0, 0.08); p["Spine"] = (-0.02, 0, 0)
+        if name == "sit_chin": p["UpperArm_R"] = (0.75, 0, 1.2); p["ForeArm_R"] = (0, 2.1, 0); p["Head"] = (-0.06, 0, 0.1); p["Spine"] = (-0.14, 0, 0)
+        if name == "sit_fist": p["UpperArm_R"] = (0.45, 0, 0.35 + 0.25 * s(t * 8)); p["ForeArm_R"] = (0, 1.9, 0); p["Head"] = (0.1, 0, 0); p["Spine"] = (0.02, 0, 0)
+        if name == "sit_clap":
+            k2 = 0.5 + 0.5 * s(t * 15); p["UpperArm_L"] = (0.75, 0.25 * k2, -1.0); p["UpperArm_R"] = (0.75, -0.25 * k2, 1.0); p["ForeArm_L"] = (0, -1.45 - 0.2 * k2, 0); p["ForeArm_R"] = (0, 1.45 + 0.2 * k2, 0); p["Head"] = (0.08, 0, 0)
+        if name == "sit_lean": p["Spine"] = (-0.2, 0, 0); p["Chest"] = (-0.08, 0, 0); p["Head"] = (0.16, 0, 0)
+        if name == "sit_back": p["Spine"] = (0.13, 0, 0); p["Head"] = (-0.06, 0, 0); p["UpperArm_L"] = (0.5, 0, -1.2); p["UpperArm_R"] = (0.5, 0, 1.2); p["ForeArm_L"] = (0, -1.9, 0); p["ForeArm_R"] = (0, 1.9, 0)
+        if name in ("sit_whisper_L", "sit_whisper_R"):
+            d = 1 if name.endswith("L") else -1; p["Spine"] = (-0.1, 0.1 * d, -0.2 * d); p["Chest"] = (0, 0.12 * d, -0.06 * d); p["Head"] = (-0.05, 0, 0.1 * d)
+        if name == "sit_startle": p["Spine"] = (0.12, 0, 0); p["UpperArm_L"] = (0.5, 0, -0.9); p["UpperArm_R"] = (0.5, 0, 0.9); p["ForeArm_L"] = (0, -1.6, 0); p["ForeArm_R"] = (0, 1.6, 0); p["Jaw"] = (-0.3, 0, 0); p["lift"] = -0.40
         if name == "sit_cheer":
             p["UpperArm_L"] = (0, 0, 1.0 + 0.15 * s(t * 9)); p["UpperArm_R"] = (0, 0, -1.0 - 0.15 * s(t * 9)); p["ForeArm_L"] = (0, -0.3, 0); p["ForeArm_R"] = (0, 0.3, 0); p["Head"] = (0.15, 0, 0)
         if name == "sit_slump": p["Spine"] = (-0.3, 0, 0); p["Head"] = (-0.4, 0, 0); p["UpperArm_L"] = (0.2, 0, -1.25); p["UpperArm_R"] = (0.2, 0, 1.25)
@@ -81,8 +93,8 @@ def pose(name, t, ph=0.0):
         p["UpperArm_L"] = (0.2, 0, -0.95); p["UpperArm_R"] = (0.2, 0, 0.95); p["ForeArm_L"] = (0, -1.5, -0.6); p["ForeArm_R"] = (0, 1.5, 0.6); p["Head"] = (0, 0, 0.12)
     return p
 def blend(a, b, w):
-    if w <= 0: return a
-    if w >= 1: return b
+    if w == 0: return a
+    if w == 1: return b
     out = {"lift": lerp(a["lift"], b["lift"], w)}
     for k in BONES: out[k] = tuple(lerp(a[k][i], b[k][i], w) for i in range(3))
     return out
@@ -152,7 +164,9 @@ class Act:
         return max(ev, key=lambda e: e[0])[1]
     def base(s, t):
         cur = sorted([p for p in s.poses if p[0] <= t], key=lambda p: p[0]); (tc, nc) = cur[-1]; prev = cur[-2][1] if len(cur) > 1 else nc
-        return prev, nc, ease((t - tc) / 0.35)
+        p = getattr(s, "_p", None)
+        if p is None: return prev, nc, ease((t - tc) / 0.35)
+        return prev, nc, life.ease_as((t - tc) / (0.5 / p.speed), 0.05 + 0.03 * p.amp, 0.04 + 0.04 * p.amp)
     def talking(s, t): return any(a <= t <= b for a, b in s.says)
     def tilt_at(s, t):
         cur = sorted([p for p in s.tilts if p[0] <= t], key=lambda p: p[0]); tc, pc, rc = cur[-1]; pp, rp = (cur[-2][1], cur[-2][2]) if len(cur) > 1 else (pc, rc)
@@ -244,6 +258,8 @@ class Stage:
         s.f0 = s.f; s.f1 = s.f + int(round(seconds * FPS)) - 1; n = s.f1 - s.f0 + 1
         s.S.timeline_markers.new(name, frame=s.f0); s.shots.append((name, s.f0, s.f1))
         s.resolve(name, acts, seconds)
+        for nme, a in acts.items(): a._p = life.persona(nme)
+        life.desync(acts)
         for who, t0, dur in voice:
             if who in acts: acts[who].say(t0, t0 + dur)
         for who, t0, dur in voice:                               # listeners turn their eyes to whoever is speaking
@@ -254,7 +270,10 @@ class Stage:
                 q = a.pos(t0); d = sp - q
                 if not (0.3 < math.hypot(d.x, d.y) < 9.0): continue
                 dy = wrap(math.atan2(d.y, d.x) - a.yaw(t0))
-                if abs(dy) < 2.2: a.looks.append((t0, t0 + dur + 0.3, max(-0.9, min(0.9, dy)), 0.0))
+                p_ = a._p; r_ = p_.rng(name, who, int(t0 * 24))
+                if len(acts) > 5 and r_.random() < 0.18: continue          # not everyone looks at every speaker
+                l0 = t0 + p_.lag + r_.uniform(0.0, 0.25)                     # reactions arrive 4-10 frames late, staggered
+                if abs(dy) < 2.2: a.looks.append((l0, max(l0 + 0.6, t0 + dur + r_.uniform(-0.2, 0.7)), max(-0.9, min(0.9, dy)), 0.0))
         import os as _os
         if cam and _os.environ.get("GK_DIRECT", "1") == "1" and not getattr(s, "cam_linear", False):
             import gk_direct; cam = gk_direct.direct(s, name, cam, acts, seconds)
@@ -276,27 +295,40 @@ class Stage:
         st = s.state[nme]; p = a.pos(t); world = s.O + p
         if st["prev"] is None: st["yaw"] = a.yaw(t); st["prev"] = p.copy()
         st["dist"] += (Vector((p.x, p.y, 0)) - Vector((st["prev"].x, st["prev"].y, 0))).length; st["prev"] = p.copy()
-        d = wrap(a.yaw(t) - st["yaw"]); st["yaw"] += max(-0.5, min(0.5, d))
+        d = wrap(a.yaw(t) - st["yaw"]); st["yaw"] += max(-0.42, min(0.42, d * (0.6 if a.gait(t)[0] else 0.34)))
         return st, world
     def _human(s, nme, a, f, t):
-        c = s.H[nme]; arm = c["root"]; st, world = s._common(nme, a, f, t)
+        c = s.H[nme]; arm = c["root"]; st, world = s._common(nme, a, f, t); per = a._p; T = f / FPS; pt = T * per.speed + per.ph[7] * 3
         g, _, gw = a.gait(t); prev, cur, w = a.base(t); stride = 1.25 * c["sc"] * (1.5 if g == "run" else 0.8 if g == "sneak" else 1.0)
-        ph = st["dist"] / stride
-        P = blend(pose(prev, t, ph), pose(cur, t, ph), w)
-        if g: P = blend(P, pose(g, t, ph), gw)
-        hy, hp = 0.0, 0.0
-        for t0, t1, y_, p_ in a.looks:
-            if t0 <= t <= t1: k = min(1.0, (t - t0) / 0.3, (t1 - t) / 0.3); hy += y_ * k; hp += p_ * k
+        ph = st["dist"] / stride; ty = per.typing_at(T)
+        def mk(nm):
+            q = pose(nm, pt, ph, ty); return life.mirror(q) if per.hand == "L" and nm in life.MIRROR_POSES else q
+        Pa, Pb = mk(prev), mk(cur); P = blend(Pa, Pb, w)
+        if prev != cur and 0 < w != 1:                           # overlap: the head goes first, the arms drag behind the body
+            wh = a.base(t + 0.07)[2]; wa = a.base(t - 0.08)[2] if a.base(t - 0.08)[1] == cur else 0.0
+            Ph = blend(Pa, Pb, wh); Pm = blend(Pa, Pb, wa)
+            for b in ("Head", "Neck"): P[b] = Ph[b]
+            for b in ("ForeArm_L", "ForeArm_R", "Hand_L", "Hand_R"): P[b] = Pm[b]
+        if g: P = blend(P, pose(g, pt, ph), gw)
+        seated = cur == "type" or cur.startswith("sit")
+        eg, hg = life.human_idle(P, per, T, seated, gw if g else 0.0, cur)
+        ey, ep, hy, hp, cy = life.look_parts(a.looks, t, per)
+        quiet = not any(l[0] - 0.2 <= t <= l[1] + 0.4 for l in a.looks)     # idle glances only when nothing directs the eyes
+        if quiet: ey += eg[0]; ep += eg[1]; hy += hg[0] * 0.35; hp += hg[1] * 0.3
         if a.talking(t):
-            o = abs(math.sin(t * 11.0)) * (0.55 + 0.45 * math.sin(t * 3.1 + 1)); P["Jaw"] = (-0.42 * o, 0, 0); hp += 0.05 * math.sin(t * 5.3)
+            o = abs(math.sin(t * 11.0 * per.speed + per.ph[3])) * (0.55 + 0.45 * math.sin(t * 3.1 + per.ph[4])); P["Jaw"] = (-0.42 * o, 0, 0); hp += 0.05 * math.sin(t * 5.3 + per.ph[5])
+            hy += 0.04 * math.sin(t * 2.1 + per.ph[6])
             if cur in ("stand", "sit") and not g:
-                k = 0.5 + 0.5 * math.sin(t * 2.3); P["UpperArm_L"] = (0.45 * k, 0, -1.2); P["ForeArm_L"] = (0, -0.5 - 0.9 * k, 0)
+                k = 0.5 + 0.5 * math.sin(t * 2.3 * per.speed + per.ph[2]); sd, sg = ("L", -1) if per.hand == "R" else ("R", 1)
+                P["UpperArm_" + sd] = (0.45 * k, 0, 1.2 * sg); P["ForeArm_" + sd] = (0, sg * (0.5 + 0.9 * k), 0)
         P["Head"] = (P["Head"][0] + hp, P["Head"][1] + hy * 0.65, P["Head"][2]); P["Neck"] = (P["Neck"][0], P["Neck"][1] + hy * 0.35, P["Neck"][2])
+        P["Chest"] = (P["Chest"][0], P["Chest"][1] + cy, P["Chest"][2])
         tp, tr = a.tilt_at(t)
         arm.location = world + Vector((0, 0, a.hop_z(t))); arm.rotation_euler = (tr, tp + (a.spin * t if a.spin else 0), st["yaw"])
         arm.keyframe_insert("location", frame=f); arm.keyframe_insert("rotation_euler", frame=f)
         tm.set_lift(arm, f, P["lift"])
         for b in BONES: tm.set_pose(arm, b, f, *P[b])
+        life.face(c, per, a, t, T, cur, prev, w, (ey, ep)); life.face_key(c, f)
     def _gim(s, nme, a, f, t):
         c = s.G[nme]; r = c["root"]; st, world = s._common(nme, a, f, t); b = c["body"]
         g, _, gw = a.gait(t); prev, cur, w = a.base(t); travel = 0.36
@@ -369,45 +401,67 @@ class Stage:
 
     # ---------------------------------------------------------------- new models (gk_new)
     EXPR = {"scared": "worried", "fall": "wide", "peek": "wide", "cheer": "happy", "sad": "sad", "angry": "angry", "happy": "happy",
-            "startle": "wide", "think": "sleepy", "sit_slump": "sad"}
+            "startle": "wide", "think": "sleepy", "sit_slump": "sad", "sit_cheer": "happy"}
     def _gim2(s, nme, a, f, t):
-        """Gims built on the director's model: waddle walk from the reference gif, crouch-stretch-settle hops,
-        talk pulses, eye expressions and blinks, overlapping accessories."""
-        c = s.G[nme]; g = c["g"]; r = c["root"]; st, world = s._common(nme, a, f, t)
-        gt, _, gw = a.gait(t); prev, cur, w = a.base(t); mv = gw if gt else 0.0
-        stride = 1.0 * c["sc"] * (1.5 if gt == "run" else 0.6 if gt == "sneak" else 1.0)        # metres per full cycle (two steps)
-        ph = st["dist"] / stride + 0.13 * (hash(nme) % 7)
-        g.reset(); wsq = 0.0
-        if mv > 0:                                               # the game's walk: feet shuffle out and back, the body bounces up on every step and rocks side to side
-            aa = 2 * math.pi * (ph % 1.0); run = gt == "run"; amp = mv * (1.25 if run else 0.7 if gt == "sneak" else 1.0)
-            for i_, off in ((0, 0.0), (1, math.pi)):
-                sn = math.sin(aa + off); cs = math.cos(aa + off); up = max(0.0, cs)
-                g.foot(i_, fwd=0.21 * amp * sn, out=0.05 * amp * abs(sn), lift=0.11 * amp * up, pitch=(0.5 * max(0.0, -sn) - 0.3 * max(0.0, sn)) * amp, roll=0.08 * amp * up, yaw=0.3 * amp * abs(sn))
-            bnc = abs(math.sin(aa)); g.bob(dz=(0.10 if not run else 0.14) * amp * bnc - 0.02 * amp)
-            wsq = (0.09 * math.cos(2 * aa) + 0.01) * amp
-            g.lean(fwd=(0.16 if run else 0.05) * mv, side=0.13 * amp * math.sin(aa), twist=0.10 * amp * math.sin(aa))
-            g.sway(pitch=-0.35 * mv * math.sin(2 * aa + 0.9), roll=0.25 * mv * math.sin(aa + 0.9))
-        elif cur in ("stand", "happy", "think", "sad", "angry"):                                       # idle: a slow breath and a little weight shift
-            k_ = hash(nme) % 13; wsq = 0.018 * math.sin(t * 2.1 + k_); g.lean(side=0.02 * math.sin(t * 0.9 + k_))
+        """Gims built on the director's model. Walk per the reference gif (NOTES.md): the body bobs once per step and
+        rocks over the standing foot, feet splay outward and alternate in quick shuffles, a slight squash on contact.
+        Stance feet move back exactly as fast as the body moves forward, so they stay planted. Idle layer, eye-led
+        looks, crouch-stretch-settle hops, talk pulses, and accessories that drag and settle."""
+        c = s.G[nme]; g = c["g"]; r = c["root"]; st, world = s._common(nme, a, f, t); per = a._p; T = f / FPS; A_ = per.amp
+        gt, _, gw = a.gait(t); prev, cur, w = a.base(t); mv = gw if gt else 0.0; run = gt == "run"
+        F = 0.21 * (1.3 if run else 0.6 if gt == "sneak" else 1.0) * (0.9 + 0.2 * (per.speed - 0.85) / 0.3)   # half a step, root units
+        duty = 0.5 if run else 0.58                              # part of the cycle each foot is down
+        stride = 2 * F / duty * c["sc"]                         # world metres per full cycle, so a planted foot does not slide
+        ph = st["dist"] / stride + per.ph[2] / (2 * math.pi)
+        g.reset(); wsq = 0.0; acc_p = acc_r = 0.0
+        if mv > 0:
+            amp = mv; con = 0.0
+            for i_ in (0, 1):
+                u = (ph + 0.5 * i_) % 1.0
+                if u < duty:                                     # stance: heel lands toe-up, rolls flat, pushes off the toe
+                    q = u / duty; fwd = F * (1 - 2 * q); lift = 0.0; pit = -0.28 * max(0.0, 1 - q / 0.18) + 0.38 * max(0.0, (q - 0.8) / 0.2); yw = 0.30; out = 0.045
+                    con = max(con, math.exp(-q * 7.0))
+                else:                                            # swing: a quick low shuffle forward, toe out
+                    q = (u - duty) / (1 - duty); e = ease(q); fwd = F * (-1 + 2 * e); lift = (0.10 if not run else 0.15) * math.sin(math.pi * q) ** 0.8
+                    pit = 0.38 * (1 - q) - 0.28 * q; yw = 0.30 + 0.16 * math.sin(math.pi * q); out = 0.045 + 0.03 * math.sin(math.pi * q)
+                g.foot(i_, fwd=fwd * amp, out=out * amp, lift=lift * amp, pitch=pit * amp, roll=0.07 * amp * (lift > 0), yaw=yw * amp)
+            aa = 2 * math.pi * (ph % 1.0); mid = 2 * math.pi * duty / 2                         # left foot is mid-stance at aa == mid
+            up = 0.5 - 0.5 * math.cos(2 * (aa - mid) + math.pi)                                   # 1 over each standing foot, 0 at each contact
+            g.bob(dz=((0.085 if not run else 0.13) * up - 0.02) * amp * (0.85 + 0.3 * (A_ - 0.75)))
+            wsq = (0.075 * con - 0.035 * up) * amp                                                # squash on contact, stretch at the top
+            rock = math.cos(aa - mid)                                                             # +1 over the left foot, -1 over the right
+            g.lean(fwd=(0.16 if run else 0.05) * mv, side=0.14 * amp * A_ * rock, twist=0.09 * amp * math.sin(aa - mid))
+            acc_p = -0.35 * mv * math.sin(2 * (aa - mid) - 0.9); acc_r = 0.28 * mv * math.cos(aa - mid - 0.9)   # accessories lag the body
+        else:
+            te = max([g_[1] for g_ in a.gaits if g_[1] <= t], default=None)                      # stopped: the body rocks once, accessories ring down
+            if te is not None and t - te < 1.1: v = t - te; acc_p = 0.32 * math.exp(-3.6 * v) * math.cos(11.0 * v); wsq = 0.05 * math.exp(-5 * v) * math.cos(9 * v)
+            if cur in ("stand", "happy", "think", "sad", "angry"):                                # idle: breath, weight shift, the odd fidget
+                br = math.sin(T * per.breath + per.ph[0]); sa, sb = per.shift_at(T)
+                wsq += 0.016 * A_ * br; g.lean(side=0.035 * A_ * sa, fwd=0.02 * sb); acc_p += 0.03 * br
+                kind, e, u_, sg = per.fidget_at(T)
+                if kind in ("tap", "settle"): g.foot(0 if sg > 0 else 1, lift=0.035 * e * abs(math.sin(u_ * 9)), pitch=-0.2 * e, yaw=0.3)
+                elif kind in ("tilt", "twist"): g.lean(side=0.035 * A_ * sa + 0.07 * e * sg, fwd=0.02 * sb); acc_r += 0.2 * e * sg
+                elif kind in ("nod", "down"): wsq += 0.03 * e * math.sin(u_ * 7)
         sq = wsq; hz = a.hop_z(t); air = hz > 0.02
         for t0, h, d in a.hops:
-            if t0 - 0.16 <= t < t0: sq = 0.22 * ease((t - t0 + 0.16) / 0.16)
-            if t0 + d <= t <= t0 + d + 0.5: v = (t - t0 - d) * 2.2; sq = 0.24 * math.exp(-2.4 * v) * math.cos(5.5 * v)
-        if air: sq = -0.14; g.foot(0, lift=0.06, pitch=0.45); g.foot(1, lift=0.06, pitch=0.45)
-        if cur == "cheer" and not air: sq += 0.05 * math.sin(t * 12)
-        if cur == "scared": sq += 0.06; g.lean(fwd=-0.08, side=0.04 * math.sin(t * 30))
-        if a.talking(t): sq -= 0.05 * abs(math.sin(t * 11)) * (0.6 + 0.4 * math.sin(t * 3.1)); g.lean(fwd=-0.05 * math.sin(t * 5))
+            if t0 - 0.18 <= t < t0: sq = 0.22 * ease((t - t0 + 0.18) / 0.18); acc_p = 0.25 * ease((t - t0 + 0.18) / 0.18)
+            if t0 + d <= t <= t0 + d + 0.6: v = (t - t0 - d) * 2.2; sq = 0.24 * math.exp(-2.4 * v) * math.cos(5.5 * v); acc_p = 0.4 * math.exp(-2.0 * v) * math.cos(6.5 * v - 0.8)
+        if air: sq = -0.14; acc_p = -0.3; g.foot(0, lift=0.06, pitch=0.45); g.foot(1, lift=0.06, pitch=0.45)
+        if cur == "cheer" and not air: sq += 0.05 * math.sin(T * 12 * per.speed + per.ph[1])
+        if cur == "scared": sq += 0.06; g.lean(fwd=-0.08, side=0.04 * math.sin(t * 30 + per.ph[1]))
+        if a.talking(t): sq -= 0.05 * abs(math.sin(t * 11 * per.speed + per.ph[3])) * (0.6 + 0.4 * math.sin(t * 3.1 + per.ph[4])); g.lean(fwd=-0.05 * math.sin(t * 5 + per.ph[5]))
         if sq: g.squash(sq)
-        if cur in ("sit", "sit_slump", "type", "sit_cheer"): g.squash(0.12); g.bob(dz=-0.05)
-        hy, hp = 0.0, 0.0
-        for t0, t1, y_, p_ in a.looks:
-            if t0 <= t <= t1: k = min(1.0, (t - t0) / 0.3, (t1 - t) / 0.3); hy += y_ * k; hp += p_ * k
+        if cur == "type" or cur.startswith("sit"): g.squash(0.12); g.bob(dz=-0.05)
+        ey, ep, hy, hp, cy = life.look_parts(a.looks, t, per)                                     # eyes first, the body turns after
+        if not any(l[0] - 0.2 <= t <= l[1] + 0.4 for l in a.looks) and mv < 0.3:
+            gy, gp = per.glance_at(T); ey += gy; ep += gp; hy += per.glance_at(T - 0.15)[0] * 0.3
         g.eyes_set(s.EXPR.get(cur, "neutral"))
-        g.look(max(-1, min(1, hy * 1.2)), max(-1, min(1, hp * 1.5)))
-        bl = (t + (hash(nme) % 23) * 0.31) % 3.4
-        if bl < 0.12: g.blink(1.0 - abs(bl - 0.06) / 0.06 * 0.3)
+        g.look(max(-1, min(1, (ey + 0.25 * hy) * 2.0)), max(-1, min(1, (ep + hp) * 1.5)))
+        if per.blink_at(T) >= 1 or life.look_blink(a.looks, t): g.blink(1.0)
+        elif per.blink_at(T) > 0: g.blink(0.45)
+        if acc_p or acc_r: g.sway(pitch=acc_p, roll=acc_r)
         tp, tr = a.tilt_at(t); spin = a.spin * t if a.spin else 0.0
-        r.location = world + Vector((0, 0, hz)); r.rotation_euler = (tr + spin * 0.6, tp + spin, st["yaw"] + hy * 0.35)
+        r.location = world + Vector((0, 0, hz)); r.rotation_euler = (tr + spin * 0.6, tp + spin, st["yaw"] + hy * 0.5)
         g.key(f)
     PET_POSE = {"stand": "stand", "sit": "sit", "scared": "scared", "cheer": "happy", "fly": "fly", "happy": "happy"}
     def _pet2(s, nme, a, f, t):

@@ -87,6 +87,8 @@ def flag_text(parent, s_, loc, size, col, rot, t0, t1, e=2.5):
 SIT = "sit"
 def seat(i, pose=SIT): x, y = gs.SEATS[i]; return Act(x, y - 0.02, N, pose)
 SEATING = dict(Jack=5, William=6, Emma=9, Tyler=3, Student1=0, Student2=1, Student3=2, Student4=4, Student5=7, Student6=8, Student7=10, Student8=11)
+import gk_life as life
+TEACH = (5.3, 6.9); BOARD = (5.2, 7.9)
 def klass(pose=SIT, typing=False):
     a = {n: seat(i, "type" if typing else pose) for n, i in SEATING.items()}
     a["MsOrtiz"] = Act(5.3, 6.9, So, "stand"); return a
@@ -135,8 +137,14 @@ shot("hall_meet", 20, "HALL", cut([(0, (10.4, 3.0, 1.25), (13.6, 0.9, 0.9), 30),
 # 7. class starts
 A = klass()
 A["MsOrtiz"].pose(1, "point").pose(4, "stand").pose(14, "point").pose(19, "cheer")
-for n in STUD + ["Emma"]: A[n].pose(4.6 + 0.1 * (hash(n) % 5), "sit_cheer").pose(6.6, SIT).pose(19.5, "type")
-A["Jack"].pose(4.6, "sit_cheer").pose(6.4, SIT).look(9.8, 12, -0.9).pose(19.3, "type"); A["William"].pose(19.4, "type").look(12, 14, 0.9); A["Tyler"].pose(0, "sit_slump")
+# each student takes the news in their own way and on their own frame (gk_life.crowd); nobody moves in unison
+life.crowd(A, STUD + ["Emma"], 4.3, "win", rest=SIT, toward=TEACH, weights=[(3, "cheer"), (2, "fist"), (2, "clap"), (3, "lean_in"), (3, "look_neighbour"), (2, "whisper"), (1, "slump"), (2, "look_front"), (2, "late_cheer")])
+life.crowd(A, STUD, 8.8, "listen", rest=SIT, toward=TEACH, weights=[(2, "fist"), (3, "look_neighbour"), (2, "whisper"), (2, "lean_in"), (2, "look_front"), (1, "think"), (1, "lean_back")])
+life.crowd(A, STUD + ["Emma"], 17.6, "start", rest="type", toward=BOARD)
+for n in STUD + ["Emma"]:
+    if A[n].poses[-1][1] != "type": A[n].pose(max(A[n].poses[-1][0] + 0.5, 19.0 + 0.8 * life.persona(n).off), "type")
+A["Jack"].pose(4.75, "sit_fist").pose(6.4, SIT).look(9.8, 12, -0.9).pose(18.4, "type"); A["William"].look(4.9, 6.2, -0.8).pose(19.9, "type").look(12, 14, 0.9)
+A["Tyler"].pose(0, "sit_slump").look(5.2, 7.0, 0.5, 0.1).pose(18.2, "sit_back").look(19.0, 21.0, -0.5)
 def a(): lights(CL["lights"], 140); screens(1.6); glowk(CL["projector"], 0, 1.2); glowk(CL["projector"], 22, 1.2)
 shot("class_start", 22, "CLASS", cut([(0, (9.3, 0.5, 2.1), (4.6, 6.2, 0.9), 26), (9.5, (8.6, 0.7, 1.9), (4.8, 6.4, 0.95), 26), None, (9.53, (5.0, 5.4, 0.95), (4.9, 3.0, 0.72), 45), (13.5, (5.1, 5.5, 0.95), (4.9, 3.0, 0.72), 45), None,
                                     (13.53, (4.6, 2.2, 1.1), (5.2, 7.9, 1.5), 30), (22, (4.8, 3.0, 1.1), (5.2, 7.9, 1.5), 30)]), A, "indoor",
@@ -171,7 +179,11 @@ shot("game_cut1", 18, "ARENA", cut([(0, (0, -11, 5.5), (0, 3, 2.2), 28), (10.5, 
 A = klass(typing=True); A["MsOrtiz"] = Act(5.3, 6.9, So).go(2, 9, 8.6, 4.2).face(9.2, W_).pose(14, "point").pose(17, "cross")
 A["Jack"].look(0.8, 4, -0.5).pose(19, "sit_cheer").pose(21.5, "type"); A["William"].look(5, 7.5, 0.9).look(23, 26, 0.9); A["Emma"].look(8, 10.5, 0.0, 0.15)
 A["Tyler"] = seat(3, "sit_slump"); A["Tyler"].look(14.5, 17, 0.6)
-for n in STUD[:4]: A[n].pose(17.2, "sit_cheer").pose(18.6, "type")
+A["Jack"].pose(4.3, "sit_back").pose(6.6, "type"); A["William"].pose(5.0, "sit_chin").pose(8.0, "type"); A["Emma"].pose(8.0, "sit_lean").pose(10.8, "type"); A["Tyler"].pose(11.0, "sit_back").pose(16.2, "sit_slump")
+life.crowd(A, STUD, 1.5, "work", rest="type", toward=BOARD, hold=(2.5, 5.0))
+life.crowd(A, STUD, 9.0, "work", rest="type", toward=BOARD, hold=(2.0, 4.0))
+life.crowd(A, STUD, 16.3, "win", rest="type", toward=gs.SEATS[3], weights=[(4, "look_front"), (2, "whisper"), (2, "keep_typing"), (1, "fist"), (2, "look_neighbour"), (1, "lean_back")])   # Tyler is last: heads turn his way
+life.crowd(A, STUD, 22.5, "work", rest="type", toward=BOARD, hold=(2.0, 4.0))
 def a(): lights(CL["lights"], 140); screens(1.6)
 shot("class_play", 28, "CLASS", cut([(0, (5.0, 5.6, 0.9), (5.0, 3.15, 0.6), 32), (7.6, (5.0, 5.5, 0.9), (5.0, 3.15, 0.6), 32), None, (7.63, (2.9, 6.5, 1.35), (4.0, 4.9, 1.0), 50), (10.8, (3.0, 6.4, 1.35), (4.0, 4.9, 1.0), 50), None,
                                    (10.83, (6.6, 5.4, 1.5), (8.4, 3.0, 1.0), 30), (18.6, (6.7, 5.3, 1.5), (8.4, 2.9, 1.0), 30), None, (18.63, (4.6, 4.75, 1.1), (4.1, 3.15, 0.88), 30), (28, (4.7, 4.6, 1.1), (4.3, 3.15, 0.88), 30)]), A, "indoor",
@@ -199,9 +211,10 @@ shot("game_cut2", 16, "ARENA", cut([(0, (-6, -8, 3.5), (0.5, 3, 2.0), 28), (12, 
 
 # 11. the winner is... / the warning
 A = klass(); A["MsOrtiz"].pose(1, "point").pose(4, "stand").pose(16.5, "cross")
-A["Emma"].pose(3.6, "sit_cheer").pose(5.4, SIT).face(7.6, So * 0.6).face(12.5, N); A["Jack"].pose(4.8, "sit_cheer").pose(5.6, SIT).look(11, 13, 0, -0.3); A["William"].look(13, 16, 0.9)
-for n in STUD: A[n].pose(3.8, "sit_cheer").pose(5.2, SIT)
-A["Tyler"] = seat(3, "sit_slump")
+A["Emma"].pose(3.5, "sit_fist").pose(5.4, SIT).face(7.6, So * 0.6).face(12.5, N); A["Jack"].pose(4.4, "sit_startle").pose(5.3, SIT).look(4.3, 7.5, 0.9).look(11, 13, 0, -0.3); A["William"].look(4.6, 6.0, 0.8).pose(6.2, "sit_chin").pose(9.0, SIT).look(13, 16, 0.9)
+life.crowd(A, STUD, 3.4, "win", rest=SIT, toward=gs.SEATS[9], weights=[(3, "clap"), (2, "cheer"), (4, "look_front"), (2, "slump"), (2, "lean_back"), (2, "whisper"), (1, "think"), (1, "late_cheer")])   # heads turn to Emma
+life.crowd(A, STUD, 17.2, "shock", rest=SIT, toward=TEACH, weights=[(4, "look_front"), (2, "look_neighbour"), (2, "whisper"), (2, "lean_in"), (1, "lean_back"), (1, "think")])
+A["Tyler"] = seat(3, "sit_slump"); A["Tyler"].look(3.9, 5.5, 0.8).pose(17.0, "sit_back").look(17.3, 20, 0.3)
 def a(): lights(CL["lights"], 140); screens(1.6)
 shot("class_end", 20, "CLASS", cut([(0, (3.2, 2.2, 1.2), (5.2, 7.0, 1.2), 30), (4.5, (3.4, 2.6, 1.2), (5.2, 7.0, 1.2), 30), None, (4.53, (5.6, 5.6, 0.9), (4.2, 3.6, 0.72), 45), (15.6, (5.9, 5.5, 0.9), (4.3, 3.6, 0.72), 45), None,
                                   (15.63, (5.0, 3.6, 1.0), (5.3, 6.9, 1.25), 45), (20, (5.0, 4.4, 1.05), (5.3, 6.9, 1.3), 45)]), A, "indoor",
