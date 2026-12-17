@@ -147,3 +147,24 @@ Instruction at the time: do nothing except note this. Do not start fixes until t
 Known issues I had already found (still open): ep7 Slime King stays purple after healing; ep8 shield and
 mode portal read as plain balls; ep9 faces hidden by laptop lids 8:12-8:17 and small end credits; ep4 night
 streets lit like day; weak framing in every episode (backs of heads, too-tight close-ups, crowded tables).
+
+## Story changes requested by the director (2026-12-15) — written into script_v2/, film NOT rebuilt
+Source of truth for the next rebuild: /home/user/gimkit_movie/script_v2/voice_script_epN.md
+(made by script_v2/apply_changes.py from the old scripts; 56 lines changed, same line numbers and times).
+1. Nana Gloop renamed. Placeholder: "Grandma Quill" (voice label QUILL). Director did not give a name; confirm.
+2. Jack goes into Lab 12 because Tyler blackmails him (video of Jack practising saying hi to Emma to a locker;
+   Tyler wants a photo from inside the lab), not on a dare. Ep1 lunch scene; ep7 line 036.
+3. Nobody is at zero energy (zero = fade). Jack arrives with 3; totals: 4 (ep2), 6 for Jack (ep3), 9 (ep5).
+4. Gimcoins: only Jack has an account, so only Jack has gimcoins (400). They buy pets and hats, not gear.
+5. Pet Gallery (ep6, replaces the wild pet park scenes 0:14-2:22): 100 possible pets on display (10 x 10),
+   priced in gimcoins; kids choose Finx 100, Dagon 150, Axolotl 150; Jack pays all 400. Needs a new GALLERY set
+   with 100 distinct pets. Ask the director which pets / for references.
+6. Bolt Dash (ep3) is now a climb up the Don't Look Down map, every jump costs energy; William wins by
+   budgeting. MUST be built from references of the real map (director to supply) with parts of the actual map.
+7. Day-of-the-week counter: in-world display in the plaza plus on screen. Proposed: Thu eps 1-2, Fri (day off)
+   eps 3-4, Sat ep 5, Sun eps 6-7, Mon eps 8-9. Pops refers to it in ep3 line 059.
+To do at rebuild: update epN_body.py / ep1.py / ep2.py lines, VMAP voice label, re-voice changed lines,
+new sets (GALLERY, Don't Look Down climb), day counter prop, gimcoin counter for Jack.
+
+## Plan
+The rebuild plan is in /home/user/gimkit_movie/PLAN.md (2026-12-15). Do not start it until the director says "start".
