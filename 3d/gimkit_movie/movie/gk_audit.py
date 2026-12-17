@@ -152,7 +152,8 @@ def audit(ep, A, cues_path, out_md, spec=None, stt=True, label=""):
     for k, r in enumerate(rows):
         nxt = rows[k + 1] if k + 1 < len(rows) else None
         if stem is not None:
-            oe = onset_end(stem, rate, r["st"] - 0.4, min(r["st"] + r["d"] + 0.4, nxt["st"] - 0.02 if nxt else 1e9) if nxt is None or nxt["st"] > r["st"] + 0.3 else r["st"] + r["d"] + 0.4)
+            prev_end = rows[k - 1]["st"] + rows[k - 1]["d"] if k else 0.0
+            oe = onset_end(stem, rate, max(r["st"] - 0.4, min(prev_end + 0.03, r["st"])), min(r["st"] + r["d"] + 0.3, nxt["st"] - 0.02) if nxt and nxt["st"] > r["st"] + 0.3 else r["st"] + r["d"] + 0.3)
             r["on"], r["off"] = oe if oe else (float("nan"), float("nan"))
         else: r["on"], r["off"] = r["st"], r["st"] + r["d"]
         r["dfr"] = (r["on"] - r["cue"]) * FPS if np.isfinite(r["on"]) else float("nan"); r["sfr"] = (r["st"] - r["cue"]) * FPS

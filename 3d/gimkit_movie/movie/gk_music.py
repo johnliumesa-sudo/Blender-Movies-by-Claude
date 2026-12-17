@@ -55,7 +55,7 @@ def i_vibes(n, d, v=1.0):
     N = int((d + 0.6) * SR); t = _t(N); ph = 2 * np.pi * hz(n) * t; x = (np.sin(ph) + 0.28 * np.sin(4 * ph) * np.exp(-t * 6)) * np.exp(-t * 2.2) * (1 + 0.25 * np.sin(2 * np.pi * 5 * t))
     return x * adsr(N, 0.002, 0.01, 1, 0.25) * 0.6
 def i_growl(n, d, v=1.0):                                       # low, bored, slightly overdriven
-    N = int(d * SR); f = hz(n); x = np.tanh(2.8 * (saw_p(phase(f, N, 0.004)) + saw_p(phase(f * 1.011, N) + 1.0))); return fenv(x, 2600, 1000, 0.18) * adsr(N, 0.02, 0.1, 0.8, min(0.1, d / 3)) * 0.42
+    N = int(d * SR); f = hz(n); x = np.tanh(2.8 * (saw_p(phase(f, N, 0.004)) + saw_p(phase(f * 1.011, N) + 1.0))); return fenv(x, 4600, 1900, 0.2) * adsr(N, 0.02, 0.1, 0.8, min(0.1, d / 3)) * 0.42
 def i_whistle(n, d, v=1.0):
     N = int(d * SR); x = np.sin(phase(hz(n + 12), N, 0.012, 5.0, 0.12)) + 0.05 * bp(noise(N), 2500, 6000); return x * adsr(N, 0.04, 0.05, 0.85, min(0.1, d / 3)) * 0.42
 def i_bell(n, d, v=1.0):                                        # glassy inharmonic bell, long ring
@@ -109,7 +109,7 @@ KIT = _mk_kit()
 GROOVES = {"pop": ["K.....K.K.......", "....S.......S...", "h.h.h.h.h.h.h.o."], "four": ["K...K...K...K...", "....c.......c...", "..h...h...h...o.", "s.sss.sss.sss.ss"],
            "break": ["K.....K...K.....", "....S..S.S..S...", "h.h.h.h.h.h.h.h."], "shuffle": ["K.......K.K.....", "....r.......r...", "h.h.h.h.h.h.h.h.", "..s...s...s...s."],
            "half": ["K.........K.....", "........S.......", "h...h...h...h.h."], "tick": ["t.T.t.T.t.T.t.T.", "....r.......r..r"], "snap": ["....c.......c...", "h.....h.h.....h."],
-           "heart": ["K..K............"], "drive": ["K.K.K.K.K.K.K.K.", "....S.......S...", "hhhhhhhhhhhhhhoh"], "none": [], "waltz": ["s...s...s...", "K...........", "....r...r..."], "soft": ["K.........K.....", "..s...s...s...s."]}
+           "heart": ["K..K......K.....", "........r.......", "t...T...t...T.t."], "shimmer": ["........s.......", "..............t.", "s..............."], "drive": ["K.K.K.K.K.K.K.K.", "....S.......S...", "hhhhhhhhhhhhhhoh"], "none": [], "waltz": ["s...s...s...", "K...........", "....r...r..."], "soft": ["K.........K.....", "..s...s...s...s."]}
 _IR = None
 def reverb(x, wet=1.0):
     global _IR
@@ -122,33 +122,33 @@ R = None
 THEMES = {
  "main": dict(scale=MAJ, root=60, bpm=126, meter=4, swing=0, groove="pop", bass=("bass", "synco"), comp=("pluck", "arp16"), pad="strings", lead=["saw", "glock"], counter="epiano",
      m=[(4, .5), (4, .5), (7, 1), (9, 1.5), (8, .5), (7, 1), (4, 1), (5, 2)], a=[(5, .5), (5, .5), (7, 1), (9, 1.5), (11, .5), (9, 1), (8, 3)], A=[0, 4, 5, 3, 0, 4, 3, 4], B=[5, 3, 0, 4, 5, 3, 4, 4]),
- "town": dict(scale=MAJ, root=65, bpm=108, meter=4, swing=0.3, groove="shuffle", bass=("upright", "bounce"), comp=("epiano", "stab"), pad=None, lead=["marimba", "whistle"], counter="vibes",
+ "town": dict(intro="fill", scale=MAJ, root=65, bpm=108, meter=4, swing=0.3, groove="shuffle", bass=("upright", "bounce"), comp=("epiano", "stab"), pad="strings", lead=["whistle", "marimba"], counter="vibes",
      m=[(0, 1), (2, .5), (4, .5), (5, 1), (4, 1), (2, 1), (4, .5), (2, .5), (0, 2)], a=[(3, 1), (5, .5), (7, .5), (8, 1), (7, 1), (5, .5), (4, .5), (2, 1), (1, 2)], A=[0, 0, 3, 3, 0, 5, 1, 4], B=[3, 3, 0, 0, 1, 4, 0, 4]),
- "arcade": dict(scale=MAJ, root=57, bpm=150, meter=4, swing=0, groove="four", bass=("bass", "octave"), comp=("pluck", "arp16"), pad=None, lead=["square", "saw"], counter="glock",
+ "arcade": dict(intro="cold", scale=MAJ, root=57, bpm=150, meter=4, swing=0, groove="four", bass=("bass", "octave"), comp=("pluck", "arp16"), pad=None, lead=["square", "saw"], counter="glock",
      m=[(7, .5), (9, .5), (11, .5), (9, .5), (7, .5), (4, .5), (7, 1), (8, .5), (9, .5), (8, .5), (7, .5), (6, .5), (4, .5), (6, 1)], a=[(5, .5), (7, .5), (9, .5), (7, .5), (5, .5), (3, .5), (5, 1), (4, .5), (6, .5), (8, .5), (9, .5), (11, 1), (7, 1)],
      A=[0, 0, 5, 5, 3, 3, 4, 4], B=[3, 4, 5, 5, 3, 4, 0, 0]),
- "arcade2": dict(scale=MIX, root=62, bpm=162, meter=4, swing=0, groove="break", bass=("bass", "synco"), comp=("stab", "stab"), pad=None, lead=["saw", "square"], counter="pluck",
+ "arcade2": dict(intro="fill", scale=MIX, root=62, bpm=162, meter=4, swing=0, groove="break", bass=("bass", "synco"), comp=("stab", "stab"), pad=None, lead=["saw", "square"], counter="pluck",
      m=[(0, .75), (0, .75), (2, .5), (4, 1), (6, 1), (4, .75), (4, .75), (2, .5), (0, 1), (R, 1)], a=[(7, .75), (6, .75), (4, .5), (2, 1), (4, 1), (6, .75), (4, .75), (2, .5), (0, 2)], A=[0, 6, 3, 0, 0, 6, 3, 4], B=[3, 3, 0, 0, 6, 6, 4, 4]),
- "jack": dict(scale=MAJ, root=62, bpm=132, meter=4, swing=0, groove="pop", bass=("bass", "octave"), comp=("epiano", "stab"), pad="strings", lead=["saw", "whistle"], counter="marimba",
+ "jack": dict(intro="cold", scale=MAJ, root=62, bpm=132, meter=4, swing=0, groove="pop", bass=("bass", "octave"), comp=("epiano", "stab"), pad=None, lead=["saw", "whistle"], counter="marimba",
      m=[(0, .5), (4, .5), (7, 1), (R, .5), (7, .5), (9, .5), (7, .5), (8, 1), (4, 1), (5, .5), (4, .5), (2, 1)], a=[(0, .5), (4, .5), (7, 1), (R, .5), (9, .5), (11, .5), (9, .5), (8, 1.5), (7, .5), (7, 2)], A=[0, 3, 0, 4, 0, 3, 4, 0], B=[5, 3, 1, 4, 5, 3, 4, 4]),
- "william": dict(scale=DOR, root=57, bpm=96, meter=4, swing=0, groove="tick", bass=("upright", "bounce"), comp=("pizz", "pizz"), pad="strings", lead=["marimba", "vibes"], counter="pizz",
+ "william": dict(intro="cold", scale=DOR, root=57, bpm=96, meter=4, swing=0, groove="tick", bass=("upright", "bounce"), comp=("pizz", "pizz"), pad="strings", lead=["marimba", "vibes"], counter="pizz",
      m=[(0, .5), (2, .5), (4, .5), (2, .5), (0, .5), (2, .5), (4, .5), (7, .5), (6, .5), (4, .5), (2, .5), (4, .5), (1, 1), (R, 1)], a=[(0, .5), (2, .5), (4, .5), (2, .5), (3, .5), (5, .5), (7, .5), (9, .5), (8, .5), (7, .5), (5, .5), (4, .5), (0, 2)],
      A=[0, 0, 3, 3, 0, 0, 4, 0], B=[3, 3, 6, 6, 3, 3, 4, 4]),
  "emma": dict(scale=MAJ, root=67, bpm=92, meter=3, swing=0, groove="waltz", bass=("sub", "long"), comp=("harp", "waltz"), pad="strings", lead=["epiano", "glock"], counter="whistle",
      m=[(4, 1), (7, 1), (9, 1), (8, 2), (7, 1)], a=[(5, 1), (7, 1), (4, 1), (2, 3)], A=[0, 5, 3, 4, 0, 5, 3, 0], B=[3, 0, 3, 4, 5, 3, 4, 4]),
  "tyler": dict(scale=BLU, root=52, bpm=84, meter=4, swing=0.33, groove="half", bass=("bass", "walk"), comp=("epiano", "stab"), pad=None, lead=["growl", "growl"], counter="vibes",
      m=[(R, 1), (7, .5), (6, .5), (4, 1.5), (2, .5), (4, .5), (2, .5), (0, 3)], a=[(R, 1), (7, .5), (6, .5), (4, 1), (6, 1), (4, .5), (3, .5), (2, 1), (0, 2)], A=[0, 0, 3, 3, 0, 0, 4, 0], B=[5, 5, 3, 3, 5, 5, 4, 4]),
- "sneaky": dict(scale=MIN, root=55, bpm=92, meter=4, swing=0.3, groove="snap", bass=("upright", "walk"), comp=("pizz", "offbeat"), pad=None, lead=["vibes", "marimba"], counter="pizz",
+ "sneaky": dict(intro="fill", scale=MIN, root=55, bpm=92, meter=4, swing=0.3, groove="snap", bass=("upright", "walk"), comp=("pizz", "offbeat"), pad=None, lead=["vibes", "marimba"], counter="pizz",
      m=[(0, .5), (R, .5), (2, .5), (R, .5), (3, .5), (2, .5), (0, 1), (R, 1), (4, .5), (3, .5), (2, .5), (R, .5), (-1, 1)], a=[(0, .5), (R, .5), (2, .5), (R, .5), (3, .5), (4, .5), (5, 1), (R, .5), (4, .5), (3, .5), (2, .5), (0, 2)],
      A=[0, 0, 3, 0, 0, 5, 4, 0], B=[3, 3, 0, 0, 5, 5, 4, 4]),
- "mystery": dict(scale=LYD, root=58, bpm=66, meter=4, swing=0, groove="none", bass=("sub", "long"), comp=("bell", "slowarp"), pad="choir", lead=["bell", "vibes"], counter="harp",
+ "mystery": dict(intro="chord", scale=LYD, root=58, bpm=66, meter=4, swing=0, groove="shimmer", bass=("sub", "long"), comp=("bell", "slowarp"), pad="choir", lead=["bell", "vibes"], counter="harp",
      m=[(4, 2), (3, 1), (6, 1), (4, 3), (R, 1)], a=[(7, 2), (6, 1), (3, 1), (1, 4)], A=[0, 1, 0, 1, 5, 1, 0, 0], B=[5, 5, 1, 1, 5, 1, 0, 0]),
- "virus": dict(scale=LOC, root=50, bpm=72, meter=4, swing=0, groove="heart", bass=("sub", "drone"), comp=("pluck", "glitch"), pad="choir", lead=["bell", "growl"], counter="stab",
-     m=[(7, 3), (8, 1), (7, 2), (4, 2)], a=[(7, 1.5), (8, .5), (10, 2), (8, 1), (4, 3)], A=[0, 0, 1, 0, 0, 0, 1, 0], B=[5, 5, 1, 1, 5, 5, 1, 0]),
- "chase": dict(scale=MIN, root=52, bpm=168, meter=4, swing=0, groove="drive", bass=("bass", "ost16"), comp=("stab", "offbeat"), pad="strings", lead=["saw", "square"], counter="stab",
+ "virus": dict(intro="chord", scale=LOC, root=50, bpm=72, meter=4, swing=0, groove="heart", bass=("sub", "drone"), comp=("pluck", "glitch"), pad="choir", lead=["bell", "growl"], counter="stab",
+     m=[(7, 3), (8, 1), (7, 2), (4, 2)], a=[(7, 1.5), (8, .5), (10, 2), (8, 1), (4, 3)], A=[0, 5, 1, 0, 3, 5, 1, 0], B=[5, 3, 1, 4, 5, 6, 1, 0]),
+ "chase": dict(intro="cold", scale=MIN, root=52, bpm=168, meter=4, swing=0, groove="drive", bass=("bass", "ost16"), comp=("stab", "offbeat"), pad="strings", lead=["saw", "square"], counter="stab",
      m=[(0, .5), (0, .5), (7, .5), (0, .5), (6, .5), (0, .5), (4, .5), (5, .5), (4, 1), (2, 1), (3, .5), (2, .5), (0, 1)], a=[(0, .5), (0, .5), (7, .5), (0, .5), (8, .5), (0, .5), (7, .5), (6, .5), (4, 1.5), (6, .5), (7, 2)],
      A=[0, 0, 5, 5, 3, 3, 4, 4], B=[5, 6, 0, 0, 5, 6, 4, 4]),
- "wonder": dict(scale=MAJ, root=63, bpm=80, meter=4, swing=0, groove="soft", bass=("sub", "long"), comp=("harp", "harp"), pad="strings", lead=["glock", "whistle"], counter="epiano",
+ "wonder": dict(intro="cold", scale=MAJ, root=63, bpm=80, meter=4, swing=0, groove="soft", bass=("sub", "long"), comp=("harp", "harp"), pad="strings", lead=["glock", "whistle"], counter="epiano",
      m=[(0, 1), (4, 1), (8, 1.5), (7, .5), (6, 1), (4, 1), (5, 2)], a=[(1, 1), (5, 1), (9, 1.5), (8, .5), (7, 2), (4, 2)], A=[0, 2, 3, 4, 0, 2, 3, 0], B=[3, 4, 2, 5, 3, 4, 0, 0]),
 }
 ALIASES = {"school": "town", "game": "arcade", "tension": "virus", "tunnel": "chase"}
@@ -187,12 +187,13 @@ def compose(seconds, theme="town", seed=0, variant=0):
     if nbars <= 6: form = [("A", 2)]
     elif nbars <= 11: form = [("intro", 0), ("A", 2)]
     else:
-        form = [("intro", 0), ("A", 1), ("A", 2), ("B", 2), ("A", 3), ("brk", 0), ("B", 3), ("A", 2), ("B", 2), ("A", 3), ("brk", 0), ("B", 3)]
-        if seed % 2: form[3], form[4] = form[4], form[3]
+        form = [("intro", 0), ("A", 1), ("B", 2), ("A", 2), ("B", 3), ("brk", 0), ("A", 3), ("B", 2), ("A", 2), ("brk", 0), ("B", 3), ("A", 3)]
+    ikind = T.get("intro", "chord")
+    if ikind == "cold" and form[0][0] == "intro": form = form[1:]
     plan = []                                                   # per bar: (section, level, bar-in-section, chord degree, lead choice)
     k = 0
     while len(plan) < nbars:
-        sec, lvl = form[k % len(form)] if k < len(form) else (("A", 2), ("B", 3), ("A", 3), ("brk", 0))[k % 4]; n = {"intro": 1 if nbars <= 11 else 2, "brk": 4}.get(sec, 8); prog = PB if sec == "B" else PA
+        sec, lvl = form[k % len(form)] if k < len(form) else (("A", 2), ("B", 3), ("A", 3), ("brk", 0))[k % 4]; n = {"intro": 1 if (nbars <= 11 or ikind == "fill") else 2, "brk": 4}.get(sec, 8); prog = PB if sec == "B" else PA
         for b in range(n): plan.append((sec, lvl, b, prog[b % 8], n, k))
         k += 1
     plan = plan[:nbars]
@@ -209,7 +210,10 @@ def compose(seconds, theme="town", seed=0, variant=0):
         t0 = bi * bar; ch = chord(scale, rt, c); last_of_sec = b == nsec - 1; prog_frac = bi / max(1, nbars - 1)
         # ---- drums
         g = GROOVES["waltz" if M == 3 else T["groove"]] if M == 4 or T["groove"] in ("waltz", "none") else GROOVES["waltz"]
-        if sec != "intro" and not (sec == "brk" and T["groove"] not in ("tick", "heart", "snap")):
+        if sec == "intro" and ikind == "fill":                 # pickup: a drum fill into the first bar of the tune
+            for s in range(steps // 2, steps): put("drums", KIT["m" if s % 4 < 2 else ("S" if T["groove"] not in ("snap", "shuffle") else "r")], t0 + stime(s), 0.45 + 0.07 * (s - steps // 2))
+            put("drums", KIT["K"], t0, 0.8)
+        if sec != "intro" and not (sec == "brk" and T["groove"] not in ("tick", "heart", "snap", "shimmer")):
             for row in g:
                 if lvl <= 1 and row is not g[0] and len(g) > 2 and row is g[-1] and T["groove"] in ("four", "shuffle"): continue
                 for s in range(steps):
@@ -227,7 +231,9 @@ def compose(seconds, theme="town", seed=0, variant=0):
         while bn > 47: bn -= 12
         while bn < 33: bn += 12
         if sec == "intro" and bp_ not in ("drone", "long"): put("bass", note(bi_, bn, bar * 0.9), t0, 0.8)
-        elif bp_ == "long" or sec == "brk": put("bass", note(bi_, bn, bar * 0.95), t0, 1.0)
+        elif bp_ == "long" or sec == "brk":
+            if (bi // 2) % 2 and M == 4 and sec != "brk": put("bass", note(bi_, bn, bar * 0.55), t0, 1.0); put("bass", note(bi_, bn + 7 if bn + 7 <= 50 else bn - 5, bar * 0.58), t0 + bar / 2, 0.85)      # every second phrase the bass moves
+            else: put("bass", note(bi_, bn, bar * 1.08), t0, 1.0)
         elif bp_ == "drone": put("bass", note(bi_, bn, bar * 1.02), t0, 1.0); put("bass", note(bi_, bn + (6 if b % 4 == 3 else 7), bar * 1.02), t0, 0.35)
         elif bp_ == "synco":
             for s, o, ln in ((0, 0, 5), (6, 0, 2), (8, 0, 3), (11, 12, 2), (14, 7, 2)): put("bass", note(bi_, bn + o, ln * st * 0.9), t0 + stime(s), 1.0 if s == 0 else 0.85)
@@ -243,7 +249,7 @@ def compose(seconds, theme="town", seed=0, variant=0):
                 while n_ < 33: n_ += 12
                 put("bass", note(bi_, n_, beat * 0.85), t0 + q * beat, 1.0 if q == 0 else 0.85)
         elif bp_ == "ost16":
-            for s in range(steps): put("bass", note(bi_, bn + (12 if s % 8 == 6 else 0), st * 0.9), t0 + s * st, 1.0 if s % 4 == 0 else 0.7)
+            for s in range(steps): put("bass", note(bi_, bn + {6: 12, 3: 7, 11: 7, 12: 10, 14: 12}.get(s, 0), st * 0.9), t0 + s * st, 1.0 if s % 4 == 0 else 0.7)
         # ---- accompaniment
         ci, cp = T["comp"]; up = [ch[0], ch[1], ch[2], ch[0] + 12, ch[1] + 12, ch[2] + 12]
         while up[0] < 55: up = [x + 12 for x in up]
@@ -293,6 +299,7 @@ def compose(seconds, theme="town", seed=0, variant=0):
             while lr < 58: lr += 12
             while lr > 70: lr -= 12
             if li == "growl": lr -= 12
+            if theme == "chase": lr += 12
             at = 0.0; half = b % 2
             for d, bt in ph:
                 if d is not None and (at >= M) == bool(half):
@@ -301,7 +308,7 @@ def compose(seconds, theme="town", seed=0, variant=0):
                         dd = min([c + o for o in (-3, 0, 2, 4, 7, 9, 11, 14)], key=lambda x: abs(x - d))
                     tt = t0 + (at - M * half) * beat; s16 = int(round((at - M * half) * 4))
                     if M == 4 and s16 % 4 == 2: tt += sw
-                    if k >= 2 and bt >= 1 and sec != "brk" and orn.rand() < 0.35:      # ornament on repeats: split a long note with a neighbour tone
+                    if k >= 1 and bt >= 1 and sec != "brk" and orn.rand() < (0.35 if k >= 3 else 0.2):      # ornament on repeats: split a long note with a neighbour tone
                         h2 = bt * beat / 2; d2 = dd + int(orn.choice([-1, 1, 2])); put("lead", note(li, deg(scale, lr, dd), h2 * 0.9, 1.0), tt); put("lead", note(li, deg(scale, lr, d2), h2 * 0.9, 0.8), tt + h2)
                     else: put("lead", note(li, deg(scale, lr, dd), bt * beat * (0.92 if bt >= 1 else 0.85), 1.0 if at % 2 == 0 else 0.8), tt, 1.0 if sec != "brk" else 0.6)
                     if lvl >= 3 and li != "glock" and bt >= 1 and theme not in ("virus", "tyler", "sneaky"): put("ctr", note("glock", deg(scale, lr, dd), 0.6), tt, 0.35)
@@ -310,19 +317,24 @@ def compose(seconds, theme="town", seed=0, variant=0):
             if lvl >= 3 and T["counter"] and b % 2 == 0: put("ctr", note(T["counter"], up[1] + (12 if T["counter"] in ("whistle", "epiano", "vibes") else 0), min(bar * 1.9, 3.0)), t0 + beat, 0.5)
     if theme == "virus":                                        # rising dread: a slow swell of low detuned strings and a high whine
         n_ = L; t = _t(n_); sw_ = np.clip(t / max(1.0, seconds), 0, 1) ** 1.5
-        bus["pad"] += lp(saw_p(2 * np.pi * hz(root - 12) * 1.003 * t) + saw_p(2 * np.pi * hz(root - 11) * t), 300 + 900 * 0) * 0.16 * sw_ + np.sin(2 * np.pi * (hz(root + 43) + 6 * np.sin(2 * np.pi * 0.13 * t)) * t) * 0.02 * sw_
+        bus["pad"] += (lp(saw_p(2 * np.pi * hz(root - 12) * 1.003 * t) + saw_p(2 * np.pi * hz(root - 11) * t), 300) * (1 - sw_) + lp(saw_p(2 * np.pi * hz(root) * 1.003 * t) + saw_p(2 * np.pi * hz(root + 6) * t), 3200) * sw_) * 0.14 * (0.3 + 0.7 * sw_) * (0.6 + 0.4 * np.sin(2 * np.pi * (bpm / 60.0) * 2 * t) ** 2) + np.sin(2 * np.pi * (hz(root + 43) + 6 * np.sin(2 * np.pi * 0.13 * t)) * t) * 0.02 * sw_
     if theme == "chase":                                        # noise riser into every eighth bar
         for bi in range(7, nbars, 8):
             n_ = int(bar * SR); x = bp(noise(n_), 1500, 9000) * np.linspace(0, 1, n_) ** 2 * 0.25; put("drums", x, bi * bar)
     bus["bass"] = lp(bus["bass"], 1800); bus["pad"] = hp(bus["pad"], 140); bus["comp"] = hp(bus["comp"], 180); bus["lead"] = hp(bus["lead"], 200)
-    want = dict(lead=1.0, bass=0.5 if T["bass"][0] == "sub" else 0.7, drums=0.6, comp=0.5, pad=0.42, ctr=0.3)      # balance: every part is set against the melody
+    want = dict(lead=1.0, bass=0.32 if T["bass"][0] == "sub" else 0.62, drums=0.6, comp=0.5, pad=0.25 if theme in ("chase", "town") else 0.4, ctr=0.3)      # balance: every part is set against the melody
     for k_ in bus:
         act = bus[k_][np.abs(bus[k_]) > 1e-4]
         if len(act) > SR // 2: bus[k_] *= want[k_] / (np.sqrt(np.mean(act ** 2)) + 1e-9)
     dry = bus["drums"] + bus["bass"] + bus["comp"] + bus["pad"] + bus["lead"] + bus["ctr"]
     send = 0.08 * bus["drums"] + 0.3 * bus["comp"] + 0.5 * bus["pad"] + 0.35 * bus["lead"] + 0.5 * bus["ctr"]
-    wet = {"mystery": 0.75, "virus": 0.7, "wonder": 0.6, "emma": 0.5}.get(theme, 0.3)
-    out = hp(dry + reverb(send, wet), 32); N = int(seconds * SR); out = out[:N] if len(out) >= N else np.concatenate([out, np.zeros(N - len(out))])
+    wet = {"mystery": 0.75, "virus": 0.7, "wonder": 0.6, "emma": 0.55}.get(theme, 0.45)
+    if nbars > 6:                                               # ending figure: the last bar lands on the tonic chord
+        te = (nbars - 1) * bar; end = np.zeros(L); i = int(te * SR)
+        for n_ in chord(scale, root, 0) + [root + 12]:
+            x = note(T["comp"][0] if T["comp"][0] in ("epiano", "harp", "bell") else "epiano", n_ + 12 if n_ < 60 else n_, min(bar, 2.0)); x = x[:L - i]; end[i:i + len(x)] += x * 0.25
+        dry = dry + end; send = send + end
+    out = dry + reverb(send, wet); out = hp(out + 0.7 * hp(out, 4500, 1), 32); N = int(seconds * SR); out = out[:N] if len(out) >= N else np.concatenate([out, np.zeros(N - len(out))])
     fi, fo = int(min(0.25, seconds * 0.1) * SR), int(min(2.0, seconds * 0.15) * SR); out[:fi] *= np.linspace(0, 1, fi); out[N - fo:] *= np.linspace(1, 0, fo) ** 1.5
     out = out / (np.sqrt(np.mean(out ** 2)) + 1e-9) * 0.1                # every bed leaves at the same RMS (-20 dBFS); the mixer sets the final level
     pk = np.max(np.abs(out)); return out * min(1.0, 0.89 / pk) if pk > 0 else out
