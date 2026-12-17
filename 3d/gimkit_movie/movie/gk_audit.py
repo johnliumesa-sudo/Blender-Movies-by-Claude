@@ -32,7 +32,7 @@ def _num(n):
 ALIAS = {"gim kit": "gimkit", "gimket": "gimkit", "gym kit": "gimkit", "gimkid": "gimkit", "gimmick": "gimkit", "gim": "gim", "gym": "gim", "gims": "gims", "gyms": "gims", "ok": "okay", "mister": "mr", "miss": "ms", "mrs": "ms",
          "alright": "all right", "whoa": "woah", "wow": "wow", "yeah": "yeah", "ortiz's": "ortizs", "em": "them", "dont": "dont", "gonna": "going to", "wanna": "want to", "till": "until", "cause": "because"}
 def norm(t):
-    t = t.lower().replace("’", "'").replace("-", " "); t = re.sub(r"\d+", lambda m: " " + _num(m.group()) + " ", t); t = re.sub(r"'", "", t); t = re.sub(r"[^a-z ]+", " ", t)
+    t = t.lower().replace("’", "'").replace("-", " "); t = re.sub(r"\d+", lambda m: " " + _num(m.group()) + " ", t); t = re.sub(r"'", "", t); t = re.sub(r"[^a-z ]+", " ", t); t = re.sub(r"([a-z])\1{2,}", r"\1", t); t = re.sub(r"\b(a+h+|a+r+g+h*|a+)\b", "ah", t); t = re.sub(r"\bs+h+\b", "sh", t); t = re.sub(r"\bwh?oah?\b", "woah", t)
     t = " " + " ".join(t.split()) + " "
     for a, b in ALIAS.items(): t = t.replace(" " + a.replace("'", "") + " ", " " + b + " ")
     return t.split()
@@ -121,9 +121,7 @@ def bed_spans(ep, starts, lengths):
         extra = os.path.join(HERE, "audio_ep%d.py" % ep)
         if os.path.isfile(extra): exec(compile(open(extra).read(), extra, "exec"), gk_audio.__dict__)
         out = []
-        for b in gk_audio.BEDS[ep]:
-            first, last, make = b[0], b[1], b[2]
-            if first in starts and last in starts: out.append((first, last, getattr(make, "__name__", str(make)), starts[first], starts[last] + lengths[last]))
+        for b in gk_audio.plan_beds(ep, starts): out.append((b["first"], b["last"], b["label"], starts[b["first"]], starts[b["last"]] + lengths[b["last"]]))
         return out
     except Exception as e:
         print("bed table not readable:", e); return []

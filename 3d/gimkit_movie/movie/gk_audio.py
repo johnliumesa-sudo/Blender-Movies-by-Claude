@@ -1,6 +1,11 @@
 """Soundtrack (music + effects, no voices) and voice script for a Gimkit movie episode.
-usage: python gk_audio.py ep1_cues.json out_dir N   -> out_dir/soundtrack_epN.wav, out_dir/voice_script_epN.md"""
+usage: python gk_audio.py ep1_cues.json out_dir N   -> out_dir/epN_music.wav, epN_fx.wav, beds/NN_theme.flac, soundtrack_epN.wav (music + effects), voice_script_epN.md
+All 44.1 kHz mono. gk_mix.py lays the voices on top and sets the levels."""
 import sys, os, json, math, wave
+try: import scipy, soundfile
+except ImportError:                                             # the composer needs scipy + soundfile: re-run under the audio venv
+    if __name__ == "__main__" and os.path.isfile("/home/user/vtts/bin/python") and sys.executable != "/home/user/vtts/bin/python": os.execv("/home/user/vtts/bin/python", ["/home/user/vtts/bin/python"] + sys.argv)
+    raise
 import numpy as np
 sys.path.insert(0, "/home/user")
 import make_audio as ma
@@ -27,14 +32,20 @@ C, F, G, Am, Dm, Em = (60, 64, 67), (65, 69, 72), (67, 71, 74), (57, 60, 64), (6
 MAIN = [72, None, 76, 79, None, 76, 77, 79, 81, None, 79, 76, 74, None, 72, None, 69, None, 72, 76, None, 72, 74, 76, 79, None, 77, 74, 72, None, None, None]
 GAME = [76, 79, 84, 79, 76, 79, 83, 79, 77, 81, 84, 81, 79, 83, 86, 83]
 import gk_music
-_BED = [0]                                                     # set by main() before each bed, so every bed is its own tune
-def school(s): return gk_music.compose(s, "town", _BED[0])
-def game(s): return gk_music.compose(s, "arcade", _BED[0])
-def sneaky(s): return gk_music.compose(s, "sneaky", _BED[0])
-def mystery(s): return gk_music.compose(s, "mystery", _BED[0])
-def tension(s): return gk_music.compose(s, "tension", _BED[0])
-def tunnel(s): return gk_music.compose(s, "chase", _BED[0]) * 0.85 + fade(wind(s), 0.5, 1.0)[:int(s * RATE)] * 0.35
-def wonder(s): return gk_music.compose(s, "wonder", _BED[0])
+# Music beds are named by theme (see gk_music.THEMES). The old style names stay usable in the BEDS tables: an episode that
+# asks for the same style twice is handed the next theme of that family, then a newly written melody, never the same bed.
+school, game, sneaky, mystery, tension, tunnel, wonder = "school", "game", "sneaky", "mystery", "tension", "tunnel", "wonder"
+def plan_beds(ep, starts=None):
+    """BEDS[ep] -> [dict(first, last, theme, variant, label, vol)], every bed a different tune. Beds whose shots are not in `starts` are dropped."""
+    used = {}; out = []
+    for first, last, make, vol in BEDS[ep]:
+        if starts is not None and (first not in starts or last not in starts): continue
+        name = make if isinstance(make, str) else getattr(make, "__name__", "town")
+        fam = [name] if name in gk_music.THEMES else gk_music.FAMILY.get(name, [gk_music.ALIASES.get(name, "town")])
+        theme = next((t for t in fam if t not in used), None); variant = 0
+        if theme is None: theme = fam[0]; variant = used[theme]
+        used[theme] = used.get(theme, 0) + 1; out.append(dict(first=first, last=last, theme=theme, variant=variant, label=theme + ("~v%d" % variant if variant else ""), vol=vol))
+    return out
 def school_bell(): return fade(sum(decay(tone(f, 2.2), 2.5) for f in (880, 1320, 1760)) * 0.12 * (1 + 0.6 * np.sign(tone(22, 2.2))), 0.005, 0.3)
 def portal(s=6.0): return fade(sweep(60, 420, s, "saw") * 0.12 * np.linspace(0.2, 1, int(s * RATE)) + hum(s, 90)[:int(s * RATE)] * 0.4, 0.2, 0.3)
 def zap(): return fade(decay(sweep(2400, 200, 0.5, "saw"), 5) * 0.4 + decay(noise(0.5), 6) * 0.3, 0.001, 0.1)
@@ -53,8 +64,9 @@ def birds(s):
 FX = dict(bonk=bonk, thud=thud, boom=boom, crash=crash, whoosh=whoosh, creak=creak, door=door, click=click, bell=school_bell, portal=portal, zap=zap, glitch=glitchy, buzz=buzz, ding=ding, bus=bus, whistle=whistle,
           cheer=lambda: cheer(2.0), crowd=lambda: crowd(8.0), sparkle=lambda: sparkle(2.0), beeps=lambda: beeps(4), fall=lambda: fall(3.0), steps=lambda: steps(4.0, 3.0, "walk"), run=lambda: steps(2.0, 6.0), chime=lambda: chime(1.6),
           birds=lambda: birds(14.0), rumble=lambda: rumble(6.0), keys=lambda: steps(6.0, 9.0, "run") * 0.25)
-BEDS = {1: [("crane_school", "credits_lab", school, 0.9), ("arrival", "class_start", school, 0.35), ("game_cut1", "game_cut1", game, 0.8), ("class_play", "class_play", school, 0.2), ("game_cut2", "game_cut2", game, 0.85),
-            ("class_end", "afternoon", wonder, 0.4), ("dusk_ext", "lab_door", sneaky, 0.8), ("lab_reveal", "screen_peek", mystery, 0.9), ("button", "sucked", tension, 0.9), ("tunnel", "tunnel", tunnel, 0.9), ("landing", "landing", wonder, 0.6)]}
+BEDS = {1: [("crane_school", "credits_lab", "main", 0.9), ("arrival", "class_start", "jack", 0.4), ("game_cut1", "game_cut1", "arcade", 0.8), ("class_play", "class_play", "william", 0.35), ("game_cut2", "game_cut2", "arcade2", 0.85),
+            ("class_end", "class_end", "emma", 0.45), ("lunch_dare", "lunch_dare", "tyler", 0.5), ("lunch_threat", "lunch_threat", "tyler", 0.5), ("afternoon", "afternoon", "wonder", 0.45), ("dusk_ext", "lab_door", "sneaky", 0.8),
+            ("lab_reveal", "screen_peek", "mystery", 0.8), ("button", "sucked", "virus", 0.9), ("tunnel", "tunnel", "chase", 0.9), ("landing", "landing", "town", 0.7)]}
 CUES = {1: [("crane_school", 0, "birds", 0.8), ("crane_school", 8, "bus", 0.6), ("crane_school", 16.5, "creak", 0.3), ("credits_hall", 12, "chime", 0.3), ("credits_lab", 9, "glitch", 0.25),
             ("arrival", 0, "birds", 0.5), ("arrival", 0.5, "steps", 0.4), ("arrival", 5.0, "bonk", 1.0), ("arrival", 5.1, "ding", 0.5), ("hall_meet", 0, "crowd", 0.35), ("hall_meet", 0.5, "door", 0.4), ("hall_meet", 14.4, "thud", 0.8),
             ("class_start", 0, "bell", 0.7), ("class_start", 4.6, "cheer", 0.7), ("class_start", 19.5, "keys", 0.7), ("game_cut1", 0.5, "chime", 0.6), ("game_cut1", 4.2, "run", 0.5), ("game_cut1", 8.6, "ding", 0.9), ("game_cut1", 8.8, "sparkle", 0.6),
@@ -83,20 +95,29 @@ VOICE_NOTES = {"SPROCKET": "gim prop-hand, fast, friendly, always late", "MAMA":
                "QUIZ": "game-show host gim, booming", "SYSTEM": "flat computer voice", "PA": "loudspeaker gim, cheerful end-of-shift", "CHEF": "gim, gruff cook", "COINZ": "gim, fast-talking shopkeeper", "DOT": "little kid gim"}
 
 def main():
+    import soundfile as sf
+    from scipy.signal import resample_poly
     cues = json.load(open(sys.argv[1])); out = sys.argv[2]; ep = int(sys.argv[3]); os.makedirs(out, exist_ok=True)
     extra = os.path.join(os.path.dirname(os.path.abspath(__file__)), "audio_ep%d.py" % ep)      # per-episode BEDS[ep], CUES[ep], VOICE_NOTES.update(), FX additions
     if os.path.isfile(extra): exec(compile(open(extra).read(), extra, "exec"), globals())
     starts, lengths, at = {}, {}, 0.0
     for name, secs in cues["shots"]: starts[name], lengths[name] = at, secs; at += secs
-    track = np.zeros(int(at * RATE) + RATE)
-    for shot, t, fx, vol in CUES[ep]:
-        snd = FX[fx](); put(track, fade(snd, 0.002, 0.08), starts[shot] + t, vol)
-    for bi_, (first, last, make, vol) in enumerate(BEDS[ep]):
-        _BED[0] = ep * 100 + bi_
-        put(track, make(starts[last] + lengths[last] - starts[first]), starts[first], vol * 0.55)
-    track = track[:int(at * RATE)]; track = np.tanh(track / max(np.max(np.abs(track)), 1e-6) * 2.0) * 0.85
-    with wave.open(os.path.join(out, f"soundtrack_ep{ep}.wav"), "wb") as f:
-        f.setnchannels(1); f.setsampwidth(2); f.setframerate(RATE); f.writeframes((track * 32767).astype(np.int16).tobytes())
+    fx = np.zeros(int(at * RATE) + RATE); missing = set()
+    for shot, t, name, vol in CUES[ep]:
+        if shot not in starts: missing.add(shot); continue
+        snd = FX[name](); put(fx, fade(snd, 0.002, 0.08), starts[shot] + t, vol)
+    fx = fx[:int(at * RATE)]; fx = np.tanh(fx / max(np.max(np.abs(fx)), 1e-6) * 1.6) * 0.8; SR = gk_music.SR; fx = resample_poly(fx, SR, RATE)
+    music = np.zeros(int(at * SR)); bdir = os.path.join(out, "beds"); os.makedirs(bdir, exist_ok=True)
+    for old in os.listdir(bdir):
+        if old.endswith(".flac"): os.remove(os.path.join(bdir, old))
+    for bi_, b in enumerate(plan_beds(ep, starts)):
+        a0 = starts[b["first"]]; secs = starts[b["last"]] + lengths[b["last"]] - a0; x = gk_music.compose(secs, b["theme"], seed=ep + bi_, variant=b["variant"])
+        sf.write(os.path.join(bdir, "%02d_%s.flac" % (bi_, b["label"])), x, SR, subtype="PCM_16")
+        i = int(a0 * SR); x = x[:len(music) - i]; music[i:i + len(x)] += x * (0.45 + 0.6 * b["vol"])          # scene level: quiet under dialogue scenes, full in montage
+        print("bed %02d %-10s %5.1f s  %s..%s" % (bi_, b["label"], secs, b["first"], b["last"]))
+    if missing: print("effect cues for shots not in this cut were skipped:", sorted(missing))
+    sf.write(os.path.join(out, f"ep{ep}_music.wav"), music, SR, subtype="PCM_16"); sf.write(os.path.join(out, f"ep{ep}_fx.wav"), fx[:len(music)], SR, subtype="PCM_16")
+    track = np.clip(music + 0.6 * fx[:len(music)], -1, 1); sf.write(os.path.join(out, f"soundtrack_ep{ep}.wav"), track, SR, subtype="PCM_16")
     mm = lambda s: "%d:%02d" % (int(s) // 60, int(s) % 60)
     L = [f"# Gimkit: The Movie - Episode {ep} voice script", "", "Times are film time. Every line is numbered; record or generate each one and lay it at its time.", "", "| Voice | Who |", "|---|---|"]
     L += [f"| {k} | {v} |" for k, v in VOICE_NOTES.items() if any(c[1] == k for c in cues["vo"])]
