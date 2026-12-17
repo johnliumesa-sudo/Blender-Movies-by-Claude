@@ -42,11 +42,11 @@ def pose(name, t, ph=0.0, ty=1.0):
         p["UpperArm_L"] = (0.55, 0, -1.25); p["UpperArm_R"] = (0.55, 0, 1.25); p["ForeArm_L"] = (0, -1.25 + k, 0); p["ForeArm_R"] = (0, 1.25 + 0.12 * s(t * 11.3 + 2) * ty * (name == "type"), 0)
         if name == "type": p["Head"] = (-0.18 + 0.12 * (1 - ty), 0, 0); p["Spine"] = (-0.1 + 0.05 * (1 - ty), 0, 0)
         if name == "sit_raise": p["UpperArm_R"] = (0.1, 0, -1.2 - 0.04 * s(t * 2.3)); p["ForeArm_R"] = (0, 0.12 + 0.1 * s(t * 3.1), 0); p["Spine"] = (0.03, 0, -0.05); p["Head"] = (0.12, 0, 0)
-        if name == "sit_half": p["UpperArm_R"] = (0.75, 0, 0.75); p["ForeArm_R"] = (0, 1.85 + 0.08 * s(t * 2.7), 0); p["Head"] = (0.04, 0, 0.08); p["Spine"] = (-0.02, 0, 0)
+        if name == "sit_half": p["UpperArm_R"] = (1.1, 0, 1.12); p["ForeArm_R"] = (0, 2.0 + 0.08 * s(t * 2.7), 0); p["Head"] = (0.06, 0, 0.08); p["Spine"] = (-0.02, 0, 0)
         if name == "sit_chin": p["UpperArm_R"] = (0.75, 0, 1.2); p["ForeArm_R"] = (0, 2.1, 0); p["Head"] = (-0.06, 0, 0.1); p["Spine"] = (-0.14, 0, 0)
-        if name == "sit_fist": p["UpperArm_R"] = (0.45, 0, 0.35 + 0.25 * s(t * 8)); p["ForeArm_R"] = (0, 1.9, 0); p["Head"] = (0.1, 0, 0); p["Spine"] = (0.02, 0, 0)
+        if name == "sit_fist": p["UpperArm_R"] = (0.95 + 0.32 * s(t * 8.5), 0, 1.08); p["ForeArm_R"] = (0, 2.15 - 0.2 * s(t * 8.5), 0); p["Head"] = (0.12, 0, 0); p["Spine"] = (0.03, 0, 0); p["lift"] = -0.42 + 0.012 * abs(s(t * 8.5))
         if name == "sit_clap":
-            k2 = 0.5 + 0.5 * s(t * 15); p["UpperArm_L"] = (0.75, 0.25 * k2, -1.0); p["UpperArm_R"] = (0.75, -0.25 * k2, 1.0); p["ForeArm_L"] = (0, -1.45 - 0.2 * k2, 0); p["ForeArm_R"] = (0, 1.45 + 0.2 * k2, 0); p["Head"] = (0.08, 0, 0)
+            k2 = 0.5 + 0.5 * s(t * 15); p["UpperArm_L"] = (0.85, 0, -1.12); p["UpperArm_R"] = (0.85, 0, 1.12); p["ForeArm_L"] = (0, -1.55 - 0.3 * k2, 0); p["ForeArm_R"] = (0, 1.55 + 0.3 * k2, 0); p["Head"] = (0.08, 0, 0)
         if name == "sit_lean": p["Spine"] = (-0.2, 0, 0); p["Chest"] = (-0.08, 0, 0); p["Head"] = (0.16, 0, 0)
         if name == "sit_back": p["Spine"] = (0.13, 0, 0); p["Head"] = (-0.06, 0, 0); p["UpperArm_L"] = (0.5, 0, -1.2); p["UpperArm_R"] = (0.5, 0, 1.2); p["ForeArm_L"] = (0, -1.9, 0); p["ForeArm_R"] = (0, 1.9, 0)
         if name in ("sit_whisper_L", "sit_whisper_R"):
@@ -332,7 +332,7 @@ class Stage:
     def _gim(s, nme, a, f, t):
         c = s.G[nme]; r = c["root"]; st, world = s._common(nme, a, f, t); b = c["body"]
         g, _, gw = a.gait(t); prev, cur, w = a.base(t); travel = 0.36
-        cp = st["dist"] / (2 * travel) + 0.13 * (hash(nme) % 7); mv = gw if g else 0.0
+        cp = st["dist"] / (2 * travel) + 0.13 * (life.seed(nme) % 7); mv = gw if g else 0.0
         bob = 0.03 * (1 - math.cos(4 * math.pi * cp)) / 2 * mv; sq = 1 - 0.035 * math.cos(4 * math.pi * cp) * mv
         rx = -0.13 * math.sin(2 * math.pi * cp) * mv; rz = 0.07 * math.cos(2 * math.pi * cp) * mv; ry = 0.08 * mv
         hz = a.hop_z(t); air = hz > 0.02
@@ -360,7 +360,7 @@ class Stage:
             if air or cur == "fall": lift = 0.1; dx = 0.05 * sd * (cur == "fall") * math.sin(t * 9); pitch = 0.4
             ft.location = (R.x + dx, R.y + sd * 0.02, R.z + lift); ft.rotation_euler = (0, pitch, sd * 0.22)
             ft.keyframe_insert("location", frame=f); ft.keyframe_insert("rotation_euler", frame=f)
-        eo = c["eyeobj"]; bl = (t + (hash(nme) % 23) * 0.31) % 3.1; es = 0.08 if bl < 0.1 else (1.25 if cur in ("scared", "fall", "peek") else 1.0); ez = c["eyes"][0].z
+        eo = c["eyeobj"]; bl = (t + (life.seed(nme) % 23) * 0.31) % 3.1; es = 0.08 if bl < 0.1 else (1.25 if cur in ("scared", "fall", "peek") else 1.0); ez = c["eyes"][0].z
         eo.scale = (1, 1, es); eo.location = (0.006, 0, ez * (1 - es)); eo.keyframe_insert("scale", frame=f); eo.keyframe_insert("location", frame=f)
         for hl in c["hl"]: hl.scale = ((1.0 if es > 0.5 else 0.0),) * 3; hl.keyframe_insert("scale", frame=f)
     def _pet(s, nme, a, f, t):
@@ -484,7 +484,7 @@ class Stage:
         else:
             PM.pose(p, name)
         try:
-            blink = 1.0 if ((t + (hash(nme) % 11) * 0.4) % 3.7) < 0.1 else 0.0
+            blink = 1.0 if a._p.blink_at(f / FPS) >= 1 else 0.0
             PM.set_face(p, blink=blink, mouth=(0.5 * abs(math.sin(t * 11)) if a.talking(t) else 0.0))
         except Exception:
             pass

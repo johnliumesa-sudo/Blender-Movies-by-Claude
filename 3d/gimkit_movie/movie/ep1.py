@@ -138,7 +138,7 @@ shot("hall_meet", 20, "HALL", cut([(0, (10.4, 3.0, 1.25), (13.6, 0.9, 0.9), 30),
 A = klass()
 A["MsOrtiz"].pose(1, "point").pose(4, "stand").pose(14, "point").pose(19, "cheer")
 # each student takes the news in their own way and on their own frame (gk_life.crowd); nobody moves in unison
-life.crowd(A, STUD + ["Emma"], 4.3, "win", rest=SIT, toward=TEACH, weights=[(3, "cheer"), (2, "fist"), (2, "clap"), (3, "lean_in"), (3, "look_neighbour"), (2, "whisper"), (1, "slump"), (2, "look_front"), (2, "late_cheer")])
+life.crowd(A, STUD + ["Emma"], 4.3, "win", rest=SIT, toward=TEACH, weights=[(4, "cheer"), (3, "fist"), (3, "clap"), (1, "lean_in"), (2, "look_neighbour"), (2, "whisper"), (1, "slump"), (3, "late_cheer"), (2, "raise_early")])
 life.crowd(A, STUD, 8.8, "listen", rest=SIT, toward=TEACH, weights=[(2, "fist"), (3, "look_neighbour"), (2, "whisper"), (2, "lean_in"), (2, "look_front"), (1, "think"), (1, "lean_back")])
 life.crowd(A, STUD + ["Emma"], 17.6, "start", rest="type", toward=BOARD)
 for n in STUD + ["Emma"]:

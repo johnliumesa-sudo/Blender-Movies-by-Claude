@@ -142,6 +142,7 @@ def face(c, p, a, t, T, cur, prev, w, eye):
     try:
         for k in F.keys: F._kb(k).value = 0.0
         w = max(0.0, min(1.0, w))
+        if FACE.get(cur, ("", 0))[0] not in ("sad", "angry", "scared"): F.set("smile", 0.22); F.set("brow_up_L", 0.18); F.set("brow_up_R", 0.18)   # resting face is friendly, not stern
         for nm, k in ((prev, 1 - w), (cur, w)):
             ex = FACE.get(nm)
             if ex and k > 0:
