@@ -72,6 +72,43 @@ def gate(O):
     return R, H
 
 # ------------------------------------------------------------------ Gimtopia main street at dusk (street along x, -34..34; shops on +y, homes on -y)
+DAYS = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
+def day_counter(R, x, y, H):
+    """Town day-of-the-week board (faces -y). Handles: H['day_text'], H['day_kind'], H['day_dots'] (7 lamps), H['day_lamps'].
+    Use set_day(H, 'TUESDAY', work=True) once per episode, or key the dots / text per shot."""
+    wood = MAT["wood"]; dkw = noise_mat((0.32, 0.2, 0.12), (0.22, 0.13, 0.08), 18, 0.8, 0.3); cream = noise_mat((0.96, 0.92, 0.8), (0.88, 0.83, 0.7), 14, 0.7, 0.1); ink = mat((0.13, 0.12, 0.16), 0.7)
+    D = root("DayCounter", (x, y, 0)); D.parent = R
+    box(D, (-2.1, -0.5, 0), (2.1, 0.5, 0.18), MAT["stone"], 0.04); box(D, (-1.9, -0.38, 0.18), (1.9, 0.38, 0.3), MAT["stone"], 0.03)       # plinth with planter
+    for sx in (-1.55, 1.55):
+        box(D, (sx - 0.11, -0.11, 0.3), (sx + 0.11, 0.11, 3.55), dkw, 0.03); box(D, (sx - 0.16, -0.16, 0.3), (sx + 0.16, 0.16, 0.55), MAT["iron"], 0.02)
+        prim("sphere", (0.15, 0.15, 0.15), (sx, 0, 3.66), MAT["gold"], D, smooth=True)
+        prim("cube", (0.05, 0.3, 0.05), (sx, 0.22, 0.95), dkw, D, rot=(0.7, 0, 0), bevel=0.01)                                           # back brace
+    box(D, (-1.7, -0.07, 1.25), (1.7, 0.07, 3.25), dkw, 0.03); box(D, (-1.58, -0.1, 1.37), (1.58, -0.05, 3.13), cream, 0.015)            # board in a dark frame
+    box(D, (-1.95, -0.42, 3.3), (1.95, 0.42, 3.38), dkw, 0.02)                                                                           # little shingled roof
+    for k in range(9): box(D, (-1.95 + k * 0.435, -0.46, 3.36), (-1.95 + k * 0.435 + 0.42, 0.46, 3.45 - 0.01 * (k % 2)), mat(((0.7, 0.32, 0.28), (0.62, 0.28, 0.25), (0.76, 0.38, 0.3))[k % 3], 0.85), 0.02)
+    box(D, (-1.58, -0.11, 2.8), (1.58, -0.09, 2.83), dkw, 0.004); box(D, (-1.58, -0.11, 1.78), (1.58, -0.09, 1.81), dkw, 0.004)
+    text("TODAY IS", (0, -0.11, 2.97), 0.2, D, ink)
+    H["day_text"] = text("MONDAY", (0, -0.11, 2.3), 0.52, D, mat((0.75, 0.2, 0.18), 0.6), extrude=0.02)
+    H["day_kind"] = text("WORK DAY", (0, -0.11, 1.92), 0.15, D, ink)
+    H["day_dots"] = []
+    for i, c in enumerate("MTWTFSS"):                                                                                                    # one lamp per day; today's is lit
+        dx = -1.2 + i * 0.4; prim("cyl", (0.085, 0.085, 0.02), (dx, -0.1, 1.6), MAT["iron"], D, rot=(math.pi / 2, 0, 0))
+        b = prim("sphere", (0.06, 0.035, 0.06), (dx, -0.13, 1.6), glow((1.0, 0.8, 0.35), 0.05), D, smooth=True); b.data.materials[0] = b.data.materials[0].copy(); H["day_dots"].append(b)
+        text(c, (dx, -0.11, 1.45), 0.1, D, ink)
+    H["day_lamps"] = []
+    for sx in (-0.9, 0.9):                                                                                                               # gooseneck lamps wash the board at night
+        prim("cyl", (0.018, 0.018, 0.28), (sx, -0.28, 3.5), MAT["iron"], D, rot=(math.pi / 2 - 0.5, 0, 0)); prim("cone", (0.13, 0.13, 0.09), (sx, -0.52, 3.4), MAT["iron"], D, rot=(-0.6, 0, 0))
+        prim("sphere", (0.05, 0.05, 0.05), (sx, -0.53, 3.36), glow((1.0, 0.85, 0.55), 5.0), D, smooth=True)
+        L = bpy.data.lights.new("DayLamp", "SPOT"); L.energy = 160; L.color = (1.0, 0.85, 0.6); L.spot_size = 1.5; L.spot_blend = 0.6; L.shadow_soft_size = 0.05
+        o = bpy.data.objects.new("DayLamp", L); bpy.context.scene.collection.objects.link(o); o.parent = D; o.location = (sx, -0.62, 3.34); o.rotation_euler = (math.radians(28), 0, 0); H["day_lamps"].append(o); H["lights"].append(o)
+    for i in range(9):                                                                                                                   # flowers in the plinth + a torn notice: wear
+        prim("sphere", (0.08, 0.08, 0.07), (-1.6 + i * 0.4, -0.25, 0.36), mat(((0.95, 0.45, 0.5), (1.0, 0.8, 0.3), (0.6, 0.5, 0.9))[i % 3], 0.8), D, smooth=True); prim("sphere", (0.12, 0.1, 0.05), (-1.6 + i * 0.4, -0.25, 0.3), mat((0.3, 0.6, 0.32), 0.9), D, smooth=True)
+    prim("cube", (0.11, 0.004, 0.15), (-1.55, -0.125, 1.0), cream, D, rot=(0, 0.12, 0), bevel=0); prim("cube", (0.09, 0.004, 0.11), (1.56, -0.125, 0.92), mat((0.95, 0.85, 0.45), 0.8), D, rot=(0, -0.2, 0), bevel=0)
+    set_day(H, "MONDAY", True); return D
+def set_day(H, day, work=True):
+    """Show `day` (name or 0-6) on the town counter: text, WORK DAY / DAY OFF, and the lit lamp."""
+    i = day if isinstance(day, int) else DAYS.index(day.upper()); H["day_text"].data.body = DAYS[i]; H["day_kind"].data.body = "WORK DAY" if work else "DAY OFF"
+    for k, b in enumerate(H["day_dots"]): b.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 7.0 if k == i else 0.05
 def town(O):
     R = root("TOWN", O); H = dict(lights=[], lamps=[], wins=[]); random.seed(52)
     gk.fused("TownIsland", [gk.B((0, 0, -2.2), (44, 22, 2.3)), gk.B((0, 0, -6), (30, 14, 5)), gk.B((4, -2, -12), (14, 8, 6))], lambda x_, y_, z: (0.42 + 0.05 * math.sin(z * 2), 0.35, 0.32), R, h=0.9, rough=0.9)
@@ -110,6 +147,7 @@ def town(O):
         gk.fused("Cloud", [gk.B((k * 2.6 - 4, 0, 0.7 * math.sin(k * 2.2)), (2.8 + math.sin(k * 1.7), 1.8, 1.6 + 0.5 * math.cos(k))) for k in range(4)], lambda *a: (1.0, 0.75, 0.7), R, (-60 + i * 15, 50 + random.uniform(-8, 8), random.uniform(6, 18)), h=0.4, rough=1.0, emit=0.4)
     for i, (x, y, s) in enumerate(((-50, 30, 5), (52, 26, 4), (0, 46, 6), (-30, -34, 4), (40, -30, 5))):
         gk.fused("Islet", [gk.B((0, 0, 0), (s, s * 0.9, s * 0.5)), gk.B((0, 0, -s * 0.6), (s * 0.6, s * 0.5, s * 0.8))], lambda x_, y_, z: (0.4, 0.75, 0.45) if z > 0.2 else (0.42, 0.35, 0.32), R, (x, y, -3 - i), h=0.4, rough=0.9)
+    day_counter(R, 0.3, 5.1, H)                                                                               # day-of-the-week board behind the fountain
     H["edge_lamp"] = lamp(R, 38.5, 0, e=6.0); H["pix"] = [prim("cube", (0.07 + 0.05 * (i % 3),) * 3, (38.5 + 0.3 * math.cos(i * 1.3), 0.25 * math.sin(i * 2.1), 0.5 + 0.2 * i), glow((0.6, 0.15, 0.9), 6), R, bevel=0) for i in range(12)]
     for p in H["pix"]: p.scale = (0, 0, 0)
     return R, H

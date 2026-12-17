@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from mathutils import Vector
 OUT = sys.argv[1]; ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[2] == "--only" else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
-S = bpy.context.scene; S.render.fps = 24; S.render.resolution_x = 1920; S.render.resolution_y = 1080
+S = bpy.context.scene; S.render.fps = 24; S.render.resolution_x = 2048; S.render.resolution_y = 858
 S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.view_settings.view_transform = "Standard"
 S.world = bpy.data.worlds.new("World"); S.world.use_nodes = True
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")); S.collection.objects.link(sun); sun.data.angle = 0.05

@@ -5,20 +5,21 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from mathutils import Vector
 OUT = sys.argv[1]; ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[2] == "--only" else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
-S = bpy.context.scene; S.render.fps = 24; S.render.resolution_x = 1920; S.render.resolution_y = 1080
+S = bpy.context.scene; S.render.fps = 24
 S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.view_settings.view_transform = "Standard"
 S.world = bpy.data.worlds.new("World"); S.world.use_nodes = True
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")); S.collection.objects.link(sun); sun.data.angle = 0.05
 cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collection.objects.link(cam); S.camera = cam; cam.data.clip_end = 600; cam.rotation_mode = "XYZ"
-import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_anim as ga
+import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_anim as ga, gk_direct as gd
+gs.cinema(S)                                                    # 2048x858 scope, 24 fps (the one place the frame is set)
 from gk_anim import Act
 gs.init_mats(); pi = math.pi; N, E, W_, So = pi / 2, 0.0, pi, -pi / 2
 
 # ------------------------------------------------------------------ world: every set lives in the same file, far apart
-ORG = dict(EXT=(0, 0, 0), HALL=(0, 200, 0), CLASS=(0, 400, 0), LAB=(0, 600, 0), ARENA=(0, 800, 0), TUNNEL=(0, 1000, 0), BACK=(0, 1200, 0))
+ORG = dict(TITLE=(0, -300, 0), EXT=(0, 0, 0), HALL=(0, 200, 0), CLASS=(0, 400, 0), LAB=(0, 600, 0), ARENA=(0, 800, 0), TUNNEL=(0, 1000, 0), BACK=(0, 1200, 0))
 SETS = {}
-for k, fn in (("EXT", gs.school_ext), ("HALL", gs.hallway), ("CLASS", gs.classroom), ("LAB", gs.lab), ("ARENA", gs.arena), ("TUNNEL", gs.tunnel), ("BACK", gs.backstage)):
-    SETS[k] = fn(ORG[k]); print("set", k, flush=True)
+for k, fn in (("TITLE", gs.title_stage), ("EXT", gs.school_ext), ("HALL", gs.hallway), ("CLASS", gs.classroom), ("LAB", gs.lab), ("ARENA", gs.arena), ("TUNNEL", gs.tunnel), ("BACK", gs.backstage)):
+    SETS[k] = fn(ORG[k]); gs.collect(k, SETS[k][0]); print("set", k, flush=True)   # one collection per set; shot() keys which one renders
 X, HL, CL, LB, AR, TU, BK = (SETS[k][1] for k in ("EXT", "HALL", "CLASS", "LAB", "ARENA", "TUNNEL", "BACK"))
 for i, s_ in enumerate(("SCIENCE REVIEW  -  LIVE", "", "Join code:  4 8 2 9", "Winner picks the Friday snack!", "")): CL["proj_text"][i].data.body = s_
 
@@ -68,13 +69,31 @@ def shot(name, secs, setk, cam, acts, look, lines=(), who=None, after=None, who_
         if who_after and t >= who_after[0]: mm_.update(who_after[1])
         if ch in mm_: voice.append((mm_[ch], st_, d_))
     import gk_sep; gk_sep.separate(name, acts, GIM, HUM)
+    gs.show_set(setk, ST.f)                                     # only this shot's set renders
     ST.shot(name, secs, [(t, wv(setk, p), wv(setk, q), ln) for t, p, q, ln in cam], acts, look, voice)
+    gd.focus(ST, cam, acts)                                     # depth of field: singles shallow, wides deep
+    practicals(setk, look)                                      # practical lights follow the look; after() may override
     if after: after()
     print("shot", name, ST.f0, ST.f1, flush=True)
+def practicals(setk, look):
+    """Night is dark with pools of light: ceiling panels off, practical sources on. Keyed at both ends of every shot."""
+    H = SETS[setk][1]; night = look == "night"; dusk = look == "dusk"; low = night or dusk
+    def L(k, e):
+        if k in H: lights(H[k] if isinstance(H[k], list) else [H[k]], e)
+    if "panel_mat" in H:
+        for f in (ST.f0, ST.f1): ekey(H["panel_mat"], f, 0.02 if night else 3.0)
+    if setk == "EXT":
+        L("lamp_lights", 320 if low else 0); L("sconces", 90 if low else 0)
+        for f in (ST.f0, ST.f1):
+            ekey(H["win_lit"], f, 0.75 if low else 0.0)
+            for o in H["sconce_glow"]: ekey(o.data.materials[0], f, 7.0 if low else 0.3)
+    elif setk == "HALL": L("emerg", 110 if night else 0); L("moon_in", 500 if night else 0)
+    elif setk == "CLASS": L("desk_lamp", 30 if dusk else 0)
+    elif setk == "LAB": L("mon_lights", 5 if night else 0); L("moon_in", 450 if night else 0); L("desk_lamp", 20 if night else 0); L("rack_lights", 4 if night else 0)
 def cut(keys): return [k for k in keys if k]                  # None marks a hard cut (the keys either side are 0.03 s apart)
 
 # credits: text that rides in front of the lens
-def credit(lines, t0, t1, size=0.06, y=-0.19):
+def credit(lines, t0, t1, size=0.06, y=-0.11):
     for i, (s_, k) in enumerate(lines):
         o = gs.text(s_, (0, y - i * size * 1.6, -1.2), size * k, cam, gc.mat((1, 1, 1), 0.5, emit=3.0), rot=(0, 0, 0), extrude=0.0)
         o.visible_shadow = False; sc = (1, 1, 1)
@@ -93,20 +112,23 @@ def klass(pose=SIT, typing=False):
 
 import gk_direct; gk_direct.KEEP |= {("arrival", 1), ("hall_meet", 1), ("class_play", 0), ("class_play", 3), ("lab_door", 0), ("lab_door", 2)}
 # =================================================================== CHAPTER 1: SCHOOL DAY
-# 1. crane down on the school at dawn; the bus pulls up
+# 1. title: its own stage. House dark, footlights only; then the keys come up on the letters
+TT = SETS["TITLE"][1]
 def a():
-    hold(X["bus"], "location", (-14, -16.2, 0)); at(X["bus"], "location", 0, (-58, -16.2, 0)); at(X["bus"], "location", 7, (-50, -16.2, 0)); at(X["bus"], "location", 16, (-14, -16.2, 0))
-    credit([("NIGHTSHADE ENTERTAINMENT", 1.0), ("presents", 0.7)], 2.5, 7.5)
-    credit([("GIMKIT: THE MOVIE", 2.0), ("", 1), ("a fan film  -  not affiliated with Gimkit", 0.55)], 10, 17, y=-0.13)
-shot("crane_school", 18, "EXT", [(0, (34, -62, 40), (0, 4, 5), 32), (10, (12, -34, 13), (0, 3, 5.5), 32), (18, (3, -18, 2.6), (0, 1, 5.2), 32)], {}, "dawn", after=a)
-# 2-4. the empty school under the opening credits
+    for o in TT["lights"]:
+        for t, k in ((0, 0.0), (6.5, 0.0), (10.0, 1.0), (18, 1.0)): o.data.energy = o["e"] * k; o.data.keyframe_insert("energy", frame=ST.fr(t))
+    for t, e in ((0, 0.4), (6.5, 0.4), (9.0, 6.0), (18, 6.0)): ekey(TT["bulb_mat"], ST.fr(t), e)
+    credit([("NIGHTSHADE ENTERTAINMENT", 1.0), ("presents", 0.7)], 1.2, 6.0, y=0.05)
+    credit([("a fan film  -  not affiliated with Gimkit", 0.5)], 12.5, 17.6, y=-0.235)
+shot("crane_school", 18, "TITLE", [(0, (0.0, -16.5, 0.95), (0, 3, 2.3), 32), (18, (0.0, -12.2, 1.7), (0, 3, 2.25), 32)], {}, "void", after=a)
+# 2-4. the school at dawn, then the empty hall and the lab: credits are shown, never spoken
 def a():
-    lights(HL["lights"], 110); credit([("story and screenplay", 0.8), ("NIGHTSHADE ENTERTAINMENT", 1.0)], 2, 7); credit([("characters, sets and animation", 0.8), ("built in Blender", 1.0)], 8, 13)
-shot("credits_hall", 14, "HALL", [(0, (1.5, 1.9, 1.5), (12, 1.8, 1.3), 30), (14, (17, 1.7, 1.4), (24, 3.5, 1.6), 30)], {}, "dawn_in", after=a)
+    hold(X["bus"], "location", (-58, -16.2, 0))
+    credit([("story and screenplay", 0.8), ("NIGHTSHADE ENTERTAINMENT", 1.0)], 1.5, 6.5); credit([("characters, sets and animation", 0.8), ("built in Blender", 1.0)], 7.5, 13)
+shot("credits_hall", 14, "EXT", [(0, (30, -58, 34), (0, 4, 5), 28), (8, (-1, -38, 13), (0, 3, 5.5), 28), (14, (-1, -21, 2.6), (0, 1, 5.0), 28)], {}, "dawn", after=a)
 def a():
-    lights(CL["lights"], 60); screens(0.03); glowk(CL["projector"], 0, 0.05); glowk(CL["projector"], 14, 0.05)
-    credit([("music and sound", 0.8), ("synthesised for this film", 1.0)], 2, 7); credit([("voices", 0.8), ("computer generated", 1.0)], 8, 13)
-shot("credits_class", 14, "CLASS", [(0, (0.9, 6.6, 1.6), (6, 4, 0.9), 28), (14, (5.2, 0.9, 1.3), (5, 8, 1.6), 28)], {}, "dawn_in", after=a)
+    lights(HL["lights"], 70); credit([("music and sound", 0.8), ("synthesised for this film", 1.0)], 1.5, 6.5); credit([("voices", 0.8), ("computer generated", 1.0)], 7.5, 13)
+shot("credits_class", 14, "HALL", [(0, (1.5, 1.9, 1.5), (12, 1.8, 1.3), 28), (14, (17, 1.7, 1.4), (24, 3.5, 1.6), 28)], {}, "dawn_in", after=a)
 def a():
     lights(LB["lights"], 30); credit([("directed by", 0.8), ("AARON LIU", 1.3)], 6, 13)
 shot("credits_lab", 14, "LAB", [(0, (2.0, 0.6, 1.6), (4.5, 5, 1.4), 22), (14, (2.4, 1.0, 1.55), (4.7, 5.2, 1.45), 22)], {}, "dawn_in", after=a)
@@ -130,14 +152,14 @@ A = {"Jack": Act(13.0, 0.75, So, "reach").pose(6.6, "stand").face(6.8, N).pose(9
 shot("hall_meet", 20, "HALL", cut([(0, (10.4, 3.0, 1.25), (13.6, 0.9, 0.9), 30), (6.5, (10.8, 3.1, 1.2), (13.5, 1.0, 0.9), 30), None, (6.53, (16.4, 2.6, 1.2), (12.9, 1.3, 0.95), 35), (13.5, (16.2, 2.6, 1.2), (12.9, 1.3, 0.95), 35), None,
                                   (13.53, (10.6, 3.05, 1.2), (14, 1.2, 0.9), 30), (20, (10.2, 3.1, 1.2), (14.5, 1.6, 0.9), 30)]), A, "indoor",
      [(1, "WILLIAM", "Did you study for the science quiz?"), (3, "JACK", "It's a Gimkit quiz. I was born studying."), (7, "EMMA", "Hi Jack. Hi William."), (9, "JACK", "H-hi, Emma! Cool, um, backpack."), (12, "WILLIAM", "Smooth."),
-      (14, "TYLER", "Move it, nerds."), (17, "EMMA", "Ignore him. See you in class.")], after=lambda: lights(HL["lights"], 150))
+      (14, "TYLER", "Move it, nerds."), (17, "EMMA", "Ignore him. See you in class.")], after=lambda: lights(HL["lights"], 85))
 
 # 7. class starts
 A = klass()
 A["MsOrtiz"].pose(1, "point").pose(4, "stand").pose(14, "point").pose(19, "cheer")
 for n in STUD + ["Emma"]: A[n].pose(4.6 + 0.1 * (hash(n) % 5), "sit_cheer").pose(6.6, SIT).pose(19.5, "type")
 A["Jack"].pose(4.6, "sit_cheer").pose(6.4, SIT).look(9.8, 12, -0.9).pose(19.3, "type"); A["William"].pose(19.4, "type").look(12, 14, 0.9); A["Tyler"].pose(0, "sit_slump")
-def a(): lights(CL["lights"], 140); screens(1.6); glowk(CL["projector"], 0, 1.2); glowk(CL["projector"], 22, 1.2)
+def a(): lights(CL["lights"], 90); screens(1.6); glowk(CL["projector"], 0, 0.8); glowk(CL["projector"], 22, 0.8)
 shot("class_start", 22, "CLASS", cut([(0, (9.3, 0.5, 2.1), (4.6, 6.2, 0.9), 26), (9.5, (8.6, 0.7, 1.9), (4.8, 6.4, 0.95), 26), None, (9.53, (5.0, 5.4, 0.95), (4.9, 3.0, 0.72), 45), (13.5, (5.1, 5.5, 0.95), (4.9, 3.0, 0.72), 45), None,
                                     (13.53, (4.6, 2.2, 1.1), (5.2, 7.9, 1.5), 30), (22, (4.8, 3.0, 1.1), (5.2, 7.9, 1.5), 30)]), A, "indoor",
      [(1, "ORTIZ", "Laptops open, everyone. Today's review is a Gimkit game."), (7, "ORTIZ", "Winner picks the Friday snack."), (10, "JACK", "It's snack time."), (12, "WILLIAM", "You say that every week."),
@@ -172,7 +194,7 @@ A = klass(typing=True); A["MsOrtiz"] = Act(5.3, 6.9, So).go(2, 9, 8.6, 4.2).face
 A["Jack"].look(0.8, 4, -0.5).pose(19, "sit_cheer").pose(21.5, "type"); A["William"].look(5, 7.5, 0.9).look(23, 26, 0.9); A["Emma"].look(8, 10.5, 0.0, 0.15)
 A["Tyler"] = seat(3, "sit_slump"); A["Tyler"].look(14.5, 17, 0.6)
 for n in STUD[:4]: A[n].pose(17.2, "sit_cheer").pose(18.6, "type")
-def a(): lights(CL["lights"], 140); screens(1.6)
+def a(): lights(CL["lights"], 90); screens(1.6)
 shot("class_play", 28, "CLASS", cut([(0, (5.0, 5.6, 0.9), (5.0, 3.15, 0.6), 32), (7.6, (5.0, 5.5, 0.9), (5.0, 3.15, 0.6), 32), None, (7.63, (2.9, 6.5, 1.35), (4.0, 4.9, 1.0), 50), (10.8, (3.0, 6.4, 1.35), (4.0, 4.9, 1.0), 50), None,
                                    (10.83, (6.6, 5.4, 1.5), (8.4, 3.0, 1.0), 30), (18.6, (6.7, 5.3, 1.5), (8.4, 2.9, 1.0), 30), None, (18.63, (4.6, 4.75, 1.1), (4.1, 3.15, 0.88), 30), (28, (4.7, 4.6, 1.1), (4.3, 3.15, 0.88), 30)]), A, "indoor",
      [(1, "JACK", "Who is Finx Queen? They are destroying me."), (5, "WILLIAM", "Statistically, someone in this room."), (8, "EMMA", "Come on, come on."), (11, "TYLER", "This game is for babies."),
@@ -202,7 +224,7 @@ A = klass(); A["MsOrtiz"].pose(1, "point").pose(4, "stand").pose(16.5, "cross")
 A["Emma"].pose(3.6, "sit_cheer").pose(5.4, SIT).face(7.6, So * 0.6).face(12.5, N); A["Jack"].pose(4.8, "sit_cheer").pose(5.6, SIT).look(11, 13, 0, -0.3); A["William"].look(13, 16, 0.9)
 for n in STUD: A[n].pose(3.8, "sit_cheer").pose(5.2, SIT)
 A["Tyler"] = seat(3, "sit_slump")
-def a(): lights(CL["lights"], 140); screens(1.6)
+def a(): lights(CL["lights"], 90); screens(1.6)
 shot("class_end", 20, "CLASS", cut([(0, (3.2, 2.2, 1.2), (5.2, 7.0, 1.2), 30), (4.5, (3.4, 2.6, 1.2), (5.2, 7.0, 1.2), 30), None, (4.53, (5.6, 5.6, 0.9), (4.2, 3.6, 0.72), 45), (15.6, (5.9, 5.5, 0.9), (4.3, 3.6, 0.72), 45), None,
                                   (15.63, (5.0, 3.6, 1.0), (5.3, 6.9, 1.25), 45), (20, (5.0, 4.4, 1.05), (5.3, 6.9, 1.3), 45)]), A, "indoor",
      [(1, "ORTIZ", "And the winner is, Finx Queen! Emma Parker!"), (5, "JACK", "Emma is Finx Queen?"), (8, "EMMA", "Good game, Jack. You almost had me."), (11, "JACK", "I, yeah. Almost."), (13, "WILLIAM", "He will think about that for a week."),
@@ -218,7 +240,7 @@ shot("lunch_dare", 30, "HALL", cut([(0, (23.6, 0.5, 1.15), (23.8, 3.6, 1.35), 28
                                   (21.53, (24.6, 3.2, 0.95), (23.0, 2.1, 0.85), 50), (30, (24.5, 3.25, 0.95), (23.2, 2.1, 0.85), 50)]), A, "indoor",
      [(1, "JACK", "Lab twelve. Why is it off limits?"), (4, "WILLIAM", "Because of the sign that says keep out."), (8, "EMMA", "I heard Ms. Ortiz is building something in there. For the game."), (12, "TYLER", "Bet you are too chicken to look."),
       (15, "JACK", "Am not."), (17, "TYLER", "Then go in. Tonight, after science club. Or you are a chicken forever."), (23, "EMMA", "Jack, don't."), (24, "JACK", "Deal."), (26, "WILLIAM", "Why do I already know I am coming too.")],
-     after=lambda: lights(HL["lights"], 150))
+     after=lambda: lights(HL["lights"], 85))
 
 # 13. end of the day: Ms. Ortiz on the phone; three kids who did not go home
 A = {"MsOrtiz": Act(7.4, 5.7, So * 0.5, "phone").go(8.5, 12.6, 0.5, 6.4).look(2, 6, 0.4),
@@ -243,7 +265,7 @@ A = {"Jack": Act(7, 1.9, E, "sneak").go(0, 11.6, 17.2, 1.8, "sneak").pose(12.2, 
      "Emma": Act(5.8, 2.2, E, "sneak").go(0, 11.8, 16.0, 2.2, "sneak").pose(12.2, "scared").pose(17.4, "sneak").go(19, 30, 21.3, 2.5, "sneak"),
      "William": Act(4.6, 1.6, E, "sneak").go(0, 12.0, 18.6, 0.95, "sneak").pose(12.1, "startle").pose(13, "scared").pose(17.8, "sneak").go(19.5, 30, 20.2, 1.8, "sneak")}
 def a():
-    lights(HL["lights"], 14); hold(HL["bucket"], "location", (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.0, (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.5, (20.4, 0.9, 0.2)); at(HL["bucket"], "location", 13.4, (21.2, 1.3, 0.2))
+    lights(HL["lights"], 2); hold(HL["bucket"], "location", (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.0, (19.0, 0.6, 0.2)); at(HL["bucket"], "location", 12.5, (20.4, 0.9, 0.2)); at(HL["bucket"], "location", 13.4, (21.2, 1.3, 0.2))
     at(HL["bucket"], "rotation_euler", 12.0, (0, 0, 0)); at(HL["bucket"], "rotation_euler", 12.5, (1.57, 0, 1)); at(HL["bucket"], "rotation_euler", 13.4, (1.57, 0, 5)); keyv(HL["bucket"], "rotation_euler", ST.f0, (0, 0, 0))
     at(HL["mop"], "rotation_euler", 12.0, (0.25, 0, 0)); at(HL["mop"], "rotation_euler", 12.6, (1.5, 0, 0.6)); keyv(HL["mop"], "rotation_euler", ST.f0, (0.25, 0, 0))
 shot("sneak_hall", 30, "HALL", cut([(0, (9.5, 3.2, 0.7), (6.5, 1.9, 0.75), 30), (11.5, (20.5, 3.2, 0.7), (17.2, 1.7, 0.75), 30), None, (11.53, (20.6, 2.6, 0.4), (18.8, 0.8, 0.5), 35), (17, (20.8, 2.7, 0.45), (17.6, 1.6, 0.7), 35), None,
@@ -255,7 +277,7 @@ A = {"Jack": Act(23.6, 2.6, N, "think").pose(13.6, "startle").pose(14.8, "stand"
      "William": Act(24.9, 2.4, N * 1.1, "stand").pose(3.2, "think").pose(8, "point").pose(10, "stand"),
      "Emma": Act(22.6, 2.3, N * 0.7, "cross").go(10.2, 11.6, 24.75, 3.05).pose(11.7, "reach").pose(13.6, "stand").face(15.5, W_ * 0.7).pose(17.2, "shrug")}
 def a():
-    lights(HL["lights"], 14); m = own(HL["keypad_led"]); b = m.node_tree.nodes["Principled BSDF"]
+    lights(HL["lights"], 2); m = own(HL["keypad_led"]); b = m.node_tree.nodes["Principled BSDF"]
     for t, c in ((0, (1, 0.05, 0.05, 1)), (13.2, (1, 0.05, 0.05, 1)), (13.3, (0.05, 1, 0.1, 1)), (20, (0.05, 1, 0.1, 1))):
         for k in ("Emission Color", "Base Color"): b.inputs[k].default_value = c; b.inputs[k].keyframe_insert("default_value", frame=ST.fr(t))
     hold(HL["lab_door"], "rotation_euler", (0, 0, 0)); at(HL["lab_door"], "rotation_euler", 13.6, (0, 0, 0)); at(HL["lab_door"], "rotation_euler", 15.2, (0, 0, 1.35)); keyv(HL["lab_door"], "rotation_euler", ST.f1, (0, 0, 1.35))
@@ -265,7 +287,7 @@ shot("lab_door", 20, "HALL", cut([(0, (24.0, 0.6, 1.15), (24.1, 3.6, 1.1), 28), 
       (15, "JACK", "You remembered that?"), (17, "EMMA", "Finx Queen remembers everything.")], after=a)
 
 # 17. the lab
-def lab_night(mon=1.2, mon1=None, room=22.0, moon=4500):
+def lab_night(mon=1.2, mon1=None, room=1.5, moon=4500):
     lights(LB["lights"], room); lights([LB["moon"]], moon)
     for m_ in LB["monitors"]: glowk(m_, 0, mon); ekey(own(m_), ST.f1, mon if mon1 is None else mon1)
     for f in (ST.f0, ST.f1): keyv(LB["door"], "rotation_euler", f, (0, 0, 1.35))
@@ -409,7 +431,7 @@ shot("landing", 38, "BACK", cut([(0, (4.5, 9.5, 1.2), (0.2, 3.0, 2.0), 26), (3.6
       (23, "JACK", "Hide!"), (29, "EMMA", "They are real. They are all real."), (32, "WILLIAM", "And they are going home."), (35, "JACK", "Where is home?")], who=dict(JACK="JackGim", WILLIAM="WilliamGim", EMMA="EmmaGim"), after=a)
 
 assert sum(s[1] for s in SHOTS) == 540, sum(s[1] for s in SHOTS)
-ST.finish()
+ST.finish(); gs.finish_sets()
 json.dump(dict(shots=SHOTS, vo=VO), open(os.path.join(os.path.dirname(os.path.abspath(OUT)), "ep1_cues.json"), "w"), indent=1)
 MIX = os.path.join(HERE, "..", "ep1", "audio", "ep1_mix.wav")
 if os.path.isfile(MIX):

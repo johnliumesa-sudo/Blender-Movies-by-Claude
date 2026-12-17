@@ -12,19 +12,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from mathutils import Vector
 EP = int(sys.argv[1]); OUT = sys.argv[2]; ONLY = set(sys.argv[4].split(",")) if len(sys.argv) > 4 and sys.argv[3] == "--only" else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
-S = bpy.context.scene; S.name = "Ep%d" % EP; S.render.fps = 24; S.render.resolution_x = 1920; S.render.resolution_y = 1080
+S = bpy.context.scene; S.name = "Ep%d" % EP; S.render.fps = 24
 S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.view_settings.view_transform = "Standard"
 S.world = bpy.data.worlds.new("World"); S.world.use_nodes = True
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")); S.collection.objects.link(sun); sun.data.angle = 0.05
 cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collection.objects.link(cam); S.camera = cam; cam.data.clip_end = 600; cam.rotation_mode = "XYZ"
-import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_sets2 as g2, gk_anim as ga
+import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_sets2 as g2, gk_anim as ga, gk_direct as gd
+gs.cinema(S)                                                    # 2048x858 scope, 24 fps
 from gk_anim import Act
 gs.init_mats(); pi = math.pi; N, E, W_, So = pi / 2, 0.0, pi, -pi / 2
 _src = open(os.path.join(HERE, "ep%d_body.py" % EP)).read(); _i = _src.index("# ==== SHOTS"); _pre, _body = _src[:_i], "\n" * _src[:_i].count("\n") + _src[_i:]
 PETS, BOSSES, HUMANS = [], [], []
 exec(compile(_pre, "ep%d_body.py" % EP, "exec"), globals())
 ORG = {k: o for k, fn, o in SET_LIST}; SETS = {}
-for k, fn, o in SET_LIST: SETS[k] = fn(o); print("set", k, flush=True)
+for k, fn, o in SET_LIST: SETS[k] = fn(o); gs.collect(k, SETS[k][0]); print("set", k, flush=True)   # one collection per set
 HUM = gc.build_humans(HUMANS); GIM = gc.build_gims(GIMS)
 for p in PETS: GIM[p.capitalize()] = gk.make_pet(p.capitalize(), 0, -400, p)
 if "SlimeKing" in BOSSES: GIM["SlimeKing"] = gk.make_slime_king(0, -400)
@@ -87,7 +88,9 @@ def shot(name, secs, setk, cam, acts, look, lines=(), who=None, after=None, who_
         if who_after and t >= who_after[0]: mm_.update(who_after[1])
         if ch in mm_: voice.append((mm_[ch], st_, d_))
     separate(name, acts)
+    gs.show_set(setk, ST.f)                                     # only this shot's set renders
     ST.shot(name, secs, [(t, wv(setk, p), wv(setk, q), ln) for t, p, q, ln in cam], acts, look, voice)
+    gd.focus(ST, cam, acts)
     if after: after()
     print("shot", name, ST.f0, ST.f1, flush=True)
 def _radius(n):
@@ -117,7 +120,7 @@ def separate(name, acts, rounds=4):
         if not hit: break
     if moved: print("separate", name, moved, flush=True)
 def cut(keys): return [k for k in keys if k]                  # None marks a hard cut (the keys either side must be 0.03 s apart)
-def credit(lines, t0, t1, size=0.06, y=-0.19):                  # text riding in front of the lens: lines = [(text, relative size)], visible t0..t1 of the CURRENT... call inside after=
+def credit(lines, t0, t1, size=0.06, y=-0.11):                  # text riding in front of the lens: lines = [(text, relative size)], visible t0..t1 of the CURRENT... call inside after=
     for i, (s_, k) in enumerate(lines):
         o = gs.text(s_, (0, y - i * size * 1.6, -1.2), size * k, cam, gc.mat((1, 1, 1), 0.5, emit=3.0), rot=(0, 0, 0), extrude=0.0)
         o.visible_shadow = False; sc = (1, 1, 1)
@@ -265,7 +268,7 @@ def stand(spec, pose="stand"):
 exec(compile(_body, "ep%d_body.py" % EP, "exec"), globals())
 
 assert sum(s[1] for s in SHOTS) == 540, sum(s[1] for s in SHOTS)
-ST.finish()
+ST.finish(); gs.finish_sets()
 json.dump(dict(shots=SHOTS, vo=VO), open(os.path.join(os.path.dirname(os.path.abspath(OUT)), "ep%d_cues.json" % EP), "w"), indent=1)
 MIX = os.path.join(HERE, "..", "ep%d" % EP, "audio", "ep%d_mix.wav" % EP)
 if os.path.isfile(MIX) and not ONLY:
