@@ -5,6 +5,174 @@ EXN = [e[0] for e in gc.EXTRAS]
 GIMS = [gc.JACK_GIM, gc.WILL_GIM, gc.EMMA_GIM] + gc.NAMED + [g for g in gc.NAMED2 if g[0] in ("ElderKilo", "JudgeRam", "CouncilorMeg", "OfficerPing", "PostgimZip", "BakerCrumb")] + gc.EXTRAS[:24] + gc.EXTRAS2[:4]
 # ==== SHOTS
 import gk_fx as fx
+# ---- checked coverage (round-2 camera fixes): every hold is ray-tested against the set, the other actors and the fog before it is used
+FOGS = []                                                       # (set-local centre, radius) of fog cubes the lens must keep clear of
+def _hd(A, n, t): p = A[n].pos(t); return Vector((p.x, p.y, p.z + (1.2 if n == "SlimeKing" else 0.55)))
+def _clear(setk, A, t, cp, names, lens):
+    """How badly is a camera at cp (set-local) blocked from the heads of names at time t? 0 = clean."""
+    O_ = Vector(ORG[setk]); dg = DG(); pen = 0.0; th = 18.0 / lens
+    if cp.z < 0.3: return 9.0
+    for n in A:
+        dl = (_hd(A, n, t) - cp).length
+        if dl < 1.2: pen += 1.5
+    for n in names:
+        h = _hd(A, n, t)
+        sd = (h - cp).cross(Vector((0, 0, 1))); sd = sd.normalized() * 0.42 if sd.length > 1e-3 else Vector((0.42, 0, 0))
+        for tg in (h, h + Vector((0, 0, -0.3)), h + Vector((0, 0, 0.25)), h + sd, h - sd):
+            dv = tg - cp; L = dv.length; dn = dv / L; o = cp + O_; rem = L - 0.4
+            for _ in range(8):
+                if rem <= 0: break
+                hit, loc, nrm, idx, ob, mw = S.ray_cast(dg, o, dn, distance=rem)
+                if not hit: break
+                if not _charobj(ob): pen += 1.0; break
+                st = (loc - o).length + 0.04; o = loc + dn * 0.04; rem -= st
+        seg = h - cp; L2 = max(seg.length_squared, 1e-6)
+        for m in A:
+            if m == n: continue
+            c = _hd(A, m, t); c.z -= 0.15; u = (c - cp).dot(seg) / L2
+            if 0.03 < u < 0.95 and (cp + seg * u - c).length < 0.58: pen += 0.6
+        for fp, fr_ in FOGS:
+            u = (fp - cp).dot(seg) / L2
+            if 0.0 < u < 0.95 and (cp + seg * u - fp).length < fr_: pen += 0.6
+    c = sum((_hd(A, n, t) for n in names), Vector()) / len(names); fw = (c - cp).normalized(); rt = fw.cross(Vector((0, 0, 1)))
+    if rt.length > 1e-3:
+        rt.normalize(); up = rt.cross(fw); cd_ = (c - cp).length
+        for m in A:                                              # somebody who is not the subject sitting in the foreground of the frame
+            if m in names: continue
+            dvm = _hd(A, m, t) - cp; z = dvm.dot(fw)
+            if 0.2 < z < cd_ * 0.85 and abs(dvm.dot(rt) / z / th) < 1.15 and abs(dvm.dot(up) / z / (th * 9 / 16)) < 1.3: pen += 0.9 if z < 3.0 else 0.35
+        for fp, fr_ in FOGS:                                     # fog cubes close in front of the lens
+            dvm = fp - cp; z = dvm.dot(fw)
+            if (fp - cp).length < fr_ + 0.5 or (0.0 < z < 2.6 and abs(dvm.dot(rt)) < z * th + fr_ and abs(dvm.dot(up)) < z * th * 0.6 + fr_): pen += 0.8
+        for lat in (-0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8):   # posts, trunks and stalls standing between the lens and the group
+            for u_ in (-0.25, 0.3):
+                dn = (fw + rt * lat * th + up * u_ * th * 9 / 16).normalized(); o = cp + O_; rem = cd_ * 0.72
+                for _ in range(6):
+                    hit, loc, nrm, idx, ob, mw = S.ray_cast(dg, o, dn, distance=rem)
+                    if not hit: break
+                    if not _charobj(ob): pen += 0.22; break
+                    st = (loc - o).length + 0.04; o = loc + dn * 0.04; rem -= st
+                    if rem <= 0: break
+        for lat in (-0.85, 0.0, 0.85):
+            for u_ in (-0.8, 0.0, 0.8):
+                dn = (fw + rt * lat * th + up * u_ * th * 9 / 16).normalized()
+                hit, loc, nrm, idx, ob, mw = S.ray_cast(dg, cp + O_, dn, distance=2.0)
+                if hit and not _charobj(ob): pen += 0.5
+    return pen
+def view(setk, A, names, t0, t1, ang=None, d=None, h=0.8, lens=40, spk=None, tz=0.5, wob=0.2, side=1, tag=""):
+    """Two camera keys framing names over [t0, t1] from compass angle ang (default: in front of them), distance fitted to the group, checked clear."""
+    names = [n for n in names if n in A]; tm = (t0 + t1) / 2; th = 18.0 / lens; lens0 = lens
+    def cen(t): return sum((A[n].pos(t) for n in names), Vector()) / len(names)
+    def facing(a):
+        f = 0.0
+        for n in names:
+            cs = math.cos(A[n].yaw(tm) - a)
+            if cs < -0.25: f += 2.5 if n == spk else (0.5 if len(names) < 4 else 0.2)
+            elif cs < 0.25 and n == spk: f += 0.4
+        return f
+    if ang is None:
+        v = Vector((0, 0, 0))
+        for n in names: y = A[n].yaw(tm); v += (3.0 if n == spk else 1.0) * Vector((math.cos(y), math.sin(y), 0))
+        a0 = math.atan2(v.y, v.x) if v.length > 0.3 else -pi / 2
+        angs = [a0 + side * s_ for s_ in (0.4, -0.4, 0.1, 0.75, -0.75, 1.1, -1.1, 1.45, -1.45)]
+    else: angs = [ang + s_ for s_ in (0.0, 0.2, -0.2, 0.45, -0.45, 0.75, -0.75, 1.1, -1.1)]
+    best = None
+    for i, a in enumerate(angs):
+        fwd = Vector((math.cos(a), math.sin(a), 0)); rt = Vector((-math.sin(a), math.cos(a), 0))
+        lat = max(abs((A[n].pos(t) - cen(t)).dot(rt)) for n in names for t in (t0, t1)); dep = max((A[n].pos(t) - cen(t)).dot(fwd) for n in names for t in (t0, t1))
+        d0 = d or max(3.9, (lat + 1.3) / (th * 0.88) + 0.5 * dep); fc = facing(a)
+        for dk in (1.0, 0.85, 1.2):
+            for dh in (0.0, 0.45, 0.9):
+                off = fwd * d0 * dk + Vector((0, 0, h + dh)); cost = 0.06 * i + 0.3 * dh + 0.2 * abs(dk - 1) + fc; ln = lens
+                hitd = None; L_ = 1.0
+                for tq in (t0, tm, t1):                         # a wall between the group and the camera at any moment of the hold: come in front of it and widen the lens
+                    o_ = cen(tq) + Vector((0, 0, 0.6)); dv = cen(tq) + off - o_; L_ = dv.length; dn = dv / L_; o2 = o_ + Vector(ORG[setk]); rem = L_ + 0.5
+                    for _ in range(8):
+                        hit, loc, nrm, idx, ob, mw = S.ray_cast(DG(), o2, dn, distance=rem)
+                        if not hit: break
+                        if not _charobj(ob): hd_ = L_ + 0.5 - rem + (loc - o2).length; hitd = hd_ if hitd is None else min(hitd, hd_); break
+                        st = (loc - o2).length + 0.04; o2 = loc + dn * 0.04; rem -= st
+                        if rem <= 0: break
+                if hitd is not None:
+                    k_ = max(0.2, (hitd - 0.7) / L_); off = Vector((off.x * k_, off.y * k_, off.z)); ln = max(18.0, lens * max(k_, 0.5)); cost += 0.5 * max(0.0, 0.55 - k_) + 0.1
+                if best and cost >= best[0]: continue
+                ts_ = (t0 + 0.05, tm, t1 - 0.05) if t1 - t0 < 3.5 else (t0 + 0.05, t0 + (t1 - t0) * 0.25, tm, t0 + (t1 - t0) * 0.75, t1 - 0.05)
+                pen = sum(_clear(setk, A, t, cen(t) + off, names, ln) for t in ts_) / len(ts_)
+                if best is None or pen + cost < best[0]: best = (pen + cost, off, rt, pen, a, ln)
+                if pen == 0: break
+            if best[3] == 0 and best[0] < 0.06 * (i + 1): break
+        if best[3] == 0 and best[0] < 0.06 * (i + 1): break
+    sc, off, rt, pen, a, lens = best
+    if pen > 0.35: print("VIEW %s %.1f-%.1f %s pen=%.2f ang=%.2f" % (tag, t0, t1, ",".join(names)[:60], pen, a), flush=True)
+    c0, c1 = cen(t0), cen(t1); tzv = Vector((0, 0, tz))
+    return [(t0, tuple(c0 + off), tuple(c0 + tzv), lens), (t1, tuple(c1 + off + rt * (wob if lens == lens0 else 0.0)), tuple(c1 + tzv), lens)]
+def cover(name, secs, setk, look, A, lines=(), wide=None, plan=None, after=None, who=None, wd=None, wh=1.1, wlens=32, maxhold=7.0, wnames=None, ch=0.8, kcam=None):
+    """Like scene(), but every hold comes from view(): W = the principals from compass angle `wide`, a name = that speaker close, a tuple = those actors.
+    plan (optional) = [(t0, "W" | name | (names...), {view kwargs})] replaces the automatic cutting."""
+    if ONLY and name not in ONLY: return shot(name, secs, setk, [], A, look, lines, who=who, after=after)
+    separate(name, A); ST.O = Vector(ORG[setk]); ST.resolve(name, A, secs)
+    ls = sorted(lines, key=lambda l: l[0]); sc_ = SCHED.get(name)
+    if sc_ and len(sc_) == len(ls): ls = [(sc_[i][0], ch_, tx) for i, (t, ch_, tx) in enumerate(ls)]
+    princ = wnames or [n for n in A if n in VMAP.values()] or list(A)
+    def near(n, t, k=2):
+        if n not in A: return (n,)
+        p = A[n].pos(t); o = sorted((m for m in princ if m != n), key=lambda m: (A[m].pos(t) - p).length)
+        return tuple([n] + [m for m in o[:k] if (A[m].pos(t) - p).length < 3.2])
+    if plan is None:
+        plan = [(0.0, "W", {})]; last = None; k = 0
+        for i, (tl, ch_, tx) in enumerate(ls):
+            n = _who(ch_, who)
+            if n not in A: continue
+            s0 = max(tl - 0.2, 0.0)
+            if s0 - plan[-1][0] < 1.6:
+                if len(plan) == 1 and s0 < 1.6: continue
+                if n == last: continue
+            if n == last and s0 - plan[-1][0] < 5.0: continue
+            k += 1; kind = near(n, s0) if (k % 3 == 0 or n == last) else n
+            plan.append((s0, kind, {"spk": n})); last = n
+    out = []
+    for j, (s0, kind, kw) in enumerate(plan):                   # split holds that run too long: second half on another framing
+        s1 = plan[j + 1][0] if j + 1 < len(plan) else secs; out.append((s0, kind, kw))
+        if s1 - s0 > maxhold and not kw.get("long") and kind != "K":
+            sp = kw.get("spk"); mid = s0 + (s1 - s0) * 0.5
+            if kind == "W": alt = near(sp or princ[0], mid, 3) if len(princ) > 1 else princ[0]
+            elif isinstance(kind, str): alt = near(kind, mid) if len(near(kind, mid)) > 1 else "W"
+            else: alt = sp if sp else "W"
+            out.append((mid, alt, {"spk": sp} if sp else {}))
+    keys_ = []; side = 1
+    for j, (s0, kind, kw) in enumerate(out):
+        s1 = out[j + 1][0] if j + 1 < len(out) else secs; kw = {k_: v for k_, v in kw.items() if k_ != "long"}
+        if j: s0 += 0.03
+        if kcam and isinstance(kind, str) and kind in kcam: ks = kcam[kind](A, s0, s1)
+        elif kind == "K": ks = [(s0 if i_ == 0 else k_[0],) + tuple(k_[1:]) for i_, k_ in enumerate(kw["keys"])]
+        elif kind == "W":
+            c = sum((A[n].pos(s0) for n in princ), Vector()) / len(princ); nm = [n for n in princ if (A[n].pos(s0) - c).length < 9.0] or princ
+            a_ = dict(ang=wide, d=wd, h=wh, lens=wlens); a_.update(kw); ks = view(setk, A, nm, s0, s1, tag=name, **a_)
+        elif isinstance(kind, str): a_ = dict(h=ch, lens=45, side=side, spk=kind); a_.update(kw); ks = view(setk, A, [kind], s0, s1, tag=name, **a_); side = -side
+        else: a_ = dict(h=ch + 0.1, lens=40, side=side); a_.update(kw); ks = view(setk, A, list(kind), s0, s1, tag=name, **a_); side = -side
+        if keys_: keys_.append(None)
+        keys_.extend(ks)
+    ST.no_direct = True
+    try: return shot(name, secs, setk, cut(keys_), A, look, lines, who=who, after=after)
+    finally: ST.no_direct = False
+def _room(setk, x0, x1, y1, h, col):
+    """Close a three-walled set: a front wall with a door and a ceiling the lights ignore, so no camera angle shows sky indoors."""
+    R0 = SETS[setk][0]; wm = gs.noise_mat(col, tuple(c * 0.92 for c in col), 4, 0.8, 0.05)
+    for a_, b_ in (((x0, -0.1, 0), (-1.0, 0, h)), ((1.0, -0.1, 0), (x1, 0, h)), ((-1.0, -0.1, 2.0), (1.0, 0, h))): w = gs.box(R0, a_, b_, wm, 0); w.visible_shadow = False
+    d = gs.box(R0, (-1.0, -0.06, 0), (1.0, 0.03, 2.0), gc.mat((0.4, 0.26, 0.18), 0.6), 0.02); d.visible_shadow = False
+    ce = gc.prim("cube", ((x1 - x0) / 2, y1 / 2, 0.05), ((x0 + x1) / 2, y1 / 2, h + 0.05), gs.MAT["white"], R0, bevel=0); ce.visible_shadow = False; ce.visible_diffuse = False; ce.visible_glossy = False
+def fixed_cam(who, pos, lens=55, tz=0.55):
+    """A hand-placed camera (set-local pos) that keeps actor(s) `who` in frame: for spots where no front angle is free (the council table, the shop counter)."""
+    names = [who] if isinstance(who, str) else list(who)
+    def f(A, s0, s1):
+        c0 = sum((A[n].pos(s0) for n in names), Vector()) / len(names); c1 = sum((A[n].pos(s1) for n in names), Vector()) / len(names)
+        return [(s0, pos, (c0.x, c0.y, c0.z + tz), lens), (s1, (pos[0] * 0.94, pos[1] + 0.1, pos[2]), (c1.x, c1.y, c1.z + tz), lens)]
+    return f
+KC = {"JackGim": fixed_cam("JackGim", (-3.6, 4.7, 1.05), 50), "EmmaGim": fixed_cam("EmmaGim", (-3.9, 4.2, 1.0), 50), "WilliamGim": fixed_cam("WilliamGim", (3.7, 4.7, 1.05), 50)}
+KCW = dict(KC); KCW["W"] = fixed_cam(KG, (3.9, 4.6, 1.2), 34)
+KCL = dict(KC); KCL["WilliamGim"] = fixed_cam("WilliamGim", (-3.6, 4.9, 1.1), 50)
+KS = {"JackGim": fixed_cam("JackGim", (-3.6, 7.9, 1.9), 50), "EmmaGim": fixed_cam("EmmaGim", (-3.8, 7.8, 1.8), 50), "WilliamGim": fixed_cam("WilliamGim", (5.3, 7.0, 1.5), 50)}
+_room("COUNCIL", -7, 7, 12, 4.5, (0.55, 0.45, 0.65)); _room("SHOP", -6, 6, 9, 3.4, (0.95, 0.8, 0.3)); bpy.context.view_layer.update()
 TW = SETS["TOWN"][1]; CO = SETS["COUNCIL"][1]; SH = SETS["SHOP"][1]; HM = SETS["HOME"][1]; GT = SETS["GATE"][1]; TR = SETS["TOWN"][0]
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FOLK = EXN[:24]
 def town_base(lamp_e=1.5):
@@ -20,6 +188,7 @@ def grey_now(name, grey=(0.45, 0.45, 0.5)):
         b = next(n for n in o.material_slots[0].material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value = (*[x ** 2.2 for x in grey], 1)
 grey_now("Towngim3")
 FOG = fx.fog_bank(TR, (30, 40, -8, 8, 0, 4), 160, seed=4)
+FOGS[:] = [(Vector(o.location), max(0.35, max(o.dimensions) * 0.6)) for o in FOG[0]]
 def fog_show():
     for o in FOG[0] + FOG[1]: appear(o, 0, 999)
     fx.flicker(FOG[1], ST.f0, ST.f1, seed=ST.f0)
@@ -27,7 +196,7 @@ def counter(setk, pos, steps, size=0.34, col=(1.0, 0.95, 0.3)):
     """Floating hologram energy counter: steps = [(t, value), ...]; each value shows until the next step."""
     R = SETS[setk][0]
     for i, (t, v) in enumerate(steps):
-        o = g3.text("%d" % v, pos, size, R, g3.glow(col, 3.5)); appear(o, t, steps[i + 1][0] - 0.01 if i + 1 < len(steps) else 999)
+        o = g3.text("%d" % v, pos, size, R, g3.glow(col, 3.5)); appear(o, t, steps[i + 1][0] - 0.01 if i + 1 < len(steps) else (ST.f1 - ST.f0) / 24.0)
 def seat(i): x, y, z = CO["seats"][i]; return (x, y, math.atan2(4.0 - y, -x), "stand", z)
 COUNCIL = {"MayorPip": seat(0), "JudgeRam": seat(1), "ElderKilo": seat(2), "CouncilorMeg": seat(3), "NanaGloop": seat(4)}
 def hall(extra=None, t_map=None):
@@ -37,36 +206,36 @@ def hall(extra=None, t_map=None):
 
 # =================================================================== CHAPTER 9: THE COUNCIL
 # 1. dawn at the fountain (hand-off 4->5 held), the kids decide
-A = {}; crowd(A, FOLK[:24], 5, (-6, 6, -7, -4), face=N)
+A = {}; crowd(A, FOLK[:12], 5, (-7.4, -2.6, -4.0, -1.0), face=0.35); crowd(A, FOLK[12:24], 6, (2.6, 7.4, -4.0, -1.0), face=pi - 0.35)
 A.update(stand({"MayorPip": (0, -1.05, So, "stand", 0.4), "EmmaGim": (-1.2, -3, N), "JackGim": (0, -3, N), "WilliamGim": (1.2, -3, N), "Towngim3": (3, -1, W_)}))
 for i, n in enumerate(FOLK[:24]): A[n].go(4 + 0.2 * i, 12 + 0.2 * i, 26 + (i % 6) * 0.8, 3.6 + (i // 6) * 0.5, "walk")
 A["MayorPip"].go(3, 5, 0, -2.4, "walk").go(5, 13, 27, 3.2, "walk"); A["Towngim3"].go(4, 8, 6, -1.2, "sneak")
 A["JackGim"].face(9, E + 0.4); A["EmmaGim"].face(9.4, E); A["WilliamGim"].face(9.2, W_)
 def a(): town_base(); fog_show()
-scene("dawn_decide", 16, "TOWN", "dawn", A, [(8.4, "WILLIAM", "Noon. That gives us four hours to practise what we say."), (12.2, "EMMA", "We just say the truth."), (14.4, "JACK", "Right. The truth.")],
-      keys=cut([(0, (0, -14, 7), (0, 0, 1), 28), (8, (0, -12, 6), (0, -2, 1), 28), None, (8.03, (2.2, -5.4, 0.8), (0.2, -3, 0.5), 38), (16, (2.4, -5.6, 0.8), (0.2, -3, 0.5), 38)]), after=a)
+cover("dawn_decide", 16, "TOWN", "dawn", A, [(8.4, "WILLIAM", "Noon. That gives us four hours to practise what we say."), (12.2, "EMMA", "We just say the truth."), (14.4, "JACK", "Right. The truth.")],
+      wnames=KG, plan=[(0, "K", dict(keys=[(0, (0, -7.5, 9), (0, -1.5, 0.5), 28), (7.9, (0.6, -7.2, 8.2), (0, -1.8, 0.5), 28)])), (7.9, "WilliamGim", {}), (11.9, "EmmaGim", {}), (13.8, tuple(KG), dict(ang=0.9, spk="JackGim"))], after=a)
 # 2. into the chamber
 A = {n: Act(*v) for n, v in COUNCIL.items()}
-A.update({"JackGim": Act(0, -0.6, N).go(0.5, 7, 0, 1.6, "walk"), "WilliamGim": Act(1.0, -0.8, N).go(0.8, 7.3, 1.1, 1.5, "walk"), "EmmaGim": Act(-1.0, -0.8, N).go(0.6, 7.2, -1.1, 1.5, "walk")})
+A.update({"JackGim": Act(0, 0.75, N).go(0.5, 7, 0, 1.9, "walk"), "WilliamGim": Act(1.25, 0.75, N).go(0.8, 7.3, 1.25, 1.8, "walk"), "EmmaGim": Act(-1.25, 0.75, N).go(0.6, 7.2, -1.25, 1.8, "walk")})
 for n in KG: A[n].look(7.5, 18, 0.0, 0.35)
-scene("chamber", 18, "COUNCIL", "indoor", A, [(2.0, "WILLIAM", "It is bigger on the inside."), (5.0, "EMMA", "Everybody is looking at us."), (9.6, "ELDER", "Come closer, children. The table will not bite."),
-      (13.6, "RAM", "The table, no. I make no promises.")], view=-pi / 2 + 0.25, dist=9, high=1.0, after=hall)
+cover("chamber", 18, "COUNCIL", "indoor", A, [(2.0, "WILLIAM", "It is bigger on the inside."), (5.0, "EMMA", "Everybody is looking at us."), (9.6, "ELDER", "Come closer, children. The table will not bite."),
+      (13.6, "RAM", "The table, no. I make no promises.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=24, kcam=KC, after=hall)
 # 3. the council opens
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 A["MayorPip"].hop(15.6, 0.15)
-scene("council_open", 22, "COUNCIL", "indoor", A, [(0.8, "ELDER", "This council is now in session. Judge Ram, the report."), (5.0, "RAM", "Fog on the east edge. Two citizens grey. Lamps failing."),
-      (10.0, "MEG", "And the fog arrived the same week these three did."), (14.4, "MAYOR", "Which is a coincidence! Probably! Is it?"), (18.4, "ELDER", "Let them speak.")], after=hall)
+cover("council_open", 22, "COUNCIL", "indoor", A, [(0.8, "ELDER", "This council is now in session. Judge Ram, the report."), (5.0, "RAM", "Fog on the east edge. Two citizens grey. Lamps failing."),
+      (10.0, "MEG", "And the fog arrived the same week these three did."), (14.4, "MAYOR", "Which is a coincidence! Probably! Is it?"), (18.4, "ELDER", "Let them speak.")], wide=-pi / 2 - 0.35, wh=1.8, wlens=24, wnames=list(COUNCIL), kcam=KC, after=hall)
 # 4. the kids tell their story
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 A["EmmaGim"].go(0.4, 2, -0.9, 2.3, "walk").face(2.2, N); A["JackGim"].look(14, 24, -0.6, -0.3)
-scene("our_story", 24, "COUNCIL", "indoor", A, [(1.4, "EMMA", "We are not from Gimtopia. We are from outside. From a school."), (6.4, "EMMA", "There was a lab, and a machine, and a light."),
-      (10.8, "WILLIAM", "And then we were here. Shaped like this."), (14.6, "MEG", "Outside. Through a door."), (17.8, "ELDER", "Like the old story."), (20.8, "JACK", "It is just a story, though. Right?")], after=hall)
+cover("our_story", 24, "COUNCIL", "indoor", A, [(1.4, "EMMA", "We are not from Gimtopia. We are from outside. From a school."), (6.4, "EMMA", "There was a lab, and a machine, and a light."),
+      (10.8, "WILLIAM", "And then we were here. Shaped like this."), (14.6, "MEG", "Outside. Through a door."), (17.8, "ELDER", "Like the old story."), (20.8, "JACK", "It is just a story, though. Right?")], wide=0.5, wh=1.2, wlens=30, wnames=KG, kcam=KCW, after=hall)
 # 5. uproar
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 A["JudgeRam"].hop(0.6, 0.25).pose(1, "point"); A["MayorPip"].pose(4, "scared"); A["CouncilorMeg"].hop(6, 0.15)
 for n in KG: A[n].pose(2, "scared").pose(9, "stand")
-scene("uproar", 18, "COUNCIL", "indoor", A, [(0.6, "RAM", "Outsiders! The storm came in behind them!"), (4.2, "MAYOR", "Order! Order! Somebody order, please!"), (7.6, "MEG", "Ram, they are children."),
-      (10.4, "RAM", "They are a door, Meg. And doors swing both ways."), (14.4, "ELDER", "Enough. Fear does not measure anything.")], after=hall)
+cover("uproar", 18, "COUNCIL", "indoor", A, [(0.6, "RAM", "Outsiders! The storm came in behind them!"), (4.2, "MAYOR", "Order! Order! Somebody order, please!"), (7.6, "MEG", "Ram, they are children."),
+      (10.4, "RAM", "They are a door, Meg. And doors swing both ways."), (14.4, "ELDER", "Enough. Fear does not measure anything.")], wide=-pi / 2 + 0.5, wh=2.0, wlens=24, wnames=list(COUNCIL), kcam=KC, after=hall)
 # 6. William maps the fog
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 A["WilliamGim"].go(1, 4, 0.8, 2.7, "walk").face(4.2, N).look(4.5, 26, 0, -0.2); A["ElderKilo"].look(6, 26, 0, -0.3)
@@ -75,72 +244,76 @@ def a():
         o = CO["fogmap"]; at(o, "scale", 0, (1, 1, 1)); at(o, "scale", 8, (1, 1, 1)); at(o, "scale", 18, (1.9, 1.5, 1.1)); at(o, "scale", 26, (2.1, 1.7, 1.15)); glowk(o, 8, 2.0); glowk(o, 18, 5.0)
         counter("COUNCIL", (0, 4.0, 2.6), [(14, 3)], 0.5, (0.8, 0.4, 1.0))
     hall(m)
-scene("fog_math", 26, "COUNCIL", "indoor", A, [(1.0, "WILLIAM", "May I? I have been timing it. One lamp every hour."), (6.0, "WILLIAM", "The core is here. The fog is here. The gap closes like this."),
+cover("fog_math", 26, "COUNCIL", "indoor", A, [(1.0, "WILLIAM", "May I? I have been timing it. One lamp every hour."), (6.0, "WILLIAM", "The core is here. The fog is here. The gap closes like this."),
       (11.6, "WILLIAM", "Three days. Maybe less."), (15.0, "MEG", "And when it reaches the core?"), (18.0, "ELDER", "Then the server forgets us. Every gim. Every street."), (22.8, "MAYOR", "Three days. I need to sit down. I am sitting down.")],
-      view=pi / 2 + 0.5, after=a)
+      wide=-pi / 2 - 0.5, wh=1.7, wlens=24, kcam=KC, after=a)
 # 7. the only exit
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 def a(): hall(lambda: (glowk(CO["map"], 0, 1.2), glowk(CO["map"], 8, 4.0)))
-scene("exit", 22, "COUNCIL", "indoor", A, [(0.8, "ELDER", "There is one way out of Gimtopia. The portal in the core."), (5.4, "NANA", "The founders built it. Only they ever used it."),
-      (9.6, "EMMA", "So we go to the core, we go home."), (12.4, "RAM", "Through every work map. Through the fog. Past the guardian."), (17.0, "JACK", "We play games for a living. Kind of. We can do it.")], after=a)
+cover("exit", 22, "COUNCIL", "indoor", A, [(0.8, "ELDER", "There is one way out of Gimtopia. The portal in the core."), (5.4, "NANA", "The founders built it. Only they ever used it."),
+      (9.6, "EMMA", "So we go to the core, we go home."), (12.4, "RAM", "Through every work map. Through the fog. Past the guardian."), (17.0, "JACK", "We play games for a living. Kind of. We can do it.")], wide=-pi / 2 - 0.6, wh=1.5, wlens=24, kcam=KC, after=a)
 # 8. Jack almost tells
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 A["JackGim"].go(1, 3, 0, 2.4, "walk").face(3.2, N).look(9, 15, 0.5, -0.4).look(15, 24, 0, 0.1); A["EmmaGim"].look(5, 24, 0.8)
-scene("almost", 24, "COUNCIL", "indoor", A, [(3.4, "JACK", "There is something else. In the lab, the machine had a button."), (8.6, "ELDER", "Yes?"),
-      (10.4, "JACK", "And it... it was red. Very red."), (14.0, "RAM", "That is not information."), (16.6, "JACK", "No. Sorry. Never mind."), (20.4, "EMMA", "Jack.")], view=-pi / 2 + 0.6, after=hall)
+cover("almost", 24, "COUNCIL", "indoor", A, [(3.4, "JACK", "There is something else. In the lab, the machine had a button."), (8.6, "ELDER", "Yes?"),
+      (10.4, "JACK", "And it... it was red. Very red."), (14.0, "RAM", "That is not information."), (16.6, "JACK", "No. Sorry. Never mind."), (20.4, "EMMA", "Jack.")], wide=0.7, wh=1.2, wlens=30, wnames=KG, kcam=KCW, after=hall)
 # 9. the vote
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 for i, n in enumerate(("ElderKilo", "CouncilorMeg", "NanaGloop", "MayorPip")): A[n].hop(6 + 1.2 * i, 0.2)
 A["JudgeRam"].hop(14, 0.12); A["MayorPip"].hop(18, 0.3)
-scene("vote", 22, "COUNCIL", "indoor", A, [(0.8, "ELDER", "We vote. Do we help the children reach the core?"), (5.6, "MEG", "Yes."), (7.0, "NANA", "Yes."), (8.4, "MAYOR", "Yes! Is it my turn? Yes."),
-      (11.4, "RAM", "Hm. If they reach the core, the door closes behind them."), (14.4, "RAM", "Yes."), (16.8, "ELDER", "Then Gimtopia will lend you what it can.")], after=hall)
+cover("vote", 22, "COUNCIL", "indoor", A, [(0.8, "ELDER", "We vote. Do we help the children reach the core?"), (5.6, "MEG", "Yes."), (7.0, "NANA", "Yes."), (8.4, "MAYOR", "Yes! Is it my turn? Yes."),
+      (11.4, "RAM", "Hm. If they reach the core, the door closes behind them."), (14.4, "RAM", "Yes."), (16.8, "ELDER", "Then Gimtopia will lend you what it can.")], wide=-pi / 2 + 0.15, wh=2.2, wlens=24, wnames=list(COUNCIL), kcam=KC, after=hall)
 # 10. Nana's blessing
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1))
 A["NanaGloop"].go(0.5, 6, 1.6, 2.8, "walk").face(6.2, W_ + 0.6)
-scene("blessing", 24, "COUNCIL", "indoor", A, [(6.6, "NANA", "The founders faded because they went alone. Do not go alone."), (12.0, "WILLIAM", "We have each other."), (14.0, "NANA", "Then keep it that way. Whatever you learn on the road."),
-      (19.0, "EMMA", "We will.")], after=hall)
+cover("blessing", 24, "COUNCIL", "indoor", A, [(6.6, "NANA", "The founders faded because they went alone. Do not go alone."), (12.0, "WILLIAM", "We have each other."), (14.0, "NANA", "Then keep it that way. Whatever you learn on the road."),
+      (19.0, "EMMA", "We will.")], wide=-pi / 2 - 0.4, wh=1.6, wlens=24, kcam=KCL,
+      plan=[(0, "K", dict(keys=[(0, (-3.4, 0.8, 1.7), (0.9, 4.6, 0.8), 24), (6.4, (-3.0, 1.0, 1.6), (0.9, 4.2, 0.8), 24)])), (6.4, "NanaGloop", {}), (11.8, "WilliamGim", {}), (13.8, "NanaGloop", dict(side=-1)), (18.8, "EmmaGim", {}),
+            (20.6, "K", dict(keys=[(20.6, (-3.2, 0.9, 1.6), (0.9, 3.4, 0.7), 28), (24, (-3.0, 1.0, 1.6), (0.9, 3.4, 0.7), 28)]))], after=hall)
 # 11. Coinz's offer
 A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1)); A["Coinz"] = Act(-4.5, 0.6, E).go(0, 3, -2.4, 1.4, "walk").face(3.2, E)
 for n in KG: A[n].face(3.6, W_ + 0.3)
-scene("coinz_offer", 18, "COUNCIL", "indoor", A, [(1.0, "COINZ", "Lend? Ha. You will need boots, shields, maps."), (5.4, "COINZ", "Best gear in Gimtopia. Coinz Upgrades. Cash only."), (10.2, "JACK", "Cash?"),
-      (11.6, "COINZ", "Energy, kid. How much you got?"), (14.6, "WILLIAM", "Zero. We have zero.")], after=hall)
+cover("coinz_offer", 18, "COUNCIL", "indoor", A, [(1.0, "COINZ", "Lend? Ha. You will need boots, shields, maps."), (5.4, "COINZ", "Best gear in Gimtopia. Coinz Upgrades. Cash only."), (10.2, "JACK", "Cash?"),
+      (11.6, "COINZ", "Energy, kid. How much you got?"), (14.6, "WILLIAM", "Zero. We have zero.")], wide=pi / 2 - 0.3, wh=1.3, wlens=28, wnames=KG + ["Coinz"], after=hall)
 # 12. outside the hall
-A = stand({"JackGim": (28, 3.0, So), "WilliamGim": (29.2, 3.0, So), "EmmaGim": (26.8, 3.0, So)})
-A["Sprocket"] = Act(22, 1.0, E).go(0, 4, 27.4, 1.6, "run").face(4.2, N)
-A["EmmaGim"].go(5, 7, 27.4, 2.6, "walk").face(7.2, E)
-scene("outside", 20, "TOWN", "day", A, [(1.0, "SPROCKET", "Did they say yes? They said yes!"), (5.6, "SPROCKET", "I am coming too. If Cog is out there, I am finding him."),
-      (10.4, "EMMA", "Jack. What was the red button thing?"), (13.4, "JACK", "Nothing. I panicked. Big room."), (16.6, "EMMA", "Okay.")], view=-pi / 2, after=lambda: (town_base(), fog_show()))
+A = stand({"JackGim": (26.4, 1.9, So), "WilliamGim": (27.7, 1.9, So), "EmmaGim": (25.1, 1.9, So)})
+A["Sprocket"] = Act(20, 0.0, E).go(0, 4, 26.0, -0.3, "run").face(4.2, N)
+A["EmmaGim"].go(9.5, 11, 25.2, 1.3, "walk").face(11.2, E - 0.5); A["JackGim"].face(13, W_ + 0.9)
+cover("outside", 20, "TOWN", "day", A, [(1.0, "SPROCKET", "Did they say yes? They said yes!"), (5.6, "SPROCKET", "I am coming too. If Cog is out there, I am finding him."),
+      (10.4, "EMMA", "Jack. What was the red button thing?"), (13.4, "JACK", "Nothing. I panicked. Big room."), (16.6, "EMMA", "Okay.")], wide=-pi / 2 - 0.3, wlens=30, after=lambda: (town_base(), fog_show()))
 # 13. broke
 A = trio(10, 1.2, So); A["Sprocket"] = Act(11.6, 2.0, W_)
 for n in KG: A[n].look(1, 6, 0, -0.5)
 def a(): town_base(); fog_show(); counter("TOWN", (10, 1.2, 2.2), [(6, 0)], 0.42)
-scene("broke", 16, "TOWN", "day", A, [(1.0, "WILLIAM", "Total energy: zero."), (4.0, "SPROCKET", "Then you do what every gim does. You work."), (9.2, "JACK", "Like, a job?"), (11.2, "SPROCKET", "Like five jobs. Three days, remember?")],
-      view=-pi / 2 + 0.3, after=a)
+cover("broke", 16, "TOWN", "day", A, [(1.0, "WILLIAM", "Total energy: zero."), (4.0, "SPROCKET", "Then you do what every gim does. You work."), (9.2, "JACK", "Like, a job?"), (11.2, "SPROCKET", "Like five jobs. Three days, remember?")],
+      wide=-pi / 2 + 0.3, after=a)
 
 # =================================================================== CHAPTER 10: GEARING UP
 # 14. the shop
-A = trio(0, 1.2, N); A["Coinz"] = Act(0, 6.7, So)
+A = trio(0, 1.2, N); A["Coinz"] = Act(0, 7.5, So, z=0.5)
 A["JackGim"].go(1, 6, -3.0, 3.6, "walk").face(6.2, N); A["WilliamGim"].go(1.5, 7, 3.0, 3.6, "walk").face(7.2, N); A["EmmaGim"].go(1.2, 6.5, 0, 4.4, "walk").face(6.7, N)
 def a():
     lights(SH["lights"], 500)
     for nm, o in SH["items"].items():
         z0 = o.location.z
         for f in range(ST.f0, ST.f1 + 1, 12): keyv(o, "location", f, (o.location.x, o.location.y, z0 + 0.06 * math.sin(f * 0.06))); keyv(o, "rotation_euler", f, (0, 0, f * 0.02))
-scene("shop", 22, "SHOP", "indoor", A, [(1.0, "COINZ", "Welcome, welcome. Touch nothing you cannot afford."), (6.4, "JACK", "Speed boots. One hundred twenty."), (9.6, "WILLIAM", "Shield, two hundred. Map, sixty."),
-      (13.0, "EMMA", "Mega Bolt, nine hundred ninety nine?"), (16.4, "COINZ", "That one is for show. Like my smile.")], view=-pi / 2 + 0.2, high=0.6, after=a)
+cover("shop", 22, "SHOP", "indoor", A, [(1.0, "COINZ", "Welcome, welcome. Touch nothing you cannot afford."), (6.4, "JACK", "Speed boots. One hundred twenty."), (9.6, "WILLIAM", "Shield, two hundred. Map, sixty."),
+      (13.0, "EMMA", "Mega Bolt, nine hundred ninety nine?"), (16.4, "COINZ", "That one is for show. Like my smile.")], wide=-pi / 2 + 0.2, wh=1.6, wlens=24, kcam=KS,
+      plan=[(0, "K", dict(keys=[(0, (-4.6, 0.7, 1.9), (0.4, 5.6, 0.8), 24), (6.2, (-4.2, 0.9, 1.8), (0.4, 5.6, 0.8), 24)])), (6.2, "JackGim", {}), (9.4, "WilliamGim", {}), (12.8, "EmmaGim", {}), (16.2, "Coinz", {}), (19.3, "K", dict(keys=[(19.3, (4.4, 0.8, 1.8), (-0.4, 5.6, 0.8), 24), (22, (4.2, 0.9, 1.8), (-0.4, 5.6, 0.8), 24)]))], after=a)
 # 15. haggling
-A = trio(0, 4.6, N); A["Coinz"] = Act(0, 6.7, So)
+A = trio(0, 4.6, N); A["Coinz"] = Act(0, 7.5, So, z=0.5)
 A["JackGim"].go(0.5, 2, 0, 5.4, "walk"); A["Coinz"].pose(8, "point")
 def a(): lights(SH["lights"], 500); glowk(SH["till"], 0, 3); glowk(SH["till"], 10, 8)
-scene("haggle", 16, "SHOP", "indoor", A, [(0.6, "JACK", "What if we paid you later? Like, after saving the world?"), (6.0, "COINZ", "Later is not a currency."),
-      (9.2, "COINZ", "Three hundred eighty energy for the set. Come back with it."), (13.4, "WILLIAM", "Three hundred eighty. Noted.")], after=a)
+cover("haggle", 16, "SHOP", "indoor", A, [(0.6, "JACK", "What if we paid you later? Like, after saving the world?"), (6.0, "COINZ", "Later is not a currency."),
+      (9.2, "COINZ", "Three hundred eighty energy for the set. Come back with it."), (13.4, "WILLIAM", "Three hundred eighty. Noted.")], wide=-pi / 2 - 0.6, wh=1.4, wlens=28, kcam=KS,
+      plan=[(0, "JackGim", {}), (4.6, "K", dict(keys=[(4.6, (-3.6, 2.0, 1.5), (0.3, 6.4, 0.9), 30), (5.8, (-3.5, 2.1, 1.5), (0.3, 6.4, 0.9), 30)])), (5.8, "Coinz", {}), (9.0, "Coinz", dict(side=-1, d=5.0)), (13.2, "WilliamGim", {})], after=a)
 # 16. job 1: the bakery
 A = {"BakerCrumb": Act(-27, 3.4, So), "JackGim": Act(-25, 1.0, W_).go(1, 3, -27.6, 1.6, "run").go(5, 8, -24, 1.6, "run").go(9, 12, -27.4, 1.6, "run").go(13, 16, -24, 1.4, "run"),
      "EmmaGim": Act(-28.4, 2.6, E), "WilliamGim": Act(-26, 2.6, W_)}
 A["JackGim"].hop(8.2, 0.25)
 def a(): town_base(); counter("TOWN", (-26, 2.0, 2.4), [(0, 0), (8, 20), (13, 45)])
-scene("bakery", 18, "TOWN", "day", A, [(0.6, "CRUMB", "Loaves to the diner! Hot! Do not drop them!"), (6.0, "JACK", "Not dropping! Not dropping!"), (10.4, "EMMA", "Jack, those are the burnt ones."),
-      (13.6, "CRUMB", "Good hustle. Twenty five each.")], view=-pi / 2 + 0.5, after=a)
+cover("bakery", 18, "TOWN", "day", A, [(0.6, "CRUMB", "Loaves to the diner! Hot! Do not drop them!"), (6.0, "JACK", "Not dropping! Not dropping!"), (10.4, "EMMA", "Jack, those are the burnt ones."),
+      (13.6, "CRUMB", "Good hustle. Twenty five each.")], wide=-pi / 2 + 0.5, wlens=28, after=a)
 # 17. job 2: parcels
 A = {"PostgimZip": Act(-12, 2.0, So), "EmmaGim": Act(-12, 1.2, E).go(1, 6, 4, 1.4, "run").go(8, 13, -12, 0.6, "run"), "WilliamGim": Act(-13, 2.4, E).go(1.4, 7, 2, 2.0, "walk"),
      "JackGim": Act(-11, -1.0, N)}
@@ -151,16 +324,16 @@ scene("parcels", 18, "TOWN", "day", A, [(0.4, "ZIP", "Forty parcels, forty doors
 A = {"JackGim": Act(-20.5, 2.6, N).go(2, 6, -19, 2.8, "walk").pose(6.2, "scared").go(7, 10, -22, 2.0, "run"), "WilliamGim": Act(-21.6, 2.2, N), "EmmaGim": Act(-19.6, 2.2, W_)}
 for n in ("WilliamGim", "EmmaGim"): A[n].hop(7, 0.2)
 def a(): town_base(); counter("TOWN", (-20.5, 1.4, 2.4), [(0, 135), (14, 215)])
-scene("petstore", 18, "TOWN", "day", A, [(0.6, "WILLIAM", "We clean the pet pens. How bad can it be?"), (6.4, "JACK", "Something in there sneezed fire!"), (9.6, "EMMA", "Wild pets. Beyond the gate. Sprocket said."),
-      (13.6, "WILLIAM", "Eighty energy. Worth it.")], view=-pi / 2 + 0.4, after=a)
+cover("petstore", 18, "TOWN", "day", A, [(0.6, "WILLIAM", "We clean the pet pens. How bad can it be?"), (6.4, "JACK", "Something in there sneezed fire!"), (9.6, "EMMA", "Wild pets. Beyond the gate. Sprocket said."),
+      (13.6, "WILLIAM", "Eighty energy. Worth it.")], wide=-pi / 2 + 0.4, wlens=28, after=a)
 # 19. the tally
-A = trio(0, -2.6, N); A["Sprocket"] = Act(1.6, -1.4, W_ + 0.3)
+A = trio(-4.5, 0.4, So); A["Sprocket"] = Act(-2.2, 1.0, So - 0.5)
 for n in KG: A[n].hop(7.2, 0.3)
-def a(): town_base(); counter("TOWN", (0, -2.6, 2.4), [(0, 215), (3, 290), (5, 340), (6.8, 385)], 0.5)
-scene("tally", 14, "TOWN", "dusk", A, [(0.4, "WILLIAM", "Plus the diner. Plus the dishes. Plus Sprocket's crates."), (7.4, "JACK", "Three eighty five! We are rich!"), (10.4, "WILLIAM", "We are exactly five energy rich.")],
-      view=-pi / 2, after=a)
+def a(): town_base(); counter("TOWN", (-4.5, 0.4, 1.9), [(0, 215), (3, 290), (5, 340), (6.8, 385)], 0.5)
+cover("tally", 14, "TOWN", "dusk", A, [(0.4, "WILLIAM", "Plus the diner. Plus the dishes. Plus Sprocket's crates."), (7.4, "JACK", "Three eighty five! We are rich!"), (10.4, "WILLIAM", "We are exactly five energy rich.")],
+      wide=-pi / 2 - 0.15, wh=0.9, wlens=28, plan=[(0, "W", dict(tz=1.1)), (5.0, "W", dict(ang=-pi / 2 + 0.35, tz=1.1)), (9.0, "JackGim", {}), (10.6, "WilliamGim", {})], after=a)
 # 20. buying
-A = trio(0, 4.8, N); A["Coinz"] = Act(0, 6.7, So)
+A = trio(0, 4.8, N); A["Coinz"] = Act(0, 7.5, So, z=0.5)
 A["Coinz"].hop(4, 0.2).pose(12, "cheer")
 def a():
     lights(SH["lights"], 500); glowk(SH["till"], 0, 3); glowk(SH["till"], 3, 9); glowk(SH["till"], 4, 3)
@@ -168,31 +341,34 @@ def a():
         o = SH["items"][nm]; z0 = o.location.z; t0 = 6 + 3 * k; at(o, "location", 0, tuple(o.location)); at(o, "location", t0, tuple(o.location))
         at(o, "location", t0 + 1.5, (o.location.x, 5.4, 1.6)); appear(o, 0, t0 + 1.6)
     counter("SHOP", (0, 6.0, 2.2), [(0, 385), (3, 5)], 0.4)
-scene("buy", 26, "SHOP", "indoor", A, [(0.6, "WILLIAM", "Three hundred eighty. Counted twice."), (3.4, "COINZ", "Pleasure doing business."), (6.2, "COINZ", "Speed boots. Shield. Map."),
-      (15.6, "EMMA", "Where do they go? We do not have pockets."), (18.6, "COINZ", "Inventory, kid. It is a server. Everything is in your inventory."), (23.0, "JACK", "Cool. Cool cool cool.")], after=a)
+cover("buy", 26, "SHOP", "indoor", A, [(0.6, "WILLIAM", "Three hundred eighty. Counted twice."), (3.4, "COINZ", "Pleasure doing business."), (6.2, "COINZ", "Speed boots. Shield. Map."),
+      (15.6, "EMMA", "Where do they go? We do not have pockets."), (18.6, "COINZ", "Inventory, kid. It is a server. Everything is in your inventory."), (23.0, "JACK", "Cool. Cool cool cool.")], wide=-pi / 2 + 0.5, wh=1.4, wlens=28, kcam=KS,
+      plan=[(0, "WilliamGim", {}), (3.2, "Coinz", {}), (6.0, "K", dict(keys=[(6.0, (0.3, 0.9, 1.8), (0.0, 6.0, 1.0), 30), (15.3, (-0.2, 1.3, 1.7), (0.0, 6.0, 1.0), 30)])), (15.3, "EmmaGim", {}), (17.9, "Coinz", dict(side=-1)), (22.9, "JackGim", {})], after=a)
 # 21. Captain Flag's drill
 A = {"CaptainFlag": Act(0, 2.6, So, "point")}; A.update(trio(0, -1.6, N, dx=1.4))
 for i, n in enumerate(KG):
     A[n].go(6 + i * 0.3, 9 + i * 0.3, -4 + 2 * i, -2.6, "run").go(9.5 + i * 0.3, 12 + i * 0.3, -4 + 2 * i, 0.4, "run").hop(13 + i * 0.4, 0.35).go(15, 18, (-1.4 + 1.4 * i), -1.6, "run").face(18.2, N)
 A["CaptainFlag"].pose(6, "stand").face(8, W_).face(14, So)
-scene("drill", 28, "TOWN", "day", A, [(0.6, "FLAG", "You want to cross the work maps? Then you move like workers."), (4.0, "FLAG", "Sprint! Turn! Jump! Again!"), (19.0, "FLAG", "The fog does not care if you are tired."),
-      (23.0, "FLAG", "It only cares if you are slow.")], view=-pi / 2 - 0.3, dist=10, high=1.0, after=lambda: (town_base(), fog_show()))
+cover("drill", 28, "TOWN", "day", A, [(0.6, "FLAG", "You want to cross the work maps? Then you move like workers."), (4.0, "FLAG", "Sprint! Turn! Jump! Again!"), (19.0, "FLAG", "The fog does not care if you are tired."),
+      (23.0, "FLAG", "It only cares if you are slow.")],
+      plan=[(0, "W", dict(ang=-0.35, h=1.5, lens=28)), (2.6, "CaptainFlag", {}), (5.6, tuple(KG), dict(ang=-pi / 2 - 0.3, h=1.0)), (9.3, tuple(KG), dict(ang=pi / 2 - 0.9, h=1.0)), (12.8, tuple(KG), dict(ang=0.9, h=0.9)),
+            (15.0, tuple(KG), dict(ang=-pi / 2 + 0.4, h=1.0)), (18.6, "CaptainFlag", dict(side=-1)), (22.6, "W", dict(ang=-0.5, h=1.5, lens=28))], after=lambda: (town_base(), fog_show()))
 # 22. Jack showboats and trips
 A = {"CaptainFlag": Act(0, 2.6, So)}; A.update(trio(0, -1.6, N, dx=1.4))
-A["JackGim"].go(1, 3, 0, 0.6, "run").hop(3, 0.6).tilt(3.8, 0.7).tilt((3.8) + 0.6, 0.0).pose(5.2, "stand"); A["EmmaGim"].hop(4.5, 0.1); A["WilliamGim"].pose(4, "scared").pose(6, "stand")
-scene("trip", 18, "TOWN", "day", A, [(0.4, "JACK", "Watch this. Speed boots plus a flip."), (6.0, "FLAG", "Showing off is a good way to fall off."), (10.4, "EMMA", "Are you okay?"),
-      (12.2, "JACK", "Totally planned. Totally.")], view=-pi / 2 + 0.6, after=lambda: (town_base(), fog_show()))
+A["JackGim"].go(1, 3, 2.6, 0.4, "run").hop(3, 0.6).tilt(3.8, 0.7).tilt((3.8) + 0.6, 0.0).pose(5.2, "stand"); A["EmmaGim"].hop(4.5, 0.1); A["WilliamGim"].pose(4, "scared").pose(6, "stand")
+cover("trip", 18, "TOWN", "day", A, [(0.4, "JACK", "Watch this. Speed boots plus a flip."), (6.0, "FLAG", "Showing off is a good way to fall off."), (10.4, "EMMA", "Are you okay?"),
+      (12.2, "JACK", "Totally planned. Totally.")], wide=-0.5, wh=1.2, wlens=30, after=lambda: (town_base(), fog_show()))
 # 23. the last dinner
 A = {"Mama": Act(1.4, 3.4, E, "sit"), "Pops": Act(3.4, 3.4, W_, "sit"), "Dot": Act(2.4, 4.3, So, "sit"), "JackGim": Act(2.0, 2.5, N, "sit"), "WilliamGim": Act(2.8, 2.5, N, "sit"), "EmmaGim": Act(1.4, 2.6, E + 0.3, "sit")}
 A["Dot"].look(8, 20, 0.5, -0.2)
-scene("dinner", 24, "HOME", "dusk", A, [(1.0, "POPS", "Eat. Heroes run on energy, and energy runs on soup."), (6.0, "MAMA", "When I was champion, I never left without a hot meal."),
+cover("dinner", 24, "HOME", "dusk", A, [(1.0, "POPS", "Eat. Heroes run on energy, and energy runs on soup."), (6.0, "MAMA", "When I was champion, I never left without a hot meal."),
       (10.6, "DOT", "Will you come back? After you go home?"), (14.4, "JACK", "Dot..."), (16.2, "EMMA", "We will visit. Somehow."), (19.6, "POPS", "The door is always open. That is how doors should be.")],
-      view=pi / 2 + 0.6, after=lambda: lights(HM["lights"], 150) if "lights" in HM else None)
+      wide=-0.5, ch=1.2, after=lambda: lights(HM["lights"], 150) if "lights" in HM else None)
 # 24. Dot's gift
 A = {"Dot": Act(5.4, 4.0, W_).go(0.4, 3, 3.6, 3.0, "walk").face(3.2, W_), "JackGim": Act(2.6, 3.0, E)}
 A["Dot"].hop(12.8, 0.2); A["JackGim"].hop(14, 0.15)
-scene("gift", 22, "HOME", "night", A, [(3.6, "DOT", "Jack. This is my lucky sticker. From Bolt Day."), (8.4, "JACK", "I cannot take your lucky sticker."), (11.0, "DOT", "You need it more. You are the worst at sleeping."),
-      (15.4, "JACK", "Thanks, Dot. I will bring it back."), (18.6, "DOT", "Promise?"), (20.2, "JACK", "Promise.")], after=lambda: lights(HM["lights"], 60) if "lights" in HM else None)
+cover("gift", 22, "HOME", "night", A, [(3.6, "DOT", "Jack. This is my lucky sticker. From Bolt Day."), (8.4, "JACK", "I cannot take your lucky sticker."), (11.0, "DOT", "You need it more. You are the worst at sleeping."),
+      (15.4, "JACK", "Thanks, Dot. I will bring it back."), (18.6, "DOT", "Promise?"), (20.2, "JACK", "Promise.")], wide=-pi / 2 + 0.3, after=lambda: lights(HM["lights"], 120) if "lights" in HM else None)
 # 25. the morning walk to the gate
 A = trio(-8, 0.4, E); A["Sprocket"] = Act(-6.4, -0.6, E)
 group_go(A, KG, 1, 20, 6, 0.6, "walk", 1.0); A["Sprocket"].go(1, 20, 8, -0.4, "walk")
@@ -210,7 +386,7 @@ def a():
         x0 = d.location.x; keyv(d, "location", 1, tuple(d.location))
         for t, dx in ((9.0, 0), (12.0, (-1.45 if i == 0 else 1.45))): keyv(d, "location", ST.fr(t), (x0 + dx, d.location.y, d.location.z))
     glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 9, 3); glowk(GT["door_glow"], 12, 9); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
-scene("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
+cover("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
       (17.2, "WILLIAM", "Statistically, we will be fine."), (19.8, "EMMA", "Did you calculate that?"), (21.6, "WILLIAM", "No.")],
-      keys=cut([(0, (-3, 2, 2.6), (1, -4, 0.4), 28), (8, (-2, 3, 1.6), (0, 7, 0.6), 28), None, (8.03, (2.4, 4.0, 0.8), (0, 9.6, 1.2), 32), (14.5, (2.2, 3.8, 0.8), (0, 9.6, 1.2), 32), None,
-                (14.53, (0, 2, 1.0), (0, 7.4, 0.5), 35), (24, (0, 2, 1.0), (0, 7.4, 0.5), 35)]), after=a)
+      plan=[(0, "K", dict(keys=[(0, (-3, 2, 2.6), (1, -4, 0.4), 28), (8, (-2, 3, 1.6), (0, 7, 0.6), 28)])), (8.0, "K", dict(keys=[(8.03, (2.4, 4.0, 0.8), (0, 9.6, 1.2), 32), (14.5, (2.2, 3.8, 0.8), (0, 9.6, 1.2), 32)])),
+            (14.5, "K", dict(keys=[(14.53, (0, 2, 1.0), (0, 7.4, 0.5), 35), (24, (0, 2, 1.0), (0, 7.4, 0.5), 35)]))], after=a)
