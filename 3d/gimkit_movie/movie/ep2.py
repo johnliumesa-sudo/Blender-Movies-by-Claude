@@ -115,8 +115,20 @@ def bk_lights(e0, e1=None):
 LOWC = [gc.prim("cube", (0.3, 0.26, 0.19), (-1.5 + i * 0.62, 7.0, 0.19), gs.MAT["wood"], SETS["BACK"][0], bevel=0.02, rot=(0, 0, 0.07 * math.sin(i * 2))) for i in range(6)]
 # 1. the hand-off frame from episode 1: three gim-kids peeking over the crates while the last of the crowd goes home
 A = {"JackGim": Act(-0.3, 6.4, N, "peek"), "WilliamGim": Act(0.5, 6.4, N, "peek"), "EmmaGim": Act(-1.1, 6.4, N, "peek")}
-for i, n in enumerate(ALLG[:22]):
-    y = 10.5 + (i % 5) * 0.8; A[n] = Act(-6 + i * 1.4, y, E).go(0, 30, 40 + i * 1.4, y, "walk")
+import gk_life as life
+for i, n in enumerate(ALLG[:22]):                               # the crowd going home: own pace, own lane wobble, some stop, look back, hurry, drift
+    p = life.persona(n); r = p.rng("peek"); y = 10.5 + (i % 5) * 0.8 + r.uniform(-0.22, 0.22); x = -6 + i * 1.4 + r.uniform(-0.4, 0.4); v = 1.53 * p.speed * r.uniform(0.95, 1.05)
+    a = A[n] = Act(x, y, E); k = r.random()
+    if k < 0.22:                                                # stops, looks back for a friend, then hurries to catch up
+        ts = r.uniform(2.5, 9.0); d = r.uniform(1.0, 2.0); x1 = x + v * ts; tc = ts + d + r.uniform(1.5, 2.5); x2 = x1 + v * 1.6 * (tc - ts - d)
+        a.go(0, ts, x1, y, "walk").look(ts + 0.2, ts + d, r.choice((-1, 1)) * r.uniform(0.6, 1.0)).go(ts + d, tc, x2, y + r.uniform(-0.2, 0.2), "run").go(tc, 30, x2 + v * (30 - tc), y, "walk")
+    elif k < 0.42:                                              # drifts across a lane while glancing at a neighbour
+        ts = r.uniform(2, 8); sd = r.choice((-1, 1)); a.go(0, ts, x + v * ts, y, "walk").go(ts, ts + 3, x + v * (ts + 3), y + 0.35 * sd, "walk").go(ts + 3, 30, x + v * 30, y + 0.35 * sd, "walk").look(ts, ts + 2.2, 0.7 * sd)
+    elif k < 0.52:                                              # a tired one: slower, hitches itself up with a little hop
+        a.go(0, 30, x + v * 0.8 * 30, y, "walk").hop(r.uniform(3, 11), 0.08, 0.25)
+    else:
+        a.go(0, 30, x + v * 30, y, "walk")
+        if r.random() < 0.6: t0 = r.uniform(1, 10); a.look(t0, t0 + r.uniform(1.0, 2.2), r.choice((-1, 1)) * r.uniform(0.3, 0.7), r.uniform(-0.1, 0.2))
 shot("peek", 14, "BACK", cut([(0, (-0.3, 8.7, 0.42), (-0.3, 6.4, 0.4), 45), (8, (-0.3, 8.9, 0.45), (-0.3, 6.4, 0.42), 45), None, (8.03, (-2.5, 3.5, 1.6), (2, 11, 0.6), 28), (14, (-2.2, 3.3, 1.7), (3, 11, 0.6), 28)]), A, "backstage",
      [(1, "JACK", "Okay. Nobody panic."), (4, "WILLIAM", "I am panicking in an organised way."), (8, "EMMA", "They are leaving. All of them."), (11, "JACK", "Then we follow them. Quietly.")], after=lambda: bk_lights(1.0, 0.6))
 # 2. caught by Sprocket, who is late
