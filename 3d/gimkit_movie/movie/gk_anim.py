@@ -309,6 +309,13 @@ class Stage:
             Ph = blend(Pa, Pb, wh); Pm = blend(Pa, Pb, wa)
             for b in ("Head", "Neck"): P[b] = Ph[b]
             for b in ("ForeArm_L", "ForeArm_R", "Hand_L", "Hand_R"): P[b] = Pm[b]
+        if cur in life.ACTIVE and cur != prev or (cur in life.ACTIVE and w >= 1):   # push big reactions past the pose: read in a wide
+            age = t - max([p_[0] for p_ in a.poses if p_[0] <= t] or [0.0]); S0 = mk("sit" if cur.startswith("sit") else "stand")
+            k = 1.7 * life.ACTIVE[cur] * math.exp(-age / 1.8)
+            for b_, v in list(P.items()):
+                if isinstance(v, tuple) and b_ in S0 and b_ not in ("Thigh_L", "Thigh_R", "Shin_L", "Shin_R", "Foot_L", "Foot_R"):
+                    s0 = S0[b_]; P[b_] = tuple(v[i] + (v[i] - s0[i]) * k for i in range(3))
+            if "lift" in P: P["lift"] += 0.03 * k * abs(math.sin(age * 9.0))           # bounce in the chair
         if g: P = blend(P, pose(g, pt, ph), gw)
         seated = cur == "type" or cur.startswith("sit")
         eg, hg = life.human_idle(P, per, T, seated, gw if g else 0.0, cur, t - max([p_[0] for p_ in a.poses if p_[0] <= t] or [0.0]))
