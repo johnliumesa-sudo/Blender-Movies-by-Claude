@@ -185,6 +185,6 @@ Generic teams for this and future films: /home/user/blender-short-film/reference
 (Story, Reference, Modeling, Sets, Animation, Camera, Sound, Assembly, Critic; max two at a time).
 Old chats map as: runs A -> Animation, B -> Sets+Camera, C -> Sound; w1-w3 -> Assembly-style episode builders.
 
-## Standing rule (John, 2026-12-22)
+## Standing rule (the client, 2026-12-22)
 Ask the Director chat ALL future questions,
-via send_message, instead of asking John in chat. John's own direct instructions still take priority.
+via send_message, instead of asking the client in chat. The client's own direct instructions still take priority.
