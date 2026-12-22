@@ -168,3 +168,23 @@ new sets (GALLERY, Don't Look Down climb), day counter prop, gimcoin counter for
 
 ## Plan
 The rebuild plan is in /home/user/gimkit_movie/PLAN.md (2026-12-15). Do not start it until the director says "start".
+
+## Animation run, Thu 2026-12-17 9:30-11 PM (pushed to gimkit-movie, 8fde713 + follow-up)
+Merged worker A's lifelike layer (gk_life.py: per-actor personas, staggered crowd reactions, idle, desync).
+Critic loop on ep1 classroom (frame strips, every 4th frame): class_start 2 -> 3 -> 2 -> 5 -> 5/10, class_play 3 -> 3 -> 4/10. Still FAIL.
+Fixed: unison, dead arm holds (now pump and fade), teacher twinned arms, 180 flip, glum wrong-emotion student,
+reaction cutaway length. Open: seated reactions too SMALL to read in a medium/wide (front orange-shirt and
+navy-shirt boys stay static - check whether they are in the crowd list at all); the green-shirt boy faces away
+and is cut by the frame edge; typing students have no hand motion; hoodie boy's cheer has no overshoot/hair lag
+and forearm crosses the desk; brows don't follow expressions; chin hand intersects jaw. Root fix needed: bigger
+seated reaction poses in gk_anim pose() (arms above head, lean back, twist), not multipliers.
+Only 2 of 9 episodes' shots were touched (class_start, class_play); the full film is unchanged.
+
+## Task teams (2026-12-22)
+Generic teams for this and future films: /home/user/blender-short-film/references/teams.md
+(Story, Reference, Modeling, Sets, Animation, Camera, Sound, Assembly, Critic; max two at a time).
+Old chats map as: runs A -> Animation, B -> Sets+Camera, C -> Sound; w1-w3 -> Assembly-style episode builders.
+
+## Standing rule (John, 2026-12-22)
+Ask the Director chat ALL future questions,
+via send_message, instead of asking John in chat. John's own direct instructions still take priority.
