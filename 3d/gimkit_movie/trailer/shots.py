@@ -329,7 +329,7 @@ def dome(c, cam):
 def build_timeline(only=None):
     """The 52 s timeline (or just the shots named in `only`, at their real frames)."""
     import bpy
-    c = start(); S = c.S; S.name = "Trailer"; c.HUM, c.GIM = {}, {}; c.cams = bpy.data.collections.new("CAMERAS"); S.collection.children.link(c.cams); rows = [d for d in TRAILER if not only or d["name"] in only]; org, hand, made = {}, {}, {}
+    c = start(); S = c.S; S.name = "Trailer"; c.HUM, c.GIM = {}, {}; c.cams = bpy.data.collections.new("CAMERAS"); S.collection.children.link(c.cams); rows = [d for d in TRAILER if not only or d["name"] in only]; only = None if len(rows) == len(TRAILER) else only; org, hand, made = {}, {}, {}
     for i, k in enumerate(SETUPS):
         if not any(d["setup"] == k for d in rows): continue
         t = time.time(); before = set(bpy.data.objects); SETUPS[k](c); org[k] = (1000.0 * (i + 1), 0.0, 0.0); made[k] = gather(c, k, org[k], before); hand[k] = c.H; print("set", k, len(made[k]), "%.1f s" % (time.time() - t), flush=True)

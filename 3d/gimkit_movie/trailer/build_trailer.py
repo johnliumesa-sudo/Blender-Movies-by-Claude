@@ -31,5 +31,7 @@ def check(out):
     S = bpy.data.scenes["Trailer"]; r = S.render; ms = sorted(S.timeline_markers, key=lambda m: m.frame); want = {d["name"]: shots.frames(d)[0] for d in shots.TRAILER}; bad = [m.name for m in ms if m.camera is None or want.get(m.name, 1038) != m.frame]
     print("TRAILER %dx%d %d fps frames %d-%d, %d markers, wrong or cameraless: %s" % (r.resolution_x, r.resolution_y, r.fps, S.frame_start, S.frame_end, len(ms), bad or "none"))
     for s in bpy.data.scenes: print("SCENE %-16s cameras %d objects %d frames %d-%d" % (s.name, sum(o.type == "CAMERA" for o in s.objects), len(s.objects), s.frame_start, s.frame_end))
+    n = sum(m.camera is None for sc in bpy.data.scenes for m in sc.timeline_markers); ok = not bad and not n and (S.frame_start, S.frame_end, len(ms)) == (1, shots.END, len(want) + 1) and (r.resolution_x, r.resolution_y, r.fps) == (2048, 858, 24)
+    print("CHECK", "ok" if ok else "FAILED: frame range, size, markers or a missing camera")
     print("SAVED", out, "%.0f MB" % (os.path.getsize(out) / 1e6))
 if __name__ == "__main__": main(sys.argv[1] if len(sys.argv) > 1 else "out/gimkit_trailer.blend")
