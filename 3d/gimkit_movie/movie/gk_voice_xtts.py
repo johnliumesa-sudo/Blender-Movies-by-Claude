@@ -29,12 +29,13 @@ AUDITION = {"JACK": (["Tammie Ema", "Nova Hogarth", "Maja Ruoho", "Lilya Stainth
             "ORTIZ": (["Claribel Dervla", "Tammy Grit", "Rosemary Okafor", "Brenda Stern"], 1.0, (160, 240))}
 TEST = ["I had a twelve answer streak going, and then the door opened.", "You remembered that? Okay. Nobody touch anything."]
 TAKES = int(os.environ.get("XTTS_TAKES", "4")); SR = 24000
-SAY = {"Gimkit": "Gimkit", "gims": "gimms", "gim": "gimm", "Gimtopia": "Gim-topia", "Finx": "Finks", "Shh!": "Shhh.", "Aaaah!": "Aaah!", "Aaaaah!": "Aaaah!"}     # spellings the model reads more reliably
+SAY = {"Gimkit": "Gimkit", "gims": "gimms", "gim": "gimm", "Gimtopia": "Gim-topia", "Finx": "Finks", "Shh!": "Shhh.", "Aaaah!": "Aaah!", "Aaaaah!": "Aaaah!", "I, yeah.": "I... yeah.", "Am not.": "Am not!", "Deal.": "Deal!"}     # spellings the model reads more reliably
 
 def clean(text):
     said = re.sub(r"\*\([^)]*\)\*", " ", text); said = re.sub(r"\([^)]*\)", " ", said); said = re.sub(r"Directed by [^.]*\.", " ", said)
     return " ".join(re.sub(r"[*_`\\]", "", said).replace("—", ", ").split())
 def spoken(text):
+    text = re.sub(r"\b([A-Za-z])-(?=\1)", "", text, flags=re.I)                 # written stutters ("H-hi") are read as spelled letters, so they are spoken plain
     for a, b in SAY.items(): text = re.sub(r"(?<![A-Za-z])%s(?![A-Za-z])" % re.escape(a), b, text) if a[-1].isalpha() else text.replace(a, b)
     if len(re.findall(r"[A-Za-z]+", text)) <= 2 and not text.rstrip().endswith((".", "!", "?")): text = text.rstrip() + "."
     return text
@@ -129,7 +130,7 @@ def main():
         sp, p, spd, temp = cast.get(v, DEFAULT); exp = expect_secs(text); best = None; tried = []
         for k in range(TAKES):
             sp_k = spd * (1.0 if k < 2 else 1.1) * (1.12 if best and gap and best[3] > gap else 1.0)
-            try: x = V.say(text, sp, p, min(1.35, sp_k), max(0.2, temp - 0.1 * k) if k < 3 else 0.75, seed=1000 * n + k)
+            try: x = V.say(text, sp, p, min(1.35, sp_k), max(0.2, temp - 0.1 * k) if k < 3 else 0.75, seed=1000 * n + k + int(os.environ.get("GK_SEED", "0")))
             except Exception as e: print("FAILED", n, v, repr(e)[:120], flush=True); continue
             d = len(x) / SR; heard = V.hear(x); w = wer(text, heard); pace_ok = 0.45 * exp <= d <= 1.9 * exp + 0.4; fit_ok = gap is None or d <= gap * 1.25   # up to 25 % can be taken back by the mixer's tempo change
             score = (w > 0.10) * 10 + w + (not pace_ok) * 3 + (not fit_ok) * 2 + abs(d - exp) / max(exp, 0.5) * 0.2; tried.append(dict(take=k, secs=round(d, 2), wer=round(w, 3), pace_ok=bool(pace_ok), fit_ok=bool(fit_ok), heard=heard))

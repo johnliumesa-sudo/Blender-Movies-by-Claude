@@ -1,0 +1,141 @@
+{
+ "chosen": {
+  "JACK": "Tammie Ema",
+  "WILLIAM": "Daisy Studious",
+  "EMMA": "Sofia Hellen",
+  "TYLER": "Xavier Hayasaka",
+  "ORTIZ": "Brenda Stern"
+ },
+ "measured": {
+  "JACK": [
+   {
+    "sp": "Tammie Ema",
+    "wer": 0.0,
+    "f0": 201.6877937615724,
+    "ok": false
+   },
+   {
+    "sp": "Nova Hogarth",
+    "wer": 0.08333333333333333,
+    "f0": 184.7137528861524,
+    "ok": false
+   },
+   {
+    "sp": "Maja Ruoho",
+    "wer": 0.15476190476190477,
+    "f0": 221.57930565010213,
+    "ok": false
+   },
+   {
+    "sp": "Lilya Stainthorpe",
+    "wer": 0.08333333333333333,
+    "f0": 206.1034940291906,
+    "ok": false
+   }
+  ],
+  "WILLIAM": [
+   {
+    "sp": "Gitta Nikolina",
+    "wer": 0.08333333333333333,
+    "f0": 198.40131174420986,
+    "ok": false
+   },
+   {
+    "sp": "Daisy Studious",
+    "wer": 0.041666666666666664,
+    "f0": 255.34804753820032,
+    "ok": true
+   },
+   {
+    "sp": "Szofi Granger",
+    "wer": 0.0,
+    "f0": 232.14285714285714,
+    "ok": true
+   },
+   {
+    "sp": "Uta Obando",
+    "wer": 0.08333333333333333,
+    "f0": 249.04425926463614,
+    "ok": true
+   }
+  ],
+  "EMMA": [
+   {
+    "sp": "Ana Florence",
+    "wer": 0.07142857142857142,
+    "f0": 182.06801786327722,
+    "ok": false
+   },
+   {
+    "sp": "Sofia Hellen",
+    "wer": 0.08333333333333333,
+    "f0": 171.44600366076875,
+    "ok": false
+   },
+   {
+    "sp": "Annmarie Nele",
+    "wer": 0.0,
+    "f0": 204.70110446732306,
+    "ok": false
+   },
+   {
+    "sp": "Alexandra Hisakawa",
+    "wer": 0.08333333333333333,
+    "f0": 219.2192192192192,
+    "ok": false
+   }
+  ],
+  "TYLER": [
+   {
+    "sp": "Andrew Chipper",
+    "wer": 0.0,
+    "f0": 244.89795918367346,
+    "ok": false
+   },
+   {
+    "sp": "Craig Gutsy",
+    "wer": 0.08333333333333333,
+    "f0": 190.4773700608823,
+    "ok": true
+   },
+   {
+    "sp": "Xavier Hayasaka",
+    "wer": 0.0,
+    "f0": 125.68545733713535,
+    "ok": true
+   },
+   {
+    "sp": "Filip Traverse",
+    "wer": 0.041666666666666664,
+    "f0": 106.14618647073007,
+    "ok": false
+   }
+  ],
+  "ORTIZ": [
+   {
+    "sp": "Claribel Dervla",
+    "wer": 0.0,
+    "f0": 136.95473141703417,
+    "ok": false
+   },
+   {
+    "sp": "Tammy Grit",
+    "wer": 0.041666666666666664,
+    "f0": 146.82331811718927,
+    "ok": false
+   },
+   {
+    "sp": "Rosemary Okafor",
+    "wer": 0.08333333333333333,
+    "f0": 209.6429661275557,
+    "ok": true
+   },
+   {
+    "sp": "Brenda Stern",
+    "wer": 0.08333333333333333,
+    "f0": 225.3570798800917,
+    "ok": true
+   }
+  ]
+ }
+}

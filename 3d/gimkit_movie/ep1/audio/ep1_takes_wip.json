@@ -1,0 +1,2887 @@
+{
+ "1": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Jack! Pole!",
+  "take": 2,
+  "secs": 0.99,
+  "expect": 1.29,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Jack, Pole.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.05,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack, pull."
+   },
+   {
+    "take": 1,
+    "secs": 1.48,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack, Paul."
+   },
+   {
+    "take": 2,
+    "secs": 0.99,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack, Pole."
+   }
+  ]
+ },
+ "2": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Ow. I had a twelve answer streak going.",
+  "take": 0,
+  "secs": 2.44,
+  "expect": 2.69,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Ow, I had a 12 answer streak going.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.44,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ow, I had a 12 answer streak going."
+   }
+  ]
+ },
+ "3": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "You play Gimkit on the walk to school?",
+  "take": 0,
+  "secs": 2.03,
+  "expect": 2.27,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "You play gimkit on the walk to school.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.03,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "You play gimkit on the walk to school."
+   }
+  ]
+ },
+ "4": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "The leaderboard doesn't climb itself, William.",
+  "take": 0,
+  "secs": 2.15,
+  "expect": 2.69,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "The leaderboard doesn't climb itself, William.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.15,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "The leaderboard doesn't climb itself, William."
+   }
+  ]
+ },
+ "5": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Did you study for the science quiz?",
+  "take": 0,
+  "secs": 1.76,
+  "expect": 2.27,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Did you study for the science quiz?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.76,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Did you study for the science quiz?"
+   }
+  ]
+ },
+ "6": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "It's a Gimkit quiz. I was born studying.",
+  "take": 0,
+  "secs": 2.52,
+  "expect": 2.69,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "It's a gimkit quiz. I was born studying.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.52,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "It's a gimkit quiz. I was born studying."
+   }
+  ]
+ },
+ "7": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Hi Jack. Hi William.",
+  "take": 0,
+  "secs": 1.06,
+  "expect": 1.69,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Hi Jack, hi William.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.06,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Hi Jack, hi William."
+   }
+  ]
+ },
+ "8": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "H-hi, Emma! Cool, um, backpack.",
+  "take": 0,
+  "secs": 2.34,
+  "expect": 2.95,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Hi, Emma. Cool. Um, backpack.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.34,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Hi, Emma. Cool. Um, backpack."
+   }
+  ]
+ },
+ "9": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Smooth.",
+  "take": 0,
+  "secs": 0.6,
+  "expect": 0.67,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Smooth.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.6,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Smooth."
+   }
+  ]
+ },
+ "10": {
+  "voice": "TYLER",
+  "speaker": "Xavier Hayasaka",
+  "text": "Move it, nerds.",
+  "take": 0,
+  "secs": 1.84,
+  "expect": 1.49,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Move it, nerds.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.84,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Move it, nerds."
+   }
+  ]
+ },
+ "11": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Ignore him. See you in class.",
+  "take": 0,
+  "secs": 2.03,
+  "expect": 2.29,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Ignore him. See you in class.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.03,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ignore him. See you in class."
+   }
+  ]
+ },
+ "12": {
+  "voice": "ORTIZ",
+  "speaker": "Brenda Stern",
+  "text": "Laptops open, everyone. Today's review is a Gimkit game.",
+  "take": 0,
+  "secs": 5.12,
+  "expect": 4.51,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Laptops open. Everyone. Today's review is a gimkit game.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 5.12,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Laptops open. Everyone. Today's review is a gimkit game."
+   }
+  ]
+ },
+ "13": {
+  "voice": "ORTIZ",
+  "speaker": "Brenda Stern",
+  "text": "Winner picks the Friday snack.",
+  "take": 0,
+  "secs": 1.74,
+  "expect": 1.87,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Winner picks the Friday snack.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.74,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Winner picks the Friday snack."
+   }
+  ]
+ },
+ "14": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "It's snack time.",
+  "take": 0,
+  "secs": 0.88,
+  "expect": 1.27,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "It's snack time.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.88,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "It's snack time."
+   }
+  ]
+ },
+ "15": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "You say that every week.",
+  "take": 0,
+  "secs": 1.2,
+  "expect": 1.87,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "You say that every week.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.2,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "You say that every week."
+   }
+  ]
+ },
+ "16": {
+  "voice": "ORTIZ",
+  "speaker": "Brenda Stern",
+  "text": "The join code is on the board. Three, two, one, go!",
+  "take": 0,
+  "secs": 3.7,
+  "expect": 3.95,
+  "gap": 8.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "The join code is on the board. Three, two, one, go.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.7,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "The join code is on the board. Three, two, one, go."
+   }
+  ]
+ },
+ "17": {
+  "voice": "QUIZ",
+  "speaker": "Dionisio Schuyler",
+  "text": "Question one! What gas do plants breathe in?",
+  "take": 0,
+  "secs": 2.48,
+  "expect": 2.89,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Question 1. What gas do plants breathe in?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.48,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Question 1. What gas do plants breathe in?"
+   }
+  ]
+ },
+ "18": {
+  "voice": "QUIZ",
+  "speaker": "Dionisio Schuyler",
+  "text": "Correct! Plus one hundred energy!",
+  "take": 0,
+  "secs": 2.77,
+  "expect": 2.69,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Correct. Plus 100 energy.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.77,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Correct. Plus 100 energy."
+   }
+  ]
+ },
+ "19": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Speed upgrade. Buy. Buy. Buy.",
+  "take": 0,
+  "secs": 2.69,
+  "expect": 2.53,
+  "gap": 3.88,
+  "wer": 0.6,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Speed upgrade. Bye, bye bye.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.69,
+    "wer": 0.6,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Speed upgrade. Bye, bye bye."
+   },
+   {
+    "take": 1,
+    "secs": 2.13,
+    "wer": 0.8,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Be upgrade, bye, bye-bye."
+   },
+   {
+    "take": 2,
+    "secs": 2.1,
+    "wer": 0.8,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Speed upgrade, bye bye, bye dawg."
+   },
+   {
+    "take": 3,
+    "secs": 2.05,
+    "wer": 0.6,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Speed upgrade, bye, bye, bye."
+   }
+  ]
+ },
+ "20": {
+  "voice": "QUIZ",
+  "speaker": "Dionisio Schuyler",
+  "text": "Finx Queen takes the lead!",
+  "take": 0,
+  "secs": 1.34,
+  "expect": 1.67,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Finx Queen takes the lead.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.34,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Finx Queen takes the lead."
+   }
+  ]
+ },
+ "21": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Who is Finx Queen? They are destroying me.",
+  "take": 0,
+  "secs": 2.5,
+  "expect": 2.69,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Who is Finx Queen? They are destroying me.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.5,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Who is Finx Queen? They are destroying me."
+   }
+  ]
+ },
+ "22": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Statistically, someone in this room.",
+  "take": 0,
+  "secs": 1.97,
+  "expect": 2.89,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Statistically, someone in this room.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.97,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Statistically, someone in this room."
+   }
+  ]
+ },
+ "23": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Come on, come on.",
+  "take": 0,
+  "secs": 1.55,
+  "expect": 1.89,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Come on, come on.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.55,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Come on, come on."
+   }
+  ]
+ },
+ "24": {
+  "voice": "TYLER",
+  "speaker": "Xavier Hayasaka",
+  "text": "This game is for babies.",
+  "take": 0,
+  "secs": 1.74,
+  "expect": 1.87,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "This game is for babies.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.74,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "This game is for babies."
+   }
+  ]
+ },
+ "25": {
+  "voice": "ORTIZ",
+  "speaker": "Brenda Stern",
+  "text": "Tyler, you are in last place.",
+  "take": 0,
+  "secs": 2.04,
+  "expect": 2.49,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Tyler, you are in last place.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.04,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Tyler, you are in last place."
+   }
+  ]
+ },
+ "26": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Okay. Double energy. All in.",
+  "take": 0,
+  "secs": 2.1,
+  "expect": 2.71,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Okay, double energy, all in.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.1,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Okay, double energy, all in."
+   }
+  ]
+ },
+ "27": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "That is a terrible investment.",
+  "take": 0,
+  "secs": 1.56,
+  "expect": 2.27,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "That is a terrible investment.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.56,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "That is a terrible investment."
+   }
+  ]
+ },
+ "28": {
+  "voice": "QUIZ",
+  "speaker": "Dionisio Schuyler",
+  "text": "Final question! Winner takes all!",
+  "take": 0,
+  "secs": 1.99,
+  "expect": 2.49,
+  "gap": 7.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Final question, winner takes all.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.99,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Final question, winner takes all."
+   }
+  ]
+ },
+ "29": {
+  "voice": "QUIZ",
+  "speaker": "Dionisio Schuyler",
+  "text": "Finx Queen wins!",
+  "take": 0,
+  "secs": 1.44,
+  "expect": 1.07,
+  "gap": 7.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Finx Queen wins.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.44,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Finx Queen wins."
+   }
+  ]
+ },
+ "30": {
+  "voice": "ORTIZ",
+  "speaker": "Brenda Stern",
+  "text": "And the winner is, Finx Queen! Emma Parker!",
+  "take": 0,
+  "secs": 2.65,
+  "expect": 3.11,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "And the winner is Finx Queen, Emma Parker.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.65,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "And the winner is Finx Queen, Emma Parker."
+   }
+  ]
+ },
+ "31": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Emma is Finx Queen?",
+  "take": 0,
+  "secs": 1.14,
+  "expect": 1.47,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Emma is Finx Queen?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.14,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Emma is Finx Queen?"
+   }
+  ]
+ },
+ "32": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Good game, Jack. You almost had me.",
+  "take": 0,
+  "secs": 2.36,
+  "expect": 2.71,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Good game, Jack. You almost had me.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.36,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Good game, Jack. You almost had me."
+   }
+  ]
+ },
+ "33": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "I, yeah. Almost.",
+  "take": 0,
+  "secs": 1.73,
+  "expect": 1.71,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "I, yeah, almost.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.73,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I, yeah, almost."
+   }
+  ]
+ },
+ "34": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "He will think about that for a week.",
+  "take": 0,
+  "secs": 1.58,
+  "expect": 2.27,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "He will think about that for a week.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.58,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "He will think about that for a week."
+   }
+  ]
+ },
+ "35": {
+  "voice": "ORTIZ",
+  "speaker": "Brenda Stern",
+  "text": "One more thing. Lab twelve is off limits. Do not go in there.",
+  "take": 0,
+  "secs": 4.3,
+  "expect": 4.51,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "One more thing. Lab 12 is off limits. Do not go in there.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 4.3,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "One more thing. Lab 12 is off limits. Do not go in there."
+   }
+  ]
+ },
+ "36": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Lab twelve. Why is it off limits?",
+  "take": 0,
+  "secs": 2.3,
+  "expect": 2.49,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Lab 12, why is it off limits?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.3,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Lab 12, why is it off limits?"
+   }
+  ]
+ },
+ "37": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Because of the sign that says keep out.",
+  "take": 0,
+  "secs": 1.72,
+  "expect": 2.47,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Because of the sign that says keep out.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.72,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Because of the sign that says keep out."
+   }
+  ]
+ },
+ "38": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "I heard Ms. Ortiz is building something in there. For the game.",
+  "take": 0,
+  "secs": 3.4,
+  "expect": 4.51,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "I heard Ms Ortiz is building something in there, for the game.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.4,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I heard Ms Ortiz is building something in there, for the game."
+   }
+  ]
+ },
+ "39": {
+  "voice": "TYLER",
+  "speaker": "Xavier Hayasaka",
+  "text": "Bet you are too chicken to look.",
+  "take": 0,
+  "secs": 3.04,
+  "expect": 2.27,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Bet you are too chicken to look.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.04,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Bet you are too chicken to look."
+   }
+  ]
+ },
+ "40": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Am not.",
+  "take": 5,
+  "secs": 0.69,
+  "expect": 0.87,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Am not.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.56,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I'm not."
+   },
+   {
+    "take": 1,
+    "secs": 0.52,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I'm not."
+   },
+   {
+    "take": 2,
+    "secs": 0.5,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I'm not."
+   },
+   {
+    "take": 3,
+    "secs": 0.42,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I'm not."
+   },
+   {
+    "take": 4,
+    "secs": 0.61,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I'm not."
+   },
+   {
+    "take": 5,
+    "secs": 0.69,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Am not."
+   }
+  ]
+ },
+ "41": {
+  "voice": "TYLER",
+  "speaker": "Xavier Hayasaka",
+  "text": "Then go in. Tonight, after science club. Or you are a chicken forever.",
+  "take": 0,
+  "secs": 6.31,
+  "expect": 5.13,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Then go in, tonight after Science Club, or you are a chicken forever.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 6.31,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Then go in, tonight after Science Club, or you are a chicken forever."
+   }
+  ]
+ },
+ "42": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Jack, don't.",
+  "take": 1,
+  "secs": 0.99,
+  "expect": 1.09,
+  "gap": 0.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Jack, don't.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.29,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": false,
+    "heard": "Jack, don't."
+   },
+   {
+    "take": 1,
+    "secs": 0.99,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack, don't."
+   }
+  ]
+ },
+ "43": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Deal.",
+  "take": 0,
+  "secs": 0.66,
+  "expect": 0.67,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Deal!",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.66,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Deal!"
+   }
+  ]
+ },
+ "44": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Why do I already know I am coming too.",
+  "take": 0,
+  "secs": 1.85,
+  "expect": 2.87,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Why do I already know I am coming too?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.85,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Why do I already know I am coming too?"
+   }
+  ]
+ },
+ "45": {
+  "voice": "ORTIZ",
+  "speaker": "Brenda Stern",
+  "text": "Yes, the link is stable. No, I have not tested it with a person. I'm not crazy.",
+  "take": 0,
+  "secs": 6.13,
+  "expect": 5.75,
+  "gap": 10.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Yes, the link is stable, no, I have not tested it with a person, I'm not crazy.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 6.13,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Yes, the link is stable, no, I have not tested it with a person, I'm not crazy."
+   }
+  ]
+ },
+ "46": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "She's gone.",
+  "take": 0,
+  "secs": 0.77,
+  "expect": 1.07,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "She's gone.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.77,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "She's gone."
+   }
+  ]
+ },
+ "47": {
+  "voice": "TYLER",
+  "speaker": "Xavier Hayasaka",
+  "text": "No way they actually do it.",
+  "take": 1,
+  "secs": 1.89,
+  "expect": 2.07,
+  "gap": 10.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "No way they actually do it.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.13,
+    "wer": 0.333,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "No way they actually do it. No way."
+   },
+   {
+    "take": 1,
+    "secs": 1.89,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "No way they actually do it."
+   }
+  ]
+ },
+ "48": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "This is breaking at least four rules.",
+  "take": 0,
+  "secs": 1.9,
+  "expect": 2.27,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "This is breaking at least four rules.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.9,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "This is breaking at least four rules."
+   }
+  ]
+ },
+ "49": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Five. I counted.",
+  "take": 0,
+  "secs": 1.55,
+  "expect": 1.69,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "5, I counted.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.55,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "5, I counted."
+   }
+  ]
+ },
+ "50": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Shh!",
+  "take": 0,
+  "secs": 0.44,
+  "expect": 0.67,
+  "gap": 7.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Shh.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.44,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Shh."
+   }
+  ]
+ },
+ "51": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Nobody heard. Keep going.",
+  "take": 0,
+  "secs": 1.78,
+  "expect": 1.89,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Nobody heard, keep going.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.78,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Nobody heard, keep going."
+   }
+  ]
+ },
+ "52": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Why did I come?",
+  "take": 0,
+  "secs": 0.92,
+  "expect": 1.47,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Why did I come?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.92,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Why did I come?"
+   }
+  ]
+ },
+ "53": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Because you are curious. Same as us.",
+  "take": 1,
+  "secs": 2.25,
+  "expect": 3.09,
+  "gap": 6.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Because you are curious, same as us.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.11,
+    "wer": 0.286,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Because you're curious, same as us."
+   },
+   {
+    "take": 1,
+    "secs": 2.25,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Because you are curious, same as us."
+   }
+  ]
+ },
+ "54": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Locked. It has a keypad.",
+  "take": 0,
+  "secs": 1.8,
+  "expect": 2.09,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Locked, it has a keypad.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.8,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Locked, it has a keypad."
+   }
+  ]
+ },
+ "55": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Four digits. Ten thousand combinations. At two seconds each, that is five and a half hours.",
+  "take": 0,
+  "secs": 5.43,
+  "expect": 5.73,
+  "gap": 6.88,
+  "wer": 0.062,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Four digits, 10,000 combinations, at two seconds each, that is five and a half hours.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 5.43,
+    "wer": 0.062,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Four digits, 10,000 combinations, at two seconds each, that is five and a half hours."
+   }
+  ]
+ },
+ "56": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Or it is her join code from class. Four, eight, two, nine.",
+  "take": 0,
+  "secs": 5.27,
+  "expect": 4.15,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Or it is her join code from class 4829.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 5.27,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Or it is her join code from class 4829."
+   }
+  ]
+ },
+ "57": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "You remembered that?",
+  "take": 0,
+  "secs": 1.11,
+  "expect": 1.67,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "You remembered that?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.11,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "You remembered that?"
+   }
+  ]
+ },
+ "58": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Finx Queen remembers everything.",
+  "take": 0,
+  "secs": 1.56,
+  "expect": 2.27,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Finx Queen remembers everything.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.56,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Finx Queen remembers everything."
+   }
+  ]
+ },
+ "59": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Whoa.",
+  "take": 0,
+  "secs": 0.54,
+  "expect": 0.67,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Woah!",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.54,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Woah!"
+   }
+  ]
+ },
+ "60": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Project Gimtopia. Full immersion server link.",
+  "take": 0,
+  "secs": 3.23,
+  "expect": 3.09,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Project Gymtopia, full immersion server link.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.23,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Project Gymtopia, full immersion server link."
+   }
+  ]
+ },
+ "61": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "She is connecting something to the game server.",
+  "take": 0,
+  "secs": 3.3,
+  "expect": 3.27,
+  "gap": 7.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "She is... connecting something to the game server.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.3,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "She is... connecting something to the game server."
+   }
+  ]
+ },
+ "62": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "It is a portal.",
+  "take": 0,
+  "secs": 0.86,
+  "expect": 1.47,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "It is a portal.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.86,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "It is a portal."
+   }
+  ]
+ },
+ "63": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "It is a ring with lights on it.",
+  "take": 0,
+  "secs": 1.57,
+  "expect": 2.07,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "It is a ring with lights on it.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.57,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "It is a ring with lights on it."
+   }
+  ]
+ },
+ "64": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "There is a note. Do not press link.",
+  "take": 0,
+  "secs": 2.47,
+  "expect": 2.69,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "There is a note. Do not press link.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.47,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "There is a note. Do not press link."
+   }
+  ]
+ },
+ "65": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "I was not going to press it.",
+  "take": 0,
+  "secs": 1.36,
+  "expect": 1.87,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "I was not going to press it.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.36,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I was not going to press it."
+   }
+  ]
+ },
+ "66": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "You were absolutely going to press it.",
+  "take": 1,
+  "secs": 2.02,
+  "expect": 2.87,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "You were absolutely going to press it.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.99,
+    "wer": 0.143,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "You are absolutely going to press it."
+   },
+   {
+    "take": 1,
+    "secs": 2.02,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "You were absolutely going to press it."
+   }
+  ]
+ },
+ "67": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "It's my mom.",
+  "take": 0,
+  "secs": 0.84,
+  "expect": 1.07,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "It's my mom.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.84,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "It's my mom."
+   }
+  ]
+ },
+ "68": {
+  "voice": "MOM",
+  "speaker": "Gracie Wise",
+  "text": "Jack Benson, where are you? Home by nine.",
+  "take": 0,
+  "secs": 3.4,
+  "expect": 3.51,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Jack Benson, where are you? Home by 9.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.4,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack Benson, where are you? Home by 9."
+   }
+  ]
+ },
+ "69": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Science club ran late! Love you, bye!",
+  "take": 0,
+  "secs": 2.11,
+  "expect": 2.91,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Science Club ran late, love you bye.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.11,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Science Club ran late, love you bye."
+   }
+  ]
+ },
+ "70": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "You are a terrible liar.",
+  "take": 0,
+  "secs": 2.09,
+  "expect": 2.07,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "You are a terrible liar.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.09,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "You are a terrible liar."
+   }
+  ]
+ },
+ "71": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "The console is already on. It is just asleep.",
+  "take": 0,
+  "secs": 2.61,
+  "expect": 3.49,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "The console is already on, it is just asleep.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.61,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "The console is already on, it is just asleep."
+   }
+  ]
+ },
+ "72": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "William, do not touch.",
+  "take": 0,
+  "secs": 1.42,
+  "expect": 1.69,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "William do not touch.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.42,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "William do not touch."
+   }
+  ]
+ },
+ "73": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "I am only looking.",
+  "take": 0,
+  "secs": 1.07,
+  "expect": 1.67,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "I am only looking.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.07,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I am only looking."
+   }
+  ]
+ },
+ "74": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Look at the screens.",
+  "take": 0,
+  "secs": 0.96,
+  "expect": 1.27,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Look at the screens.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.96,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Look at the screens."
+   }
+  ]
+ },
+ "75": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Those are gims. They are walking around. With nobody playing.",
+  "take": 0,
+  "secs": 3.23,
+  "expect": 4.31,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Those are gims. They are walking around, with nobody playing.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.23,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Those are gims. They are walking around, with nobody playing."
+   }
+  ]
+ },
+ "76": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "That is not possible. Nobody is logged in.",
+  "take": 1,
+  "secs": 2.74,
+  "expect": 3.29,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "That is not possible. Nobody is logged in.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.74,
+    "wer": 0.25,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "That is not possible. Nobody's logged in."
+   },
+   {
+    "take": 1,
+    "secs": 2.74,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "That is not possible. Nobody is logged in."
+   }
+  ]
+ },
+ "77": {
+  "voice": "CHEF",
+  "speaker": "Damien Black",
+  "text": "Long shift.",
+  "take": 0,
+  "secs": 0.9,
+  "expect": 0.87,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Long shift.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.9,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Long shift."
+   }
+  ]
+ },
+ "78": {
+  "voice": "COINZ",
+  "speaker": "Royston Min",
+  "text": "Tell me about it. Three hundred questions about photosynthesis.",
+  "take": 0,
+  "secs": 3.42,
+  "expect": 4.09,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Tell me about it. 300 questions about photosynthesis.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.42,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Tell me about it. 300 questions about photosynthesis."
+   }
+  ]
+ },
+ "79": {
+  "voice": "DOT",
+  "speaker": "Sofia Hellen",
+  "text": "Mama? Is somebody watching us?",
+  "take": 0,
+  "secs": 1.97,
+  "expect": 2.69,
+  "gap": 6.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Mama, is somebody watching us?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.97,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Mama, is somebody watching us?"
+   }
+  ]
+ },
+ "80": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "They are alive in there.",
+  "take": 3,
+  "secs": 1.28,
+  "expect": 2.27,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "They are alive in there.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.94,
+    "wer": 0.4,
+    "pace_ok": false,
+    "fit_ok": true,
+    "heard": "They're alive in there."
+   },
+   {
+    "take": 1,
+    "secs": 1.12,
+    "wer": 0.4,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "They're alive in there."
+   },
+   {
+    "take": 2,
+    "secs": 0.94,
+    "wer": 0.4,
+    "pace_ok": false,
+    "fit_ok": true,
+    "heard": "They're alive in there."
+   },
+   {
+    "take": 3,
+    "secs": 1.28,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "They are alive in there."
+   }
+  ]
+ },
+ "81": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "We should go. Right now.",
+  "take": 0,
+  "secs": 1.7,
+  "expect": 1.69,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "We should go, right now.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.7,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "We should go, right now."
+   }
+  ]
+ },
+ "82": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Yeah. Okay. Going.",
+  "take": 3,
+  "secs": 1.55,
+  "expect": 1.71,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Yeah, okay, going.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.69,
+    "wer": 0.667,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Yeah, okay, go in."
+   },
+   {
+    "take": 1,
+    "secs": 1.72,
+    "wer": 0.667,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Yeah, okay, go in."
+   },
+   {
+    "take": 2,
+    "secs": 1.53,
+    "wer": 0.333,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Yeah, okay, goin'."
+   },
+   {
+    "take": 3,
+    "secs": 1.55,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Yeah, okay, going."
+   }
+  ]
+ },
+ "83": {
+  "voice": "TYLER",
+  "speaker": "Xavier Hayasaka",
+  "text": "Boo!",
+  "take": 0,
+  "secs": 0.97,
+  "expect": 0.67,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Boo.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.97,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Boo."
+   }
+  ]
+ },
+ "84": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "I did not mean to!",
+  "take": 0,
+  "secs": 1.59,
+  "expect": 1.47,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "I did not mean to.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.59,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I did not mean to."
+   }
+  ]
+ },
+ "85": {
+  "voice": "SYSTEM",
+  "speaker": "Alison Dietlinde",
+  "text": "Link engaged.",
+  "take": 0,
+  "secs": 1.22,
+  "expect": 1.27,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Link engaged.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.22,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Link engaged."
+   }
+  ]
+ },
+ "86": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Jack!",
+  "take": 0,
+  "secs": 0.67,
+  "expect": 0.67,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Jack.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.67,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack."
+   }
+  ]
+ },
+ "87": {
+  "voice": "TYLER",
+  "speaker": "Xavier Hayasaka",
+  "text": "I'm out!",
+  "take": 0,
+  "secs": 0.82,
+  "expect": 0.87,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "I'm out.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.82,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I'm out."
+   }
+  ]
+ },
+ "88": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Turn it off!",
+  "take": 0,
+  "secs": 0.79,
+  "expect": 1.07,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Turn it off.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.79,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Turn it off."
+   }
+  ]
+ },
+ "89": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "I am trying! It will not cancel!",
+  "take": 1,
+  "secs": 2.22,
+  "expect": 2.29,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "I am trying, it will not cancel.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.33,
+    "wer": 0.571,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I'm trying, it will let castle."
+   },
+   {
+    "take": 1,
+    "secs": 2.22,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "I am trying, it will not cancel."
+   }
+  ]
+ },
+ "90": {
+  "voice": "SYSTEM",
+  "speaker": "Alison Dietlinde",
+  "text": "Warning. Unknown data in the link.",
+  "take": 1,
+  "secs": 2.3,
+  "expect": 2.49,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Warning. Unknown data in the link.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 4.74,
+    "wer": 0.5,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Warning, unknown data in the link, ow, one, ow."
+   },
+   {
+    "take": 1,
+    "secs": 2.3,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Warning. Unknown data in the link."
+   }
+  ]
+ },
+ "91": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "It is pulling us in!",
+  "take": 1,
+  "secs": 1.04,
+  "expect": 1.67,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "It is pulling us in.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.08,
+    "wer": 0.2,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Is pulling us in."
+   },
+   {
+    "take": 1,
+    "secs": 1.04,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "It is pulling us in."
+   }
+  ]
+ },
+ "92": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Hold on to something!",
+  "take": 0,
+  "secs": 0.96,
+  "expect": 1.67,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Hold on to something.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.96,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Hold on to something."
+   }
+  ]
+ },
+ "93": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Something is not holding on to me!",
+  "take": 1,
+  "secs": 1.59,
+  "expect": 2.47,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Something is not holding on to me.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.62,
+    "wer": 0.286,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Something is not holding onto me."
+   },
+   {
+    "take": 1,
+    "secs": 1.59,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Something is not holding on to me."
+   }
+  ]
+ },
+ "94": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Aaaah!",
+  "take": 1,
+  "secs": 0.52,
+  "expect": 0.67,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Ah.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.51,
+    "wer": 1.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ah, sorry."
+   },
+   {
+    "take": 1,
+    "secs": 0.52,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ah."
+   }
+  ]
+ },
+ "95": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Jack!",
+  "take": 0,
+  "secs": 0.55,
+  "expect": 0.67,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Jack!",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.55,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack!"
+   }
+  ]
+ },
+ "96": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Emma! William!",
+  "take": 0,
+  "secs": 1.34,
+  "expect": 1.49,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Emma, William.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.34,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Emma, William."
+   }
+  ]
+ },
+ "97": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "My mom is going to be so mad!",
+  "take": 0,
+  "secs": 1.97,
+  "expect": 2.07,
+  "gap": 7.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "My mom is going to be so mad.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.97,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "My mom is going to be so mad."
+   }
+  ]
+ },
+ "98": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Aaaaah!",
+  "take": 1,
+  "secs": 0.77,
+  "expect": 0.67,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Ahhh.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.12,
+    "wer": 1.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ah, ah."
+   },
+   {
+    "take": 1,
+    "secs": 0.77,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ahhh."
+   }
+  ]
+ },
+ "99": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "We are accelerating at nine point eight meters per second squared!",
+  "take": 0,
+  "secs": 3.08,
+  "expect": 4.47,
+  "gap": 4.88,
+  "wer": 0.091,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "We are accelerating at 9.8 meters per second squared.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.08,
+    "wer": 0.091,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "We are accelerating at 9.8 meters per second squared."
+   }
+  ]
+ },
+ "100": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Not helping!",
+  "take": 0,
+  "secs": 0.83,
+  "expect": 1.07,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Not helping.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.83,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Not helping."
+   }
+  ]
+ },
+ "101": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Why is my hand turning into pixels?",
+  "take": 0,
+  "secs": 1.77,
+  "expect": 2.47,
+  "gap": 6.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Why is my hand turning into pixels?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.77,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Why is my hand turning into pixels?"
+   }
+  ]
+ },
+ "102": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Jack. You are round.",
+  "take": 1,
+  "secs": 1.63,
+  "expect": 1.69,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Jack, you are round.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.29,
+    "wer": 0.75,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack, you're around."
+   },
+   {
+    "take": 1,
+    "secs": 1.63,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack, you are round."
+   }
+  ]
+ },
+ "103": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "You are round!",
+  "take": 0,
+  "secs": 0.89,
+  "expect": 1.27,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "You are round.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.89,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "You are round."
+   }
+  ]
+ },
+ "104": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "We do not have arms. Why do we not have arms?",
+  "take": 0,
+  "secs": 2.99,
+  "expect": 3.29,
+  "gap": 4.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "We do not have arms. Why do we not have arms?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.99,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "We do not have arms. Why do we not have arms?"
+   }
+  ]
+ },
+ "105": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Okay. This is kind of awesome.",
+  "take": 0,
+  "secs": 2.14,
+  "expect": 2.69,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Okay, this is kind of awesome.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.14,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Okay, this is kind of awesome."
+   }
+  ]
+ },
+ "106": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Jack!",
+  "take": 0,
+  "secs": 0.67,
+  "expect": 0.67,
+  "gap": 1.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Jack.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.67,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Jack."
+   }
+  ]
+ },
+ "107": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "Ground! Ground, ground, ground!",
+  "take": 0,
+  "secs": 2.42,
+  "expect": 1.93,
+  "gap": 8.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Ground, ground, ground, ground.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.42,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ground, ground, ground, ground."
+   }
+  ]
+ },
+ "108": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Ow. Everything hurts. Do I still have an everything?",
+  "take": 0,
+  "secs": 3.1,
+  "expect": 4.11,
+  "gap": 3.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Ow, everything hurts. Do I still have an everything?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 3.1,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Ow, everything hurts. Do I still have an everything?"
+   }
+  ]
+ },
+ "109": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "We appear to be gims.",
+  "take": 0,
+  "secs": 1.34,
+  "expect": 1.67,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "We appear to be gims.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.34,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "We appear to be gims."
+   }
+  ]
+ },
+ "110": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "Where are we?",
+  "take": 1,
+  "secs": 0.93,
+  "expect": 1.47,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Where are we?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.65,
+    "wer": 0.0,
+    "pace_ok": false,
+    "fit_ok": true,
+    "heard": "Where are we?"
+   },
+   {
+    "take": 1,
+    "secs": 0.93,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Where are we?"
+   }
+  ]
+ },
+ "111": {
+  "voice": "PA",
+  "speaker": "Brenda Stern",
+  "text": "Last game closed. All gims, clock out. Have a good night, Gimtopia.",
+  "take": 0,
+  "secs": 4.11,
+  "expect": 4.75,
+  "gap": 8.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Last game closed, all gims clock out, have a good night gimtopia.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 4.11,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Last game closed, all gims clock out, have a good night gimtopia."
+   }
+  ]
+ },
+ "112": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Hide!",
+  "take": 0,
+  "secs": 0.61,
+  "expect": 0.87,
+  "gap": 5.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Hide.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.61,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Hide."
+   }
+  ]
+ },
+ "113": {
+  "voice": "EMMA",
+  "speaker": "Sofia Hellen",
+  "text": "They are real. They are all real.",
+  "take": 0,
+  "secs": 2.27,
+  "expect": 2.49,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "They are real. They are all real.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 2.27,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "They are real. They are all real."
+   }
+  ]
+ },
+ "114": {
+  "voice": "WILLIAM",
+  "speaker": "Daisy Studious",
+  "text": "And they are going home.",
+  "take": 0,
+  "secs": 1.09,
+  "expect": 1.87,
+  "gap": 2.88,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "And they are going home.",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 1.09,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "And they are going home."
+   }
+  ]
+ },
+ "115": {
+  "voice": "JACK",
+  "speaker": "Tammie Ema",
+  "text": "Where is home?",
+  "take": 1,
+  "secs": 0.71,
+  "expect": 1.47,
+  "gap": null,
+  "wer": 0.0,
+  "pace_ok": true,
+  "fit_ok": true,
+  "heard": "Where is home?",
+  "takes": [
+   {
+    "take": 0,
+    "secs": 0.86,
+    "wer": 0.667,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Where's home?"
+   },
+   {
+    "take": 1,
+    "secs": 0.71,
+    "wer": 0.0,
+    "pace_ok": true,
+    "fit_ok": true,
+    "heard": "Where is home?"
+   }
+  ]
+ }
+}

@@ -29,13 +29,15 @@ def _num(n):
     if n < 100: return _TENS[n // 10 - 2] + ("" if n % 10 == 0 else " " + _ONES[n % 10])
     if n < 1000: return _ONES[n // 100] + " hundred" + ("" if n % 100 == 0 else " " + _num(n % 100))
     return " ".join(_ONES[int(c)] for c in str(n))
-ALIAS = {"gim kit": "gimkit", "gimket": "gimkit", "gym kit": "gimkit", "gimkid": "gimkit", "gimmick": "gimkit", "gim": "gim", "gym": "gim", "gims": "gims", "gyms": "gims", "ok": "okay", "mister": "mr", "miss": "ms", "mrs": "ms",
+ALIAS = {"gim kit": "gimkit", "gimket": "gimkit", "gym kit": "gimkit", "gimkid": "gimkit", "gimmick": "gimkit", "bye": "buy", "umm": "um", "uhh": "uh", "poll": "pole", "too": "two", "to": "two", "gintopia": "gimtopia", "gymtopia": "gimtopia", "jimtopia": "gimtopia", "gim topia": "gimtopia", "finks": "finx", "fincs": "finx", "phinx": "finx", "gim": "gim", "gym": "gim", "gims": "gims", "gyms": "gims", "ok": "okay", "mister": "mr", "miss": "ms", "mrs": "ms",
          "alright": "all right", "whoa": "woah", "wow": "wow", "yeah": "yeah", "ortiz's": "ortizs", "em": "them", "dont": "dont", "gonna": "going to", "wanna": "want to", "till": "until", "cause": "because"}
 def norm(t):
-    t = t.lower().replace("’", "'").replace("-", " "); t = re.sub(r"\d+", lambda m: " " + _num(m.group()) + " ", t); t = re.sub(r"'", "", t); t = re.sub(r"[^a-z ]+", " ", t); t = re.sub(r"([a-z])\1{2,}", r"\1", t); t = re.sub(r"\b(a+h+|a+r+g+h*|a+)\b", "ah", t); t = re.sub(r"\bs+h+\b", "sh", t); t = re.sub(r"\bwh?oah?\b", "woah", t)
+    t = t.lower().replace("’", "'"); t = re.sub(r"\b([a-z])-(?=\1)", "", t).replace("-", " "); t = re.sub(r"\d+", lambda m: " " + _num(m.group()) + " ", t); t = re.sub(r"\b(i)'m\b", r"\1 am", t); t = re.sub(r"\b(you|we|they)'re\b", r"\1 are", t); t = re.sub(r"\b(it|he|she|that|what|there)'s\b", r"\1 is", t); t = re.sub(r"\b(\w+)n't\b", lambda m: {"ca": "can", "wo": "will"}.get(m.group(1), m.group(1)) + " not", t); t = re.sub(r"\b(\w+)'ll\b", r"\1 will", t)
+    t = re.sub(r"'", "", t); t = re.sub(r"[^a-z ]+", " ", t); t = re.sub(r"([a-z])\1{2,}", r"\1", t); t = re.sub(r"\b(a+h+|a+r+g+h*|a+)\b", "ah", t); t = re.sub(r"\bs+h+\b", "sh", t); t = re.sub(r"\bwh?oah?\b", "woah", t)
     t = " " + " ".join(t.split()) + " "
-    for a, b in ALIAS.items(): t = t.replace(" " + a.replace("'", "") + " ", " " + b + " ")
-    return t.split()
+    for a, b in ALIAS.items():
+        if " " in a: t = t.replace(" " + a + " ", " " + b + " ")
+    return " ".join(ALIAS.get(w, w) for w in t.split()).split()
 def wer(ref, hyp):
     r, h = norm(ref), norm(hyp)
     if not r: return 0.0 if not h else 1.0

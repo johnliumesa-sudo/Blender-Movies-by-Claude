@@ -63,6 +63,6 @@ def main():
     sf.write(os.path.join(A, f"ep{ep}_mix.wav"), q, RATE, subtype="PCM_16"); sf.write(os.path.join(A, f"ep{ep}_mix.flac"), q, RATE, subtype="PCM_16")
     sf.write(os.path.join(A, f"ep{ep}_voice.flac"), voices * G * lg, RATE, subtype="PCM_16")
     json.dump(sched, open(os.path.join(A, f"ep{ep}_sched.json"), "w"))
-    print("lines", len(sched), "| loudness %.1f LUFS | true peak %.2f dBTP | limiter threshold %.1f dB, most gain reduction %.1f dB" % (lufs(q, RATE), true_peak(q), thr, 20 * np.log10(lg.min())))
+    print("lines", len(sched), "| loudness %.1f LUFS | true peak %.2f dBTP | limiter threshold %.1f dB, most gain reduction %.1f dB at %.1f s; reduced more than 3 dB for %.2f s in total" % (lufs(q, RATE), true_peak(q), thr, 20 * np.log10(lg.min()), np.argmin(lg) / RATE, np.sum(lg < 0.708) / RATE))
     for n in notes: print(" ", n)
 if __name__ == "__main__": main()
