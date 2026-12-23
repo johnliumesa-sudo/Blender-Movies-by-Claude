@@ -1,5 +1,22 @@
 # Gimkit: The Movie — notes (Nightshade Entertainment, Dec 2026 outline)
 
+## STANDING DIRECTION FROM THE DIRECTOR (2026-12-23) — read before any work
+- **Verdict: the animation so far is extremely sloppy.** That is the top problem to fix.
+- **The movie must be cinematic-style animation**, in every shot: staging, camera, lens, lighting, depth, and
+  character acting with weight, anticipation, follow-through and clean contacts.
+- **Delegate.** The division manager hands production work to the task teams (references/teams.md) and reviews
+  it; it does not do all the work itself.
+
+### Cinematic checks (the critic scores each 0-2; a shot cannot pass 8/10 unless every check scores 2)
+1. Staging: one clear subject, readable silhouette, nothing important cut by the frame edge or hidden.
+2. Composition: 2.39:1, rule of thirds or deliberate centre, foreground/mid/background depth layers.
+3. Lens and camera: focal length chosen for the shot (wide 18-28 mm establishing, 50-85 mm close-ups), depth of
+   field on close-ups, motivated camera moves with ease-in and ease-out, no axis jumps.
+4. Lighting: a key, fill and rim or practicals that shape the subject; mood fits the beat; no flat or blown frames.
+5. Acting: weight shifts, anticipation before actions, follow-through and overlap after them, no frozen holds.
+6. Contacts: feet planted (no sliding), hands touch what they hold, no interpenetration with props, desks or others.
+7. Variety: nobody in a crowd moves in unison; each has their own timing and action.
+
 ## Structure
 9 episodes x 2 chapters (~4.5 min each, ~81 min total). Gimtopia = half backstage (props, maps),
 half hometown (after players leave: clock-out, shopping, diners, pets). Some weekdays = day off.
