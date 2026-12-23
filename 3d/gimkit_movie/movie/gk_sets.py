@@ -4,6 +4,7 @@ import bpy, math, random
 from mathutils import Vector
 import gk_assets as gk
 from gk_cast import prim, mat, lin, BLACK
+import sets_ep1 as _e1                                    # episode 1 rebuild pass (materials + set upgrades)
 
 def root(name, O):
     e = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(e); e.location = O; return e
@@ -63,13 +64,13 @@ def desk_set(R, x, y, kid=True, laptop=True, face=1):
     return scr
 MAT = {}
 def init_mats():
-    MAT.update(desk=noise_mat((0.85, 0.7, 0.5), (0.75, 0.6, 0.4), 12, 0.5), metal=mat((0.55, 0.57, 0.6), 0.35), chair=mat((0.2, 0.45, 0.7), 0.5),
-               laptop=mat((0.75, 0.76, 0.8), 0.35), screen=glow((0.45, 0.75, 1.0), 1.6), wall=mat(WALL, 0.9), trim=mat(TRIM, 0.6),
-               floor=checker_mat((0.82, 0.8, 0.75), (0.7, 0.72, 0.74), 1.6), glass=mat((0.55, 0.75, 0.9), 0.05, coat=1.0), white=mat((0.96, 0.96, 0.94), 0.5),
-               brick=noise_mat((0.72, 0.38, 0.3), (0.62, 0.3, 0.25), 60, 0.85, 0.5), dark=mat((0.12, 0.12, 0.14), 0.5), gold=mat((1.0, 0.8, 0.25), 0.25),
-               wood=noise_mat((0.66, 0.45, 0.24), (0.5, 0.32, 0.16), 14, 0.8, 0.3), iron=mat((0.5, 0.52, 0.56), 0.35), board=mat((0.1, 0.3, 0.22), 0.7),
+    MAT.update(desk=noise_mat((0.85, 0.7, 0.5), (0.75, 0.6, 0.4), 12, 0.5), metal=mat((0.55, 0.57, 0.6), 0.45), chair=mat((0.2, 0.45, 0.7), 0.5),
+               laptop=mat((0.75, 0.76, 0.8), 0.45), screen=glow((0.45, 0.75, 1.0), 1.6), wall=mat(WALL, 0.9), trim=mat(TRIM, 0.6),
+               floor=checker_mat((0.82, 0.8, 0.75), (0.7, 0.72, 0.74), 1.6, 0.5), glass=mat((0.55, 0.75, 0.9), 0.05, coat=1.0), white=mat((0.96, 0.96, 0.94), 0.5),
+               brick=_e1.brick_mat(), dark=mat((0.12, 0.12, 0.14), 0.5), gold=mat((1.0, 0.8, 0.25), 0.45),
+               wood=noise_mat((0.66, 0.45, 0.24), (0.5, 0.32, 0.16), 14, 0.8, 0.3), iron=mat((0.5, 0.52, 0.56), 0.45), board=mat((0.1, 0.3, 0.22), 0.7),
                grass=noise_mat((0.36, 0.68, 0.27), (0.47, 0.78, 0.33), 1.6, 0.95, 0.15), road=noise_mat((0.3, 0.3, 0.33), (0.24, 0.24, 0.27), 30, 0.9, 0.2),
-               stone=noise_mat((0.72, 0.72, 0.74), (0.56, 0.56, 0.6), 20, 0.8, 0.3), lightpanel=glow((1.0, 0.97, 0.9), 4.0))
+               stone=noise_mat((0.72, 0.72, 0.74), (0.56, 0.56, 0.6), 20, 0.8, 0.3), gold_s=noise_mat((0.9, 0.68, 0.25), (0.7, 0.5, 0.16), 60, 0.5, 0.05), lightpanel=glow((1.0, 0.97, 0.9), 4.0))
 
 def window(R, x, y0, y1, z0, z1, axis="x"):
     """A glazed window in a wall plane at x (axis='x') or y."""
@@ -153,7 +154,7 @@ def school_ext(O):
 # ------------------------------------------------------------------ hallway (x 0..32, y 0..3.6)
 def hallway(O):
     R = root("HALL", O); H = {}; W = 3.6; L = 32
-    box(R, (0, 0, -0.1), (L, W, 0), checker_mat((0.85, 0.83, 0.78), (0.55, 0.65, 0.75), 1.25), 0)
+    box(R, (0, 0, -0.1), (L, W, 0), checker_mat((0.85, 0.83, 0.78), (0.55, 0.65, 0.75), 1.25, 0.5), 0)
     for y in (0, W):
         s = -1 if y == 0 else 1
         box(R, (0, y - 0.1 * (s < 0), 2.05), (L, y + 0.1 * (s > 0), 3.2), MAT["wall"], 0)
@@ -161,14 +162,14 @@ def hallway(O):
     box(R, (-0.1, 0, 0), (0, W, 3.2), MAT["wall"], 0); box(R, (L, 0, 0), (L + 0.1, W, 3.2), MAT["wall"], 0)
     window(R, L, 1.0, 2.6, 1.0, 2.6, "x")
     ceiling(R, 0, L, 0, W, 3.2, MAT["white"])
-    lockc = [(0.25, 0.5, 0.75), (0.85, 0.35, 0.3), (0.95, 0.75, 0.25), (0.3, 0.65, 0.5)]
+    lockc = [(0.3, 0.46, 0.62), (0.72, 0.36, 0.3), (0.84, 0.7, 0.36), (0.36, 0.56, 0.47)]     # muted, so faces and costumes carry the colour
     doors_at = {0: [6.0, 16.0, 26.0], W: [10.0, 24.0]}
     for y in (0, W):
         s = 1 if y == 0 else -1; x = 0.3; i = 0
         while x < L - 0.4:
             if any(abs(x + 0.2 - d) < 1.0 for d in doors_at[y]):
                 x += 0.42; continue
-            m = mat(lockc[(i // 6) % 4], 0.4, coat=0.3)
+            m = mat(lockc[(i // 6) % 4], 0.5, coat=0.15)
             lk = box(R, (x, y + s * 0.02 - 0.2 * (s < 0), 0.12), (x + 0.4, y + s * 0.02 + 0.2 * (s > 0) + 0.0, 2.05), m, 0.012)
             for z in (1.75, 1.85, 1.95): box(R, (x + 0.08, y + s * 0.225 - 0.004, z), (x + 0.32, y + s * 0.225 + 0.004, z + 0.03), MAT["dark"], 0)
             prim("cyl", (0.025, 0.012, 0.025), (x + 0.33, y + s * 0.235, 1.15), MAT["metal"], R, rot=(math.pi / 2, 0, 0))
@@ -234,7 +235,7 @@ def classroom(O):
 # ------------------------------------------------------------------ the lab (x 0..10, y 0..8); door on y=0 wall at x=2
 def lab(O):
     R = root("LAB", O); H = {}
-    box(R, (0, 0, -0.1), (10, 8, 0), checker_mat((0.6, 0.63, 0.66), (0.5, 0.53, 0.57), 2.0, 0.25), 0)
+    box(R, (0, 0, -0.1), (10, 8, 0), checker_mat((0.6, 0.63, 0.66), (0.5, 0.53, 0.57), 2.0, 0.5), 0)
     box(R, (-0.1, 0, 0), (0, 8, 3.2), MAT["wall"], 0); box(R, (0, 8, 0), (10, 8.1, 3.2), MAT["wall"], 0)
     box(R, (0, -0.1, 0), (1.42, 0, 3.2), MAT["wall"], 0); box(R, (2.58, -0.1, 0), (10, 0, 3.2), MAT["wall"], 0); box(R, (1.42, -0.1, 2.18), (2.58, 0, 3.2), MAT["wall"], 0)
     box(R, (10, 0, 0), (10.1, 8, 1.0), MAT["wall"], 0); box(R, (10, 0, 2.6), (10.1, 8, 3.2), MAT["wall"], 0); box(R, (10, 0, 1.0), (10.1, 2.6, 2.6), MAT["wall"], 0); box(R, (10, 5.0, 1.0), (10.1, 8, 2.6), MAT["wall"], 0)
@@ -382,3 +383,94 @@ def backstage(O):
 import gk_dress as _gd                                    # second-pass set dressing
 for _n in list(_gd.DRESS):
     if _n in globals(): globals()[_n] = _gd.wrap(_n, globals()[_n])
+
+for _n in list(_e1.UP):                                    # third pass: episode 1 rebuild (sets_ep1.py)
+    if _n in globals(): globals()[_n] = _e1.wrap(_n, globals()[_n])
+
+# ------------------------------------------------------------------ cinema frame + one collection per set
+CINEMA = (2048, 858)                                             # DCI 2K scope, 2.39:1
+def cinema(S):
+    S.render.resolution_x, S.render.resolution_y = CINEMA; S.render.resolution_percentage = 100; S.render.fps = 24; S.render.fps_base = 1.0
+    S.render.pixel_aspect_x = S.render.pixel_aspect_y = 1.0
+    for c in bpy.data.cameras: c.sensor_fit = "HORIZONTAL"; c.sensor_width = 36.0
+SETCOL = {}; SETROOT = {}
+def collect(key, R):
+    """Move a set (root empty + every descendant) into its own collection SET_<key>."""
+    c = SETCOL.get(key)
+    if c is None: c = bpy.data.collections.new("SET_" + key); bpy.context.scene.collection.children.link(c); SETCOL[key] = c; SETROOT[key] = R
+    for o in [R] + list(R.children_recursive):
+        if c in o.users_collection and len(o.users_collection) == 1: continue
+        for uc in list(o.users_collection): uc.objects.unlink(o)
+        c.objects.link(o)
+    return c
+SHOWN = []                                                       # (first frame of shot, set key)
+def show_set(key, f):
+    """From frame f on, only the set `key` is in the picture. Call at the first frame of every shot."""
+    SHOWN.append((max(1, f), key))
+def finish_sets():
+    """Call once, after the last shot. Collection visibility cannot be keyframed in Blender, so: every set collection is
+    excluded from the view layer and shown through one collection-instance empty (SETINST_<key>) whose hide_render /
+    hide_viewport are keyed per shot. A set can never be seen from another set's shots, and hidden sets cost nothing."""
+    S = bpy.context.scene
+    for k, R in SETROOT.items(): collect(k, R)                   # sweep in anything parented to a set after it was built
+    for k, c in SETCOL.items():
+        e = bpy.data.objects.new("SETINST_" + k, None); S.collection.objects.link(e); e.instance_type = "COLLECTION"; e.instance_collection = c; e.empty_display_size = 0.01
+        for f, key in (SHOWN or [(1, None)]):
+            v = key != k; e.hide_render = v; e.hide_viewport = v; e.keyframe_insert("hide_render", frame=f); e.keyframe_insert("hide_viewport", frame=f)
+        v = (SHOWN[0][1] != k) if SHOWN else True; e.hide_render = v; e.hide_viewport = v
+        lc = bpy.context.view_layer.layer_collection.children.get(c.name)
+        if lc: lc.exclude = True
+
+# ------------------------------------------------------------------ title stage (its own clean set; nothing else in frame)
+def title_stage(O, title="GIMKIT: THE MOVIE", sub="A Nightshade Entertainment film"):
+    R = root("TITLE", O); H = {}; rnd = random.Random(5)
+    planks = [noise_mat((0.2 + 0.03 * i, 0.13 + 0.02 * i, 0.08 + 0.01 * i), (0.12, 0.08, 0.05), 9, 0.62, 0.25) for i in range(3)]
+    for i in range(-24, 24):                                     # boards run toward the lens; broken joints
+        y = -22.0
+        while y < 9.0:
+            L = rnd.uniform(4.0, 7.5); box(R, (i * 0.6, y, -0.08), (i * 0.6 + 0.585, min(9.0, y + L) - 0.012, rnd.uniform(-0.004, 0.0)), planks[rnd.randrange(3)], 0.008); y += L
+    box(R, (-16, -22.5, -0.3), (16, 9.2, -0.09), mat((0.02, 0.02, 0.02), 1.0), 0)
+    vel = [noise_mat((0.42, 0.05, 0.07), (0.25, 0.02, 0.05), 40, 0.92, 0.2), noise_mat((0.36, 0.04, 0.06), (0.2, 0.02, 0.04), 40, 0.95, 0.2)]
+    for i in range(96):                                          # velvet curtain: deep irregular folds
+        x = -16.0 + i * 0.335; r = 0.2 + 0.07 * math.sin(i * 1.9) + rnd.uniform(-0.02, 0.03)
+        prim("cyl", (r, r * 1.25, 5.6), (x, 8.2 + 0.12 * math.sin(i * 0.7), 5.5), vel[i % 2], R, smooth=True)
+    for i in range(14):                                          # swagged valance + gold fringe
+        x = -15.0 + i * 2.31; prim("sphere", (1.22, 0.42, 1.05), (x, 7.75, 10.6), vel[0], R, smooth=True); prim("cyl", (1.1, 0.3, 0.05), (x, 7.72, 9.62), MAT["gold_s"], R)
+    box(R, (-16.5, 7.3, 10.5), (16.5, 8.9, 11.6), vel[1], 0.08)
+    brass = MAT["gold_s"]; ivory = noise_mat((0.95, 0.9, 0.78), (0.86, 0.8, 0.66), 30, 0.55, 0.05); dk = noise_mat((0.1, 0.09, 0.12), (0.06, 0.06, 0.08), 25, 0.6, 0.1)
+    for k, (w, d, h) in enumerate(((9.6, 2.3, 0.32), (9.2, 1.9, 0.64), (8.8, 1.5, 0.96))):   # three-step plinth
+        box(R, (-w, 3.0 - d, 0), (w, 3.0 + d, h), dk, 0.03); box(R, (-w - 0.02, 3.0 - d - 0.02, h - 0.05), (w + 0.02, 3.0 + d + 0.02, h - 0.02), brass, 0.008)
+    T = text(title, (0, 3.0, 1.98), 1.5, R, ivory, extrude=0.2); T.data.bevel_depth = 0.02; T.data.bevel_resolution = 2; T.data.space_character = 1.2; H["title"] = T
+    Tb = text(title, (0.0, 3.26, 1.98), 1.5, R, brass, extrude=0.03); Tb.data.offset = 0.03; Tb.data.space_character = 1.2   # brass backing rim
+    for x in (-8.3, -4.2, 0.0, 4.2, 8.3): box(R, (x - 0.05, 3.3, 0.96), (x + 0.05, 3.42, 2.2), MAT["iron"], 0.01)       # letter stands
+    H["sub"] = text(sub, (0, 0.92, 0.6), 0.58, R, ivory, extrude=0.05); H["sub"].data.bevel_depth = 0.006; H["sub"].data.space_character = 1.12   # stands on the first step
+    H["bulbs"] = []; bm_ = glow((1.0, 0.78, 0.45), 6.0)
+    for i in range(49):                                          # marquee bulbs along the top step: practical light
+        x = -8.64 + i * 0.36; prim("cyl", (0.035, 0.035, 0.03), (x, 1.56, 0.99), brass, R); H["bulbs"].append(prim("sphere", (0.05, 0.05, 0.06), (x, 1.56, 1.06), bm_, R, smooth=True))
+    H["bulb_mat"] = bm_
+    for i in range(11):                                          # brass shell footlights across the front of the stage (foreground layer)
+        x = -9.0 + i * 1.8
+        box(R, (x - 0.3, -3.2, 0), (x + 0.3, -2.8, 0.05), brass, 0.015)
+        prim("sphere", (0.3, 0.2, 0.3), (x, -3.08, 0.05), brass, R, smooth=True); prim("sphere", (0.24, 0.1, 0.24), (x, -2.98, 0.06), dk, R, smooth=True)
+        prim("sphere", (0.09, 0.07, 0.09), (x, -2.88, 0.13), glow((1.0, 0.85, 0.6), 4.0), R, smooth=True)
+    tape = [mat(c, 0.7) for c in ((0.9, 0.85, 0.2), (0.85, 0.3, 0.25), (0.3, 0.6, 0.85), (0.9, 0.9, 0.88))]
+    for k, (x, y) in enumerate(((-6.5, -0.9), (-2.2, -1.6), (0, -0.6), (3.4, -1.3), (7.2, -0.8), (-4.4, -5.6), (1.6, -6.4), (5.8, -5.0), (-8.0, -8.5), (0.3, -10.0), (8.3, -9.0))):   # spike marks: wear on the boards
+        for r_ in (0.6 + k, -0.9 + k): prim("cube", (0.16, 0.022, 0.002), (x, y, 0.002), tape[k % 4], R, rot=(0, 0, r_), bevel=0)
+    blk = noise_mat((0.05, 0.05, 0.06), (0.03, 0.03, 0.035), 30, 0.95, 0.2)
+    for sx in (-1, 1):                                           # black wing drapes close the sides of the frame
+        for i in range(44): r = 0.2 + 0.06 * math.sin(i * 2.3); prim("cyl", (r, r, 5.6), (sx * (15.6 + 0.15 * math.sin(i)), 8.0 - i * 0.34, 5.5), blk, R, smooth=True)
+    for sx in (-1, 1):                                           # spot stands either side (frame edges)
+        for k in range(3): prim("cyl", (0.025, 0.025, 0.75), (sx * 11.6 + 0.45 * math.cos(k * 2.09), 0.6 + 0.45 * math.sin(k * 2.09), 0.6), MAT["iron"], R, rot=(0.55 * math.sin(k * 2.09), -0.55 * math.cos(k * 2.09), 0))
+        prim("cyl", (0.03, 0.03, 1.3), (sx * 11.6, 0.6, 2.2), MAT["iron"], R)
+        prim("cyl", (0.3, 0.3, 0.42), (sx * 11.5, 0.75, 3.65), dk, R, rot=(-1.0, 0, -sx * 0.9), smooth=True); prim("torus", (0.31, 0.31, 0.31), (sx * 11.5, 0.75, 3.65), brass, R, rot=(-1.0 + math.pi / 2, 0, -sx * 0.9), minor=0.06)
+    L = []
+    def spot(loc, tgt, e, col, size, blend=0.5, name="Spot"):
+        d = bpy.data.lights.new(name, "SPOT"); d.energy = e; d.color = col; d.spot_size = size; d.spot_blend = blend; d.shadow_soft_size = 0.25
+        o = bpy.data.objects.new(name, d); bpy.context.scene.collection.objects.link(o); o.parent = R; o.location = loc
+        o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); o["e"] = e; L.append(o); return o
+    spot((-11.2, 0.4, 4.0), (-3.5, 3.0, 2.0), 9000, (1.0, 0.86, 0.66), 0.95, name="KeyL"); spot((11.2, 0.4, 4.0), (3.5, 3.0, 2.0), 6500, (1.0, 0.9, 0.75), 0.95, name="KeyR")
+    for i, x in enumerate((-12, -6, 0, 6, 12)): spot((x * 0.8, 5.0, 10.2), (x, 8.2, 4.0), 2600, (1.0, 0.45, 0.35), 0.75, 0.8, name="Curtain%d" % i)   # pools on the velvet
+    spot((0, -1.0, 12.0), (0, 2.0, 0), 5000, (0.55, 0.65, 1.0), 1.25, 0.9, name="TopCool")
+    H["lights"] = L
+    for i in range(11): H.setdefault("foot", []).append(point(R, (-9.0 + i * 1.8, -2.55, 0.3), 45, (1.0, 0.8, 0.5), 0.08, "Foot"))
+    return R, H

@@ -1,7 +1,7 @@
 import bpy, sys, json, os
 blend, outdir, part, parts = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); fracs = [float(x) for x in sys.argv[5].split(",")]; only = sys.argv[6].split(",") if len(sys.argv) > 6 else None
 bpy.ops.wm.open_mainfile(filepath=blend); S = bpy.context.scene
-S.render.resolution_x = 640; S.render.resolution_y = 360; S.cycles.samples = 10; S.cycles.use_denoising = True; S.render.threads_mode = "FIXED"; S.render.threads = 4
+W_ = int(os.environ.get("GK_W", "1024")); S.render.resolution_y = int(round(W_ * S.render.resolution_y / S.render.resolution_x)); S.render.resolution_x = W_; S.render.resolution_percentage = 100; S.cycles.samples = 10; S.cycles.use_denoising = True; S.render.threads_mode = "FIXED"; S.render.threads = 4
 S.render.image_settings.file_format = "JPEG"; S.cycles.max_bounces = 3
 ms = sorted(S.timeline_markers, key=lambda m: m.frame); jobs = []
 for i, m in enumerate(ms):
