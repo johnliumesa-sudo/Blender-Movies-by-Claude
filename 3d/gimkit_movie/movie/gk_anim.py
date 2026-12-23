@@ -44,16 +44,18 @@ def pose(name, t, ph=0.0, ty=1.0):
         if name == "sit_raise": p["UpperArm_R"] = (0.1, 0, -1.2 - 0.04 * s(t * 2.3)); p["ForeArm_R"] = (0, 0.12 + 0.1 * s(t * 3.1), 0); p["Spine"] = (0.03, 0, -0.05); p["Head"] = (0.12, 0, 0)
         if name == "sit_half": p["UpperArm_R"] = (1.1, 0, 1.12); p["ForeArm_R"] = (0, 2.0 + 0.08 * s(t * 2.7), 0); p["Head"] = (0.06, 0, 0.08); p["Spine"] = (-0.02, 0, 0)
         if name == "sit_chin": p["UpperArm_R"] = (0.75, 0, 1.2); p["ForeArm_R"] = (0, 2.1, 0); p["Head"] = (-0.06, 0, 0.1); p["Spine"] = (-0.14, 0, 0)
-        if name == "sit_fist": p["UpperArm_R"] = (0.95 + 0.32 * s(t * 8.5), 0, 1.08); p["ForeArm_R"] = (0, 2.15 - 0.2 * s(t * 8.5), 0); p["Head"] = (0.12, 0, 0); p["Spine"] = (0.03, 0, 0); p["lift"] = -0.42 + 0.012 * abs(s(t * 8.5))
+        if name == "sit_fist":
+            k1 = s(t * 8.5); p["UpperArm_R"] = (0.1, 0, -0.95 + 0.3 * k1); p["ForeArm_R"] = (0, 0.95 - 0.4 * k1, 0); p["Head"] = (0.16, 0, -0.06); p["Spine"] = (0.07, 0, -0.07); p["Chest"] = (0.04, -0.08, 0); p["lift"] = -0.41 + 0.02 * abs(k1)
         if name == "sit_clap":
-            k2 = 0.5 + 0.5 * s(t * 15); p["UpperArm_L"] = (0.85, 0, -1.12); p["UpperArm_R"] = (0.85, 0, 1.12); p["ForeArm_L"] = (0, -1.55 - 0.3 * k2, 0); p["ForeArm_R"] = (0, 1.55 + 0.3 * k2, 0); p["Head"] = (0.08, 0, 0)
-        if name == "sit_lean": p["Spine"] = (-0.2, 0, 0); p["Chest"] = (-0.08, 0, 0); p["Head"] = (0.16, 0, 0)
-        if name == "sit_back": p["Spine"] = (0.13, 0, 0); p["Head"] = (-0.06, 0, 0); p["UpperArm_L"] = (0.5, 0, -1.2); p["UpperArm_R"] = (0.5, 0, 1.2); p["ForeArm_L"] = (0, -1.9, 0); p["ForeArm_R"] = (0, 1.9, 0)
+            k2 = 0.5 + 0.5 * s(t * 15); p["UpperArm_L"] = (1.15, 0, -1.0); p["UpperArm_R"] = (1.15, 0, 1.0); p["ForeArm_L"] = (0, -1.75 - 0.3 * k2, 0); p["ForeArm_R"] = (0, 1.75 + 0.3 * k2, 0)
+            p["Head"] = (0.14, 0, 0.05 * s(t * 3)); p["Spine"] = (0.05, 0, 0.04 * s(t * 3)); p["lift"] = -0.41 + 0.012 * k2
+        if name == "sit_lean": p["Spine"] = (-0.2, 0, 0); p["Chest"] = (-0.08, 0, 0); p["Head"] = (0.3, 0, 0)
+        if name == "sit_back": p["Spine"] = (0.2, 0, 0); p["Head"] = (0.02, 0, 0); p["UpperArm_L"] = (0.22, 0, -1.25); p["UpperArm_R"] = (0.22, 0, 1.25); p["ForeArm_L"] = (0, -0.95, 0); p["ForeArm_R"] = (0, 0.95, 0)
         if name in ("sit_whisper_L", "sit_whisper_R"):
-            d = 1 if name.endswith("L") else -1; p["Spine"] = (-0.1, 0.1 * d, -0.2 * d); p["Chest"] = (0, 0.12 * d, -0.06 * d); p["Head"] = (-0.05, 0, 0.1 * d)
+            d = 1 if name.endswith("L") else -1; p["Spine"] = (-0.1, 0.16 * d, -0.3 * d); p["Chest"] = (0, 0.2 * d, -0.1 * d); p["Head"] = (0.04, 0, 0.12 * d)
         if name == "sit_startle": p["Spine"] = (0.12, 0, 0); p["UpperArm_L"] = (0.5, 0, -0.9); p["UpperArm_R"] = (0.5, 0, 0.9); p["ForeArm_L"] = (0, -1.6, 0); p["ForeArm_R"] = (0, 1.6, 0); p["Jaw"] = (-0.3, 0, 0); p["lift"] = -0.40
         if name == "sit_cheer":
-            p["UpperArm_L"] = (0, 0, 1.0 + 0.15 * s(t * 9)); p["UpperArm_R"] = (0, 0, -1.0 - 0.15 * s(t * 9)); p["ForeArm_L"] = (0, -0.3, 0); p["ForeArm_R"] = (0, 0.3, 0); p["Head"] = (0.15, 0, 0)
+            p["UpperArm_L"] = (0, 0, 1.0 + 0.15 * s(t * 9)); p["UpperArm_R"] = (0, 0, -1.0 - 0.15 * s(t * 9)); p["ForeArm_L"] = (0, -0.3, 0); p["ForeArm_R"] = (0, 0.3, 0); p["Head"] = (0.2, 0, 0); p["Spine"] = (0.1, 0, 0.05 * s(t * 4.5)); p["Chest"] = (0.05, 0, 0); p["lift"] = -0.40 + 0.03 * abs(s(t * 4.5))
         if name == "sit_slump": p["Spine"] = (-0.3, 0, 0); p["Head"] = (-0.4, 0, 0); p["UpperArm_L"] = (0.2, 0, -1.25); p["UpperArm_R"] = (0.2, 0, 1.25)
     elif name == "cheer":
         p["UpperArm_L"] = (0, 0, 1.05 + 0.15 * s(t * 9)); p["UpperArm_R"] = (0, 0, -1.05 - 0.15 * s(t * 9)); p["ForeArm_L"] = (0, -0.3, 0); p["ForeArm_R"] = (0, 0.3, 0)
@@ -166,7 +168,7 @@ class Act:
         cur = sorted([p for p in s.poses if p[0] <= t], key=lambda p: p[0]); (tc, nc) = cur[-1]; prev = cur[-2][1] if len(cur) > 1 else nc
         p = getattr(s, "_p", None)
         if p is None: return prev, nc, ease((t - tc) / 0.35)
-        return prev, nc, life.ease_as((t - tc) / (0.5 / p.speed), 0.05 + 0.03 * p.amp, 0.04 + 0.04 * p.amp)
+        return prev, nc, life.ease_as((t - tc) / (0.66 / p.speed), 0.05 + 0.03 * p.amp, 0.04 + 0.04 * p.amp)
     def talking(s, t): return any(a <= t <= b for a, b in s.says)
     def tilt_at(s, t):
         cur = sorted([p for p in s.tilts if p[0] <= t], key=lambda p: p[0]); tc, pc, rc = cur[-1]; pp, rp = (cur[-2][1], cur[-2][2]) if len(cur) > 1 else (pc, rc)
@@ -302,7 +304,11 @@ class Stage:
         g, _, gw = a.gait(t); prev, cur, w = a.base(t); stride = 1.25 * c["sc"] * (1.5 if g == "run" else 0.8 if g == "sneak" else 1.0)
         ph = st["dist"] / stride; ty = per.typing_at(T)
         def mk(nm):
-            q = pose(nm, pt, ph, ty); return life.mirror(q) if per.hand == "L" and nm in life.MIRROR_POSES else q
+            q = pose(nm, pt, ph, ty)
+            if nm in ("sit_cheer", "cheer"):                     # nobody cheers in the same shape: one arm higher, elbows bent differently
+                d1 = math.sin(per.ph[8]); d2 = math.sin(per.ph[9]); life.add(q, "UpperArm_L", 0.15 * d2, 0, 0.3 * max(0.0, d1) + 0.1 * d2); life.add(q, "UpperArm_R", -0.15 * d2, 0, 0.3 * min(0.0, d1) + 0.1 * d2)
+                life.add(q, "ForeArm_L", 0, -0.45 * abs(d2)); life.add(q, "ForeArm_R", 0, 0.45 * abs(d1)); life.add(q, "Head", 0, 0, 0.08 * d1); life.add(q, "Spine", 0, 0, 0.05 * d2)
+            return life.mirror(q) if per.hand == "L" and nm in life.MIRROR_POSES else q
         Pa, Pb = mk(prev), mk(cur); P = blend(Pa, Pb, w)
         if prev != cur and 0 < w != 1:                           # overlap: the head goes first, the arms drag behind the body
             wh = a.base(t + 0.07)[2]; wa = a.base(t - 0.08)[2] if a.base(t - 0.08)[1] == cur else 0.0
@@ -430,7 +436,7 @@ class Stage:
             g.bob(dz=((0.085 if not run else 0.13) * up - 0.02) * amp * (0.85 + 0.3 * (A_ - 0.75)))
             wsq = (0.075 * con - 0.035 * up) * amp                                                # squash on contact, stretch at the top
             rock = math.cos(aa - mid)                                                             # +1 over the left foot, -1 over the right
-            g.lean(fwd=(0.16 if run else 0.05) * mv, side=0.14 * amp * A_ * rock, twist=0.09 * amp * math.sin(aa - mid))
+            g.lean(fwd=(0.16 if run else 0.05) * mv, side=0.11 * amp * A_ * rock, twist=0.09 * amp * math.sin(aa - mid))
             acc_p = -0.35 * mv * math.sin(2 * (aa - mid) - 0.9); acc_r = 0.28 * mv * math.cos(aa - mid - 0.9)   # accessories lag the body
         else:
             te = max([g_[1] for g_ in a.gaits if g_[1] <= t], default=None)                      # stopped: the body rocks once, accessories ring down

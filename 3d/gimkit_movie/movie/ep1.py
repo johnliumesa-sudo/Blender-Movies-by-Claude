@@ -138,12 +138,12 @@ shot("hall_meet", 20, "HALL", cut([(0, (10.4, 3.0, 1.25), (13.6, 0.9, 0.9), 30),
 A = klass()
 A["MsOrtiz"].pose(1, "point").pose(4, "stand").pose(14, "point").pose(19, "cheer")
 # each student takes the news in their own way and on their own frame (gk_life.crowd); nobody moves in unison
-life.crowd(A, STUD + ["Emma"], 4.3, "win", rest=SIT, toward=TEACH, weights=[(4, "cheer"), (3, "fist"), (3, "clap"), (1, "lean_in"), (2, "look_neighbour"), (2, "whisper"), (1, "slump"), (3, "late_cheer"), (2, "raise_early")])
+life.crowd(A, STUD + ["Emma"], 4.3, "win", rest=SIT, toward=TEACH, weights=[(4, "cheer"), (4, "fist"), (3, "clap"), (2, "look_neighbour"), (2, "whisper"), (1, "slump"), (3, "late_cheer")])
 life.crowd(A, STUD, 8.8, "listen", rest=SIT, toward=TEACH, weights=[(2, "fist"), (3, "look_neighbour"), (2, "whisper"), (2, "lean_in"), (2, "look_front"), (1, "think"), (1, "lean_back")])
 life.crowd(A, STUD + ["Emma"], 17.6, "start", rest="type", toward=BOARD)
 for n in STUD + ["Emma"]:
     if A[n].poses[-1][1] != "type": A[n].pose(max(A[n].poses[-1][0] + 0.5, 19.0 + 0.8 * life.persona(n).off), "type")
-A["Jack"].pose(4.75, "sit_fist").pose(6.4, SIT).look(9.8, 12, -0.9).pose(18.4, "type"); A["William"].look(4.9, 6.2, -0.8).pose(19.9, "type").look(12, 14, 0.9)
+A["Jack"].pose(4.75, "sit_fist").pose(6.4, SIT).look(9.8, 12, -0.9).pose(18.4, "type"); A["William"].look(4.9, 6.2, -0.8).pose(5.1, "sit_back").pose(7.4, SIT).pose(19.9, "type").look(12, 14, 0.9)
 A["Tyler"].pose(0, "sit_slump").look(5.2, 7.0, 0.5, 0.1).pose(18.2, "sit_back").look(19.0, 21.0, -0.5)
 def a(): lights(CL["lights"], 140); screens(1.6); glowk(CL["projector"], 0, 1.2); glowk(CL["projector"], 22, 1.2)
 shot("class_start", 22, "CLASS", cut([(0, (9.3, 0.5, 2.1), (4.6, 6.2, 0.9), 26), (9.5, (8.6, 0.7, 1.9), (4.8, 6.4, 0.95), 26), None, (9.53, (5.0, 5.4, 0.95), (4.9, 3.0, 0.72), 45), (13.5, (5.1, 5.5, 0.95), (4.9, 3.0, 0.72), 45), None,

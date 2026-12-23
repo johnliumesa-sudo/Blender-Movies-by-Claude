@@ -142,7 +142,7 @@ def face(c, p, a, t, T, cur, prev, w, eye):
     try:
         for k in F.keys: F._kb(k).value = 0.0
         w = max(0.0, min(1.0, w))
-        if FACE.get(cur, ("", 0))[0] not in ("sad", "angry", "scared"): F.set("smile", 0.22); F.set("brow_up_L", 0.18); F.set("brow_up_R", 0.18)   # resting face is friendly, not stern
+        if FACE.get(cur, ("", 0))[0] not in ("sad", "angry", "scared"): F.set("smile", 0.3); F.set("brow_up_L", 0.3); F.set("brow_up_R", 0.3); F.set("brow_sad_L", 0.1); F.set("brow_sad_R", 0.1)   # resting face is friendly, not stern
         for nm, k in ((prev, 1 - w), (cur, w)):
             ex = FACE.get(nm)
             if ex and k > 0:
@@ -217,7 +217,7 @@ def _neighbours(acts, names, t, reach=2.3):
         d = sorted(((pos[m] - pos[n]).length, m) for m in names if m != n)
         out[n] = [m for dist, m in d[:3] if dist < reach] or [m for dist, m in d[:1]]
     return out, pos
-def crowd(acts, names, t, situation, rest=None, toward=None, hold=(1.3, 3.2), gim=False, weights=None, verbose=True):
+def crowd(acts, names, t, situation, rest=None, toward=None, hold=(1.3, 3.2), gim=False, weights=None, verbose=True, settle=("sit_lean", "sit_back")):
     """A group reacts to one cause at time t, each actor in its own way and on its own frame.
     acts: {name: Act}; names: who reacts; situation: key of SITUATIONS (or pass weights=[(w, action), ...]).
     rest: pose each actor returns to (default: the pose it holds at t). toward: set-local (x, y) of the thing
@@ -241,9 +241,15 @@ def crowd(acts, names, t, situation, rest=None, toward=None, hold=(1.3, 3.2), gi
         times.append(ts); chosen[n] = (act, ts)
     for n, (act, ts) in chosen.items():
         p = persona(n); r = p.rng(situation, int(t * FPS), "do"); a = acts[n]; h = r.uniform(*hold) / p.speed; back = rest or a.base(t)[1]
+        if back == "sit" and settle and r.random() < 0.5: back = r.choice(settle)             # do not snap back to the pose they started in
+        if act not in ("look_neighbour", "look_front", "startle", "freeze", "keep_typing") and ts - 0.1 > t + p.lag + 0.3:
+            a.look(t + p.lag, ts - 0.1, 0, 0)                                                 # placeholder, aimed below: first the eyes and head go to the cause
+            a._pre = len(a.looks) - 1
+        else: a._pre = None
         m = nb[n][0]; d = pos[m] - pos[n]; ny = max(-1.0, min(1.0, wrap(math.atan2(d.y, d.x) - a.yaw(t))))
         if toward is not None: e = (toward[0] - pos[n].x, toward[1] - pos[n].y); fy = max(-0.9, min(0.9, wrap(math.atan2(e[1], e[0]) - a.yaw(t)))); fp = 0.12
         else: fy, fp = r.uniform(-0.12, 0.12), 0.14
+        if a._pre is not None: l = a.looks[a._pre]; a.looks[a._pre] = (l[0], l[1], fy, fp + 0.16)
         if gim: _gim_do(a, GIM_ACT.get(act, "freeze"), ts, h, ny, fy, fp, r, back)
         else: _human_do(a, act, ts, h, ny, fy, fp, r, back, acts.get(m), persona(m), chosen.get(m, ("", 0))[0])
     if verbose: print("crowd", situation, "t=%.1f" % t, " ".join("%s:%s@%.2f" % (n, a_, ts) for n, (a_, ts) in sorted(chosen.items(), key=lambda kv: kv[1][1])), flush=True)
