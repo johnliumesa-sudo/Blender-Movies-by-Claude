@@ -290,12 +290,24 @@ STILLS = {
     "Still_Fog": dict(set=fog_arrives, act=act_fog_arrives, look="t_night", secs=2, cam=[(0, (31.0, -2.5, 0.72), (37.0, 0.35, 1.10), 35)], focus=(34.8, -0.2, 0.5), f=2.8, frame=24),
 }
 END = 1248                                                       # 52 s; frames after the last shot stay black for the title card
+# ---- performances (Animation): each trailer shot takes its actors from act_<shot>(T) in a perf_*.py file beside this one, and
+# an optional fx_<shot>(c, T) there runs after the shot is keyed. The stand-ins above stay for the concept stills.
+PERF = {"T01_school": "perf_school_hall", "T02_lab_door": "perf_school_hall", "T03_button_face": "perf_button", "T04_press": "perf_button", "T05_ring_wakes": "perf_ring", "T06_faces": "perf_ring", "T07_backstage": "perf_back_plaza", "T08_clock_out": "perf_back_plaza", "T09_chase": "perf_runs", "T15_dot_runs": "perf_runs", "T16_kids_run": "perf_runs", "T10_booth": "perf_diner", "T11_shakes": "perf_diner", "T12_arena": "perf_arena", "T14_dot_sees": "perf_night", "T17_fogged": "perf_night", "T18_stand": "perf_night", "T19_quiet": "perf_night"}
+def _perf(shot):
+    def act(T): import importlib; return getattr(importlib.import_module(PERF[shot]), "act_" + shot)(T)
+    return act
+for _d in TRAILER:
+    if _d["name"] in PERF: _d["act"] = _perf(_d["name"])
+def perf_fx(c, d, T):
+    import importlib; f = getattr(importlib.import_module(PERF[d["name"]]), "fx_" + d["name"], None) if d["name"] in PERF else None
+    if f: f(c, T)
 def frames(d): return 1 + int(round(d["t0"] * FPS)), int(round(d["t1"] * FPS))
 def cast_of(acts):
     hum = [n for n in ("Jack", "William", "Emma") if n in acts]; return hum, [n for n in acts if n not in hum]
 def aim(o, pos, tgt, prev=None): o.location = pos; q = (Vector(tgt) - Vector(pos)).to_track_quat("-Z", "Y"); o.rotation_euler = q.to_euler("XYZ", prev) if prev else q.to_euler("XYZ")
 def stage(c):
-    ST = c.ST = ga.Stage(c.S, c.HUM, c.GIM); ST.resolve = lambda *a: None; ST._camera = lambda *a: None; os.environ["GK_DIRECT"] = "0"; return ST
+    ST = c.ST = ga.Stage(c.S, c.HUM, c.GIM); ST.resolve = lambda *a: None; ST._camera = lambda *a: None; os.environ["GK_DIRECT"] = "0"
+    ST.step = 1; ST.c = c; return ST                              # characters are keyed on every frame; hooks reach the set through stage.c.H
 def camera(c, name, O, keys, f0, f1, focus, fstop):
     """One camera per shot. The move is two eased keys, 12 frames outside the cut on each side, so there is half a second of handle."""
     import bpy
@@ -349,10 +361,12 @@ def build_timeline(only=None):
         f0, f1 = frames(d); O = org[d["setup"]]; c.H = hand[d["setup"]]; c.new = made[d["setup"]]; ST.f = c.f0 = f0; ST.O = Vector(O); gs.show_set(d["setup"], f0); ST.shot(d["name"], (f1 - f0 + 1) / FPS, [], acts[d["name"]], d["look"])
         for f in (f0, f1): key(sky, "location", f, tuple(Vector(O) + Vector(d["cam"][0][0]))); key(sky, "hide_render", f, False)
         if d["fx"]: d["fx"](c, (f1 - f0) / FPS)
+        perf_fx(c, d, d["t1"] - d["t0"])
     last = frames(rows[-1])[1]
     if last < END:                                               # title card space: nothing on screen
         ST.f = last + 1; ST.O = Vector((0, 0, 0)); ST.shot("TITLE_CARD", (END - last) / FPS, [], {}, "black"); gs.show_set(None, last + 1); key(sky, "hide_render", last + 1, True)
     ST.finish(); gs.finish_sets(); m = S.timeline_markers
+    import gk_life; gk_life.hold_cuts(ST)                        # nothing on a character interpolates across a cut
     for d in rows: f0, f1 = frames(d); m[d["name"]].camera = camera(c, d["name"], org[d["setup"]], d["cam"], f0, f1, d["focus"], d["f"])
     if last < END: m["TITLE_CARD"].camera = camera(c, "TITLE_CARD", (0, 0, 0), [((0, -5, 1), (0, 0, 1), 35)], last + 1, END, None, 8.0)
     bpy.data.objects.remove(c.cam); S.frame_start = 1 if not only else frames(rows[0])[0]; S.frame_end = END if not only else frames(rows[-1])[1]; S.frame_set(S.frame_start); S.camera = m[rows[0]["name"]].camera
