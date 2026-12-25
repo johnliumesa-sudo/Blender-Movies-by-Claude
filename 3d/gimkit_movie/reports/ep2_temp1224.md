@@ -1,0 +1,37 @@
+# Ep2 temp worker, Thu 24 Dec 2026 (branch temp-ep2, base c330c40) — WIP
+
+## Method
+Built ep2 in full, then rendered stills every 5 s (108 frames, 512 px, 8 samples). Picked the weakest shots:
+- **mayor** (plaza): the plaza bolt/pillar grew straight out of the mayor's hat (camera dead on the axis). The crowd hopped in near-unison (offsets of 0.1 s). A crowd reverse crossed the axis.
+- **gate** (clock-out): the kids were tiny or showed their backs for the whole dialogue. Sprocket turned *away* from the kids after punching out. The two-shot camera was **inside a crate stack** (gk_direct then re-aimed it to an ugly over-the-shoulder).
+- **diner** (80 s): the booth reverses (KW/KE) sat 0.9 m behind the near gims, so a blurred head filled half the frame. The Chef was cut at the eyes by the counter.
+- Whole episode: rendered 16:9, with no depth of field anywhere.
+
+## Changes (ep2.py only)
+- 2.39:1 scope for the episode: 1920x804, sensor fit HORIZONTAL (keeps the horizontal field, crops top and bottom).
+- New `dof(keys, end)` and `dof_from(holds_seq, end)`: per-hold focus distance and f-stop (shallow at 35 mm and up), keyed for the shot only.
+- mayor: every camera now sits on the south side of the mayor-crowd line (no axis jump). The mayor is shot 3/4 from the SW, on the right third, looking into space on the left, with the pillar pushed to the frame edge. He stands slightly higher on the rim and makes two looks across the crowd. Crowd reactions are per persona: lag 0.1-1.7 s, varied hop heights, about 20% skip the first hop, plus random second hops, neighbour looks and early glances.
+- gate: Sprocket turns to face the kids. Each kid turns to him on its own beat. Dialogue beats added (William's look, Emma's hop, Jack's glance). New cameras are clear of the crates: the opening crane ends on the runners, then a wide two-shot from behind the kids with a slow drift, a frontal 30 mm group single from beside Sprocket, and a 28 mm walk-off. Hold indexes 1-2 added to gk_direct.KEEP. Three area lights added (back-wall wash, rim, cool fill) in the GATE set. The walk to the door is staggered (different start times and paces).
+- diner: KW/KE are now clean 42 mm singles from the aisle, with the near pair out of frame and headroom kept. The Chef is shot from above the counter at 30-35 mm. The Pops camera is raised clear of the table. Every locked-off hold is a slow eased push-in (5%) via `drift()`, so repeated setups are never frozen.
+
+## Critic (one pass, frame strips of the three shots after the first fixes)
+mayor 4/10, gate 3/10, diner 4/10. No shot passes (pass is 8/10 with all 7 checks at 2).
+The fixes listed above for the critic's clear faults were made after that pass (the stagger, the third-rule framing, gate lights,
+diner headroom/drift, Pops occlusion). A re-check is reported below if it finished in time.
+
+## Faults still open (honest list)
+- Lighting is flat and high-key in town and the diner (no rims). That needs the shared look/lighting code (gk_anim LOOKS / set builders): note for Nightshade.
+- Seated and standing listeners barely act (no breathing or weight-shift layer for gims while they hold). That is shared code (gk_anim/gk_life): note for Nightshade.
+- Feet are rarely visible in diner singles; contacts are not checkable there.
+- Shots not touched: peek, caught (kids' backs in its last hold), town_reveal, street_walk, coinz, empty, dot, nana, walk_home, home, window, edge.
+  2.39 was applied to them but not re-checked: tops of heads may now be cropped in close-ups (e.g. window, home).
+- Story/script: ep2.py still follows the old v2 script, not script_v3 (no `hide`/`the_lie`/`almost`/`sleep_talk`, no brow-peel,
+  the Coinz stall still sells speed boots/shields for energy instead of trails/stickers for GimBucks, and the Virus lines are the old ones).
+  That needs a re-voice and a rebuild of the episode structure, which is out of scope for tonight.
+- No game modes appear in ep2, so there was nothing to match to real Gimkit modes here.
+
+## Notes for Nightshade (shared code, not edited)
+1. Master spec says 1920x1080; the standard says 2.39:1. Either all episodes go to 1920x804 or bars are added at encode. ep2 is now 1920x804.
+2. gk_direct re-aims any hold that scores badly, but it cannot tell "camera inside set geometry" from "bad aim". It should flag a camera inside a mesh.
+3. stills.py/strip.py: with `--only` builds, markers of skipped shots are missing, so the end-of-shot frame should come from ep2_cues.json.
+4. Gims need an idle layer (breath squash, eye darts, weight shifts) in gk_life for every hold; the critic marks "frozen listeners" in every shot.

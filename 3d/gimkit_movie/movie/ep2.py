@@ -165,7 +165,7 @@ A["WilliamGim"].look(6.9, 8.2, -0.25, 0.1).hop(7.0, 0.1); A["EmmaGim"].hop(11.9,
 for n, t0_, t1_, x_, y_ in (("JackGim", 15.75, 17.7, 1.2, 7.3), ("WilliamGim", 16.25, 18.6, 0.2, 7.0), ("EmmaGim", 15.95, 17.95, -0.7, 7.5)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
 for n in KG: A[n].face(18, N)
 A["JackGim"].look(19, 23, 1.4).pose(19.5, "peek"); A["EmmaGim"].look(19.5, 23, 1.2).pose(19.7, "peek"); A["WilliamGim"].look(20, 23, 1.6).pose(20, "peek")
-for nm_, loc_, rot_, e_, sz_, col_ in (("GateWash", (2.5, 7.2, 5.5), (math.radians(35), 0, 0), 2600, 9, (1.0, 0.85, 0.65)), ("GateRim", (5.5, 9.2, 2.2), (math.radians(-70), 0, 0), 700, 3, (1.0, 0.9, 0.75)), ("GateFill", (5.0, 1.5, 2.5), (math.radians(65), 0, 0), 350, 4, (0.7, 0.8, 1.0))):
+for nm_, loc_, rot_, e_, sz_, col_ in (("GateWash", (2.5, 7.2, 5.5), (math.radians(35), 0, 0), 900, 9, (1.0, 0.85, 0.65)), ("GateRim", (5.5, 9.2, 2.2), (math.radians(-70), 0, 0), 450, 3, (1.0, 0.9, 0.75)), ("GateFill", (5.0, 1.5, 2.5), (math.radians(65), 0, 0), 150, 4, (0.7, 0.8, 1.0))):
     ld_ = bpy.data.lights.new(nm_, "AREA"); ld_.energy = e_; ld_.size = sz_; ld_.color = col_; lo_ = bpy.data.objects.new(nm_, ld_); S.collection.objects.link(lo_); lo_.location = wv("GATE", loc_); lo_.rotation_euler = rot_
 def a():
     for i, d in enumerate(GT["door"]):
@@ -227,7 +227,7 @@ for i, n in enumerate([n for n in ALLG[:26] if n != "MayorPip"]):
     if r.random() < 0.35: t_ = r.uniform(1.5, 8); a_.look(t_, t_ + r.uniform(0.8, 1.6), r.choice((-1, 1)) * r.uniform(0.3, 0.6))
 # cameras all on the south side of the mayor-crowd line (no axis jump); the mayor is shot 3/4 from the south-west so the plaza bolt sits clear to his right, never growing out of his hat
 shot("mayor", 30, "TOWN", cut([(0, (-3.05, -2.05, 0.62), (MPX - 0.5, 0.3, 0.98), 30), (4.9, (-2.9, -1.95, 0.64), (MPX - 0.5, 0.3, 1.0), 30), None, (4.93, (-1.55, -1.15, 2.05), (-5.7, 0.2, 0.3), 24), (11.4, (-1.55, -1.05, 1.95), (-5.7, 0.2, 0.3), 24), None,
-                              (11.43, (-2.8, -1.8, 0.78), (MPX - 0.55, 0.3, 0.95), 34), (19.2, (-2.6, -1.68, 0.78), (MPX - 0.55, 0.3, 0.95), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
+                              (11.43, (-2.8, -1.8, 0.78), (MPX - 0.35, 0.2, 0.92), 34), (19.2, (-2.6, -1.68, 0.78), (MPX - 0.35, 0.2, 0.92), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
                               (26.03, (-2.15, -1.05, 0.66), (-4.39, -0.45, 0.5), 32), (30, (-2.1, -1.05, 0.66), (-4.39, -0.45, 0.5), 32)]), A, "dusk",
      [(1, "MAYOR", "Citizens of Gimtopia! Your attention, please!"), (5, "MAYOR", "Tomorrow is a day off! The Bolt Festival begins at dawn!"), (12, "MAYOR", "There will be games! Which is odd, I know, but these ones are fun!"), (20, "SPROCKET", "Mayor Pip. He would rather throw a festival than fix a pothole."),
       (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), dof([(0, 2.8, 4.0), (4.93, 4.5, 0), (11.43, 2.4, 2.8), (19.23, 2.6, 4.0), (26.03, 2.3, 2.8)], 30)))
