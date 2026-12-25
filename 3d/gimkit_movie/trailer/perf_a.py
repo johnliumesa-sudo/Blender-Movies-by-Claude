@@ -110,7 +110,7 @@ def fx_T02_lab_door(c, T):
 # ================================================================== T03_button_face: fear, temptation, decision
 # Jack faces +y. Console screen is to his left and down (yaw +0.25, pitch -0.32); the LINK button to his right (yaw -0.55).
 FEAR = {"wide_L": 0.55, "wide_R": 0.55, "brow_sad_L": 0.6, "brow_sad_R": 0.6, "brow_up_L": 0.45, "brow_up_R": 0.5, "frown": 0.3, "mouth_open": 0.12}
-TEMPT = {"wide_L": 0.25, "wide_R": 0.3, "brow_up_L": 0.35, "brow_up_R": 0.15, "brow_sad_L": 0.25, "brow_sad_R": 0.1, "smile": 0.22, "mouth_press": 0.25}
+TEMPT = {"wide_L": 0.3, "wide_R": 0.35, "brow_up_L": 0.6, "brow_up_R": 0.12, "brow_sad_L": 0.15, "brow_sad_R": 0.05, "smile": 0.3, "mouth_press": 0.5, "squint_R": 0.15}
 DECIDE = {"brow_angry_L": 0.75, "brow_angry_R": 0.65, "brow_down_L": 0.3, "brow_down_R": 0.3, "squint_L": 0.35, "squint_R": 0.3, "mouth_press": 0.75, "frown": 0.15}
 
 
@@ -120,10 +120,15 @@ def act_T03_button_face(T):
     J.eyes(0.62, 0.86, -0.85, -0.02)                              # dart to the button and back
     J.eyes(1.0, 1.1, 0.12, 0.03)                                  # flick back up to the screen text
     J.look(1.12, T + 0.5, -0.5, -0.3)                             # the head follows the eyes to the button: temptation
-    J.eyes(1.52, 1.66, 0.7, 0.0)                                  # one last glance at the screen
-    J.blink(0.12).blink(0.93).blink(1.74)
+    J.blink(0.12).blink(0.93).blink(1.76)
     J.expr(0.0, FEAR, 1.0, 0.05).expr(1.15, TEMPT, 1.0, 0.45).expr(1.8, DECIDE, 1.0, 0.28).expr(2.1, dict(DECIDE, squint_L=0.55, squint_R=0.5), 1.0, 0.3)
+    BL = (0.12, 0.93, 1.76)
+    def lids(d): return 0.6 if -1.5 <= d < -0.5 else 1.0 if -0.5 <= d <= 1.5 else 0.6 if 1.5 < d <= 2.5 else 0.2 if 2.5 < d <= 3.5 else 0.0
     def breathe(P, t, k):                                          # held breath, a swallow, then the in-breath of the decision
+        b = max(lids((t - tb) * FPS) for tb in BL)
+        if b > 0:                                                 # full, two-sided blinks: the wide-eyed shape gives way to the lids
+            k["blink"] = b; w = (0.55 if t < 1.15 else 0.35) * (1 - b); k["face"].update(wide_L=w, wide_R=w)
+        tm = env(t, 1.15, 1.95, 0.3, 0.25, shaped=True); add(P, "Neck", -0.05 * tm, 0, 0); add(P, "Head", -0.06 * tm, 0, 0)   # the tempted lean: chin dips toward the button and holds
         sw = bell(t, 0.35, 0.6); add(P, "Head", -0.04 * sw, 0, 0); add(P, "Neck", 0.03 * sw, 0, 0)
         ib = env(t, 1.85, T + 1, 0.35, 0.2, shaped=True); add(P, "Chest", 0.05 * ib, 0, 0); add(P, "Head", -0.07 * ib, 0, 0); P["lift"] += 0.008 * ib
         tr = 0.006 * math.sin(t * 31) * env(t, 0, 1.8, 0.2, 0.3); add(P, "Head", tr, 0, 0.6 * tr)  # a small tremor while scared

@@ -265,7 +265,7 @@ def S_(name, t0, t1, setup, act, look, cam, focus, f=8.0, fx=None, note=""): ret
 TRAILER = [
     S_("T01_school", 0.0, 4.8, "SCHOOL", act_school, "t_dawn", [((-6.2, -19.5, 1.0), (0.4, -2.0, 3.4), 24), ((-3.6, -16.9, 1.45), (0.2, -2.0, 3.05), 24)], None, note="slow push past the notice board; three kids walk to school"),
     S_("T02_lab_door", 4.8, 9.6, "HALL", act_lab_door, "t_lab", [((21.4, 0.55, 1.35), (24.3, 3.1, 1.12), 28), ((22.1, 0.95, 1.22), (24.4, 3.2, 1.15), 28)], (24.4, 2.8, 1.1), 4.0, note="creep along the lockers to the KEEP OUT door"),
-    S_("T03_button_face", 9.6, 12.0, "LAB", act_button, "t_lab", [((5.80, 5.28, 1.27), (4.80, 3.25, 1.12), 75), ((5.72, 5.12, 1.25), (4.87, 3.25, 1.12), 85)], (4.99, 3.36, 1.12), 4.0, note="push in on Jack, cyan LINK light, clock at 8:41"),
+    S_("T03_button_face", 9.6, 12.0, "LAB", act_button, "t_lab", [((5.62, 5.32, 1.27), (4.82, 3.25, 1.11), 75), ((5.55, 5.16, 1.25), (4.88, 3.25, 1.06), 80)], (4.99, 3.36, 1.12), 4.0, note="push in on Jack, cyan LINK light, clock at 8:41"),
     S_("T04_press", 12.0, 14.4, "LAB", act_press, "t_lab", [((6.25, 3.05, 1.40), (5.22, 3.75, 0.98), 50), ((5.98, 3.12, 1.24), (5.28, 3.76, 1.0), 55)], (5.30, 3.75, 1.02), 3.2, note="insert: the hand goes to the button"),
     S_("T05_ring_wakes", 14.4, 16.8, "RING", act_ring, "t_lab", [((5.0, 0.45, 0.85), (5.0, 5.6, 1.35), 24), ((5.0, 0.95, 0.75), (5.0, 5.6, 1.45), 24)], (5.0, 2.9, 1.0), 5.6, ring_fx, "the ring ignites at 0.9 s; three silhouettes"),
     S_("T06_faces", 16.8, 19.2, "RING", act_faces, "t_lab", [((5.15, 5.05, 1.35), (5.0, 2.4, 1.02), 32), ((5.05, 4.65, 1.30), (5.0, 2.4, 1.05), 28)], (5.0, 2.6, 1.05), 4.0, ring_on, "reverse: the light on their faces, then the pull"),
