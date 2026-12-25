@@ -14,15 +14,23 @@ Strips here: Cycles 4 spp, every 3rd or 4th frame; `eevee_one_frame_each.jpg` is
 - EEVEE: real lights for the fog glow (points on FogFront), Fogged eyes, the dying lamp and rims. Motion blur position is START.
 - Framing fix: T19 camera target z 1.88 -> 1.45 (Dot was cut by the bottom edge). Its focus moved to Dot.
 
-## Critic (one pass plus one re-check, frame strips only): FAIL
-Pass 1: T13 5, T14 6, T15 4, T16 6, T17 6, T18 6, T19 3. Re-check: T13 4, T14 4, T15 3, T16 5, T17 4, T18 5, T19 4.
-The lighting, spacing and framing fixes after the re-check have not been scored.
+## Second round (Nightshade's list)
+- Cameras changed for T13 (aims higher, 40-42 mm, lamp head clear of the top edge), T14 (low and tilted up a little), T15 (40 mm, lower target, Dot fills more of the frame) and T19 (22 mm, low, 3 m from Dot and 6 m from the sign, so both read). The frame ranges are unchanged.
+- T13: 19 fog puffs roll up the post and close over the globe. The stutter is irregular and keyed in steps with twin keys.
+- T17: Fogged gets a dark, feathered smoke material override (only in this shot). Wisps cross the face and clear as the eyes open.
+- T18: the feet slide with the heels dug in during the brake, and a dust puff comes off each kid.
+- T15: dressing in the top-left corner of the end camera is found by projection and hidden for this shot only. Dot gets a warm key that runs with her.
 
-## Open faults (some need set or camera owners)
-- T13: the lamp shade touches the top edge (camera). The fog never visibly eats the lamp; that needs animated puffs (set).
-- T14: the eyes still read as sideways more than up. The horizon sits at chin height (camera).
-- T15: Dot is small for the first second against the fog wall, of similar value (camera, lens 28). Bunting and a pole poke in top-left (set). Her feet clip the bottom edge at the very end.
-- T16: red and blue still overlap a little late in the shot.
-- T17: the Fogged body is a solid gim, not smoke. The critic wants it dark and dissolving into the fog (model or material).
-- T18: the brake reads weakly, with no visible skid. The hold could use more variety.
-- T19: Dot is still small, and her feet are hidden by the planter.
+## Critic (frame strips only): FAIL
+Pass 1: T13 5, T14 6, T15 4, T16 6, T17 6, T18 6, T19 3.
+Re-check: T13 4, T14 4, T15 3, T16 5, T17 4, T18 5, T19 4.
+Final pass after the second round: T13 5, T14 6, T15 4, T16 4, T17 5, T18 5, T19 4.
+
+## Open faults from the final pass
+- T13: the critic sees the bulb hidden by the fog rather than failing, and the flicker does not read at every third frame. The fog is not lit by the bulb. It wants an off-centre framing with a push-in.
+- T14: the eyes lead the body by too little (move them about 6 frames earlier). There is no warm flicker on her from the lamp; LampLast is too weak.
+- T15: still reads as a jog in place, without enough closing distance. The ground is flat and pink, and the fog wall does not advance.
+- T16: the critic reports a camera "pop" at f880-883. It is not yet checked; the camera is the original two-key eased move, so it may be a strip artefact. The kids barely advance.
+- T17: the body still reads as solid. It needs a volumetric edge, and the eyes need a two-step open.
+- T18: the run-away reads as running in place. Pale "ghost feet" appear in the turn. The hold is a flat line; stagger it in depth.
+- T19: the critic wants Dot under the sign's lower left with negative space, and a locked camera. The green bush pulls the eye.
