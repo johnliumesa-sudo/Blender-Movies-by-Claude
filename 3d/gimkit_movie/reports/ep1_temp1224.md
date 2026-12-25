@@ -119,3 +119,16 @@ No time was left for a workflow or a critic pass (each rebuild is 5-6 min). All 
   timer ends (GAMES.md section 2, "Gimkit Classic (the original, non-2D mode)", confirmed facts; ep1_notes.md). But
   game_cut1 / game_cut2 in ep1.py still show the old 2D arena with gims running to answer pads and a Quizmaster host. That is
   **not** Classic; the v3 notes want laptop-screen close-ups of the Classic question card and shop instead. Not rebuilt tonight.
+
+## Pass 4 (late, from the client's 11 PM list; self-checked, not critic-scored)
+
+1. **Seated Jack's feet:** the seat lift is now `SEAT_LIFT` 0.25 with toes pointed (`FOOT` +0.9), in place of 0.30.
+   Measured with ep1_floorcheck.py on v13: all seated kids' lowest vertex is **+0.03 to +0.05 m** (Jack +0.041 m). Their feet no
+   longer go through the floor. They also aren't quite planted: lowering the lift further pushes the hips into the chair seat,
+   so the last 3-4 cm needs a longer shin reach or a lower chair. That is a kit or shared rig change. The v11 numbers above are
+   superseded.
+2. **Jack's reach to the button:** an IK constraint on ForeArm_R (chain 2) aims at an empty on top of the button. Its influence
+   is keyed 0→1→1→0 over 12.95-13.95 s (`ec.reach_ik`). Jack's step-in mark moved to (4.9, 3.56) so the button is within arm's
+   length, and the glitch shot's start matches it. Measured: **the wrist is 3.5 cm from the button at 13.5 s**
+   (13.4 cm at 13.3 s, 5.2 cm at 13.7 s). See `ep1_temp1224/button_reach_v13.jpg`: the palm comes down on the glowing button.
+3. Still open: Ms Ortiz -0.06 m at class_start 12 s (shared walk cycle); hand roll axes (shared); game_cut1/2 not Classic.
