@@ -30,6 +30,28 @@ Re-check faults still open (from the critic):
 - diner: overbright, clipped whites, no motivated key; cap kisses the frame top on Sprocket's single; static listeners/chef in close-ups.
 Check strips: reports/ep2_temp1224_*.jpg (re-check versions).
 
+## Round 2 (Nightshade follow-up, 21:07-21:30): changes and final critic
+Changes in ep2.py:
+- `listen()` local listener layer, enabled for mayor/gate/diner through `LISTEN`: weight-shift rolls every 1.6-3.4 s on each actor's own clock,
+  eye and body turns toward whoever speaks a beat after each line starts, and small nods. It leaves an actor alone while it walks. gk_life is untouched.
+- `shot_light()`: area lights that burn only during their shot. Mayor key + warm rim + crowd sunset rim; gate kid rim; diner window key + counter rim.
+  Diner house lights cut from 220 to 120.
+- mayor: moved onto the stone rim (MPX -1.25, z 0.43), out of the water; camera far enough south that the pillar stands clear of him;
+  crowd hops 0.3-0.6 high, desynced; the last crowd close-up gets a new angle (no same-axis jump).
+- gate: a ceiling and a south wall close the black void; the two-shot camera is raised so Sprocket stands clear between the kids;
+  the walk to the door is spread wider and staggered; the walk-off and door-reveal holds are kept as written (gk_direct was flipping them).
+
+Final critic (one pass): **mayor 5/10, gate 3/10, diner 4/10. None pass.** (Diner went from 6 to 4: this critic was stricter about
+headroom, the jump to the chef, and overexposure; the lights cut was not enough.)
+Final open faults:
+- mayor: eyelines don't connect (crowd looks at the lens, mayor faces screen-left); tree behind his head; yellow bolt shaft cropped
+  at the top of frame reads as a prop error; front row still too still in the reaction; the mayor's only reaction is closing his eyes.
+- gate: **kids interpenetrate (red and navy)**, a contacts fail, likely the walk-in paths plus gk_sep. Sprocket is still small or distant
+  in the two-shot; a foreground crate block in tile 3; the lineup close-up crops all three; the door glow blows to white; the kids barely act in 5-9 s.
+- diner: headroom (chef's hat, Emma) still cut in 2.39; blue gim cut at the right edge; chef side to front cut is unmotivated;
+  still overexposed (needs the look itself darker, not just the house lights); listeners only blink (the layer's rolls are too small to read in singles).
+Final strips: reports/ep2_temp1224_*.jpg (replaced with the final versions).
+
 ## Faults still open (honest list)
 - Lighting is flat and high-key in town and the diner (no rims). That needs the shared look/lighting code (gk_anim LOOKS / set builders): note for Nightshade.
 - Seated and standing listeners barely act (no breathing or weight-shift layer for gims while they hold). That is shared code (gk_anim/gk_life): note for Nightshade.
