@@ -52,14 +52,14 @@ def chain(*fns):
 def act_T07_backstage(T):
     # Jack: a tentative step, the legs nearly go, he catches it, stops and looks all the way up at the shelves.
     jack = (Act(0.05, 8.15, N + 0.08, "stand").go(0.25, 1.35, 0.1, 8.75, "sneak").calm(0.4)
-            .look(1.25, T, 0.15, 0.75).do(wobble([(0.55, 0.16, 0.06), (1.35, -0.10, -0.12)])))
+            .look(1.25, T, 0.15, 0.75).tilt(1.3, -0.16).tilt(2.05, -0.1, 0.04).do(wobble([(0.55, 0.16, 0.06), (1.35, -0.10, -0.12)])))
     # William: startles at his own new feet (a little hop), looks down, then shuffles in closer to Jack, glancing back at us.
-    will = (Act(-1.25, 7.95, N - 0.25, "stand").hop(0.22, 0.12, 0.28).look(0.0, 0.8, 0.0, -0.6)
-            .go(0.95, 1.95, -0.62, 8.35, "sneak").look(1.75, T, -1.1, 0.1).calm(0.5)
+    will = (Act(-1.25, 7.95, N - 0.25, "stand").hop(0.22, 0.07, 0.2).look(0.0, 0.8, 0.0, -0.6)
+            .go(0.95, 1.85, -0.85, 8.3, "sneak").face(1.7, E - 0.75).look(1.75, T, -0.5, 0.05).calm(0.5)
             .do(wobble([(0.55, -0.12, 0.08), (1.95, 0.08, -0.05)])))
     # Emma: the steadiest. She looks up to the right first, then turns her body toward the boys and closes the gap.
     emma = (Act(1.3, 8.05, N + 0.15, "stand").look(0.1, 1.0, -0.6, 0.55).face(0.9, N + 0.9)
-            .go(1.15, 2.0, 0.75, 8.45, "sneak").look(1.9, T, 0.5, 0.25).calm(0.6)
+            .go(1.15, 2.0, 0.98, 8.42, "sneak").look(1.9, T, 0.5, 0.25).calm(0.6)
             .do(wobble([(0.3, 0.07, 0.0), (2.0, -0.07, -0.06)])))
     return {"JackGim": jack, "WilliamGim": will, "EmmaGim": emma}
 
@@ -86,29 +86,39 @@ def act_T08_clock_out(T):
     a["Coinz"] = Act(6.8, 3.6, W).go(0.0, T, 4.0, 3.75, "walk")
     a["Astro"] = Act(-3.2, 4.4, E).go(0.0, T, -0.9, 4.35, "walk")
     a["Pumpkin"] = Act(8.5, 2.2, W + 0.1).go(0.4, T, 6.6, 2.0, "walk")
-    a["Towngim1"] = Act(-3.9, 1.6, E - 0.4, "stand").look(0.0, 1.0, 0.6, 0.1).go(0.9, T, -2.7, 0.75, "walk")
+    a["Towngim1"] = Act(-3.0, 2.3, N + 0.5, "stand").look(0.0, 0.8, -0.6, 0.1).go(0.6, T, -4.3, 3.5, "walk")
     a["Towngim5"] = Act(4.9, 0.95, W - 0.3).go(0.15, T, 3.0, 1.25, "walk")
     a["Towngim9"] = Act(9.5, 0.6, E).go(0.0, T, 11.6, 0.9, "walk")
     return a
 
 
 # ------------------------------------------------------------------ T09_chase: the three sprint at the lens, the camera flying back
-# Camera runs back along -x from x -3.45 to -7.15 (in-shot), lens 28, low. Jack leads in the centre, Emma half a step behind on
+# Camera runs back along -x from x -3.45 to -7.15 (in-shot), lens 28, low. Jack leads in the centre, Emma nearly abreast on
 # the right, William on the left and clearly separate, a stride behind; he stumbles once and recovers. Bystanders react late.
+def bend(a, T, fn, dt=1.0 / 48):
+    """Replace a straight go() with a curved route: fn(t) -> Vector (set-local). The gait, facing and planted feet follow it
+    (Act._dense is the path the stage samples; the gait entry from go() still sets the run cycle and its timing)."""
+    a._dt = dt; a._dense = [fn(k * dt) for k in range(int(T / dt) + 2)]; return a
+
+
 def act_T09_chase(T):
-    jack = (Act(1.0, -2.0, W).go(0, T, -5.0, -2.05, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
+    from mathutils import Vector
+    jack = (Act(1.0, -2.5, W).go(0, T, -5.0, -2.5, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
             .do(run_weight(0.13, 0.05)))
-    emma = (Act(1.75, -2.75, W).go(0, T, -4.45, -2.7, "run", warp=lambda u: u - 0.025 * math.sin(pi * u))
+    emma = (Act(1.3, -3.5, W).go(0, T, -4.75, -3.45, "run", warp=lambda u: u - 0.03 * math.sin(pi * u))
             .look(0.9, 1.5, -0.9, 0.0).do(run_weight(0.11, 0.045)))
-    # William: slower, trips at ~1.05 s (a pitch forward, a short hop), recovers and pushes to catch up.
+    # William: slower, on the left, skirting the fountain rim, then drifting left once past it. He trips at ~1.05 s (a pitch
+    # forward, a short hop), recovers and pushes to catch up.
     def trip(D, t, k):
         D["fwd"] += 0.28 * bump(t, 0.95, 1.5, 0.08, 0.35); D["sq"] += 0.1 * bump(t, 1.25, 1.55, 0.06, 0.2)
         D["acc_p"] += damp(t, 1.0, 0.5, 9.0, 3.0)
-    will = (Act(2.6, -1.05, W).go(0, T, -3.6, -1.1, "run", warp=lambda u: u - 0.05 * math.sin(pi * u) ** 2 * (u < 0.6) + 0.0)
-            .hop(1.05, 0.1, 0.22).do(chain(run_weight(0.14, 0.06), trip)))
-    # bystanders: Chef Byte jumps back as Jack passes him; Pops spins his head after them; Mama, far back, turns to look.
-    chef = (Act(-2.2, -0.35, So + 0.4, "stand").hop(1.12, 0.22, 0.32).pose(1.05, "startle").face(1.5, So - 0.6)
-            .look(1.4, T, -0.5, 0.0))
+    def wroute(t):
+        u = max(0.0, min(1.0, t / T)); x = 2.4 - 6.1 * (u - 0.04 * math.sin(pi * u))
+        q = max(0.0, min(1.0, (-0.5 - x) / 3.2)); return Vector((x, -1.85 + 0.85 * q * q * (3 - 2 * q), 0.0))
+    will = bend(Act(2.4, -1.85, W).go(0, T, -3.7, -1.15, "run").hop(1.05, 0.1, 0.22).do(chain(run_weight(0.14, 0.06), trip)), T, wroute)
+    # bystanders: Chef Byte, down the street, jumps back as they burst past; Pops spins his head after them; Mama, far back, looks.
+    chef = (Act(2.3, -4.2, N - 0.3, "stand").hop(0.12, 0.2, 0.32).pose(0.05, "startle").face(0.5, W - 0.5)
+            .look(0.55, T, 0.4, 0.0))
     pops = Act(0.4, 0.75, So - 0.2, "stand").look(0.15, 0.9, 0.6, 0.0).look(0.9, T, -0.8, 0.0).face(1.0, So - 0.9)
     mama = Act(5.6, 1.1, W + 0.3, "stand").look(0.35, T, -0.4, 0.0)
     return {"JackGim": jack, "EmmaGim": emma, "WilliamGim": will, "ChefByte": chef, "Pops": pops, "Mama": mama}
