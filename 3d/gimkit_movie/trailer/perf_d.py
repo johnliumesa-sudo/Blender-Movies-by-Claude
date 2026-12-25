@@ -72,11 +72,11 @@ def act_T16_kids_run(T):
 
 
 # ---------------------------------------------------------------- T17_fogged: purple eyes open inside the smoke
-EYE_OPEN = (0.42, 0.52)
+EYE_OPEN = (0.56, 0.76)
 def act_T17_fogged(T):
     def fog(D, t, k):
-        o = smooth(t, *EYE_OPEN)
-        D["blink"] = max(D["blink"], (1.0 - o) * (0.9 - 0.1 * smooth(t, 0.1, 0.4)))   # slits held, then a snap open
+        o = smooth(t, *EYE_OPEN); cr = smooth(t, 0.30, 0.40)                        # shut; the lids crack to slits; hold; then they open
+        D["blink"] = max(D["blink"], (1.0 - o) * (1.0 - 0.22 * cr))
         sn = spring(t, EYE_OPEN[1], 1, 14, 6)
         D["fwd"] += 0.06 * smooth(t, 0.1, 1.0) + 0.02 * math.sin(t * 3.1)
         D["sq"] += 0.02 * math.sin(t * 2.4)                       # a slow, heavy breath
@@ -213,6 +213,27 @@ def _hide_in_shot(c, T, objs):
         for f, v in ((f0 - 1, o.hide_render), (f0, True), (f1, True), (f1 + 1, o.hide_render)): o.hide_render = v; o.keyframe_insert("hide_render", frame=f)
         o.hide_render = False
 
+def _shadow(c, T, name, r=0.32, dark=0.75):
+    """Contact shadow: a soft dark disc on the ground that follows the actor's root (x, y only)."""
+    import bpy, bmesh
+    me = bpy.data.meshes.new("Shadow"); bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=1.0); bm.to_mesh(me); bm.free()
+    m = bpy.data.materials.new("ShadowCatch"); m.use_nodes = True; nt = m.node_tree; L = nt.links; nt.nodes.clear(); out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"; L.new(tc.outputs["Object"], gr.inputs[0])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs[4].default_value = dark; L.new(gr.outputs["Fac"], mr.inputs[0])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); bk = nt.nodes.new("ShaderNodeEmission"); bk.inputs["Color"].default_value = (0, 0, 0, 1); bk.inputs["Strength"].default_value = 0.0
+    mx = nt.nodes.new("ShaderNodeMixShader"); L.new(mr.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(bk.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs["Surface"])
+    if hasattr(m, "surface_render_method"): m.surface_render_method = "BLENDED"
+    me.materials.append(m); o = bpy.data.objects.new("Shadow_" + name, me); c.S.collection.objects.link(o); o.scale = (r * 1.25, r, 1); o.visible_shadow = False
+    k = o.constraints.new("COPY_LOCATION"); k.target = c.ST.G[name]["root"]; k.use_z = False
+    o.location.z = c.ST.O.z + 0.012; _vis(c, o, T); return o
+def _fog_fingers(c, T, x0, x1, side_y, n=8, seed=5):
+    """Low fog fingers creeping along the ground at the frame's lower corners: foreground depth, and the fog outrunning them."""
+    import random; r = random.Random(seed); sp = []
+    for i in range(n):
+        x = x0 + (x1 - x0) * i / max(1, n - 1); y = side_y[i % 2] + r.uniform(-0.25, 0.25)
+        sp.append((x, y, 0.04, r.uniform(0.25, 0.42), [(0, 0.85, 0.3, 0, 0), (T, 1.05, -0.5, -0.1 * (1 if y > 0 else -1), 0.02)]))
+    return _puffs(c, T, sp, None, "FogFinger")
+
 def fx_T13_lamp_dies(c, T):
     _blur(c); _fog_lights(c, T)
     L = next(o for o in c.new if o.name.split(".")[0] == "DyingLamp").data; _rekey(c, L, "energy", T, STUTTER)
@@ -255,6 +276,7 @@ def _in_corner(c, d, box=(-0.2, 0.3, 0.55, 1.2), near=6.5):
 def fx_T15_dot_runs(c, T):
     _blur(c); _fog_lights(c, T)
     _area(c, "FogRimRun", (34.5, 1.2, 1.2), (30.5, -0.4, 0.4), 160, (0.55, 0.32, 1.0), 2.0, T)        # cool fog rim on her back edge
+    _shadow(c, T, "Dot", 0.3); _fog_fingers(c, T, 29.2, 31.5, (1.15, -1.6), 8, 15)
     rt = c.ST.G["Dot"]["root"]; o = _pt(c, "DotKey", (-1.0, -0.5, 0.9), 0, (1.0, 0.72, 0.45), 0.4, rt); _vis(c, o, T)   # a warm key that runs with her: mint against violet
     o.data.energy = 25
     import sys; SH = sys.modules.get("shots") or sys.modules["__main__"]; d = next(x for x in SH.TRAILER if x["name"] == "T15_dot_runs")
@@ -262,10 +284,12 @@ def fx_T15_dot_runs(c, T):
 def fx_T16_kids_run(c, T):
     _blur(c); _fog_lights(c, T)
     _area(c, "TownRim", (25.0, 0.2, 1.6), (29.5, 0.2, 0.4), 120, (1.0, 0.6, 0.3), 3.0, T)             # warm town light on their fronts
+    for n_ in ("JackGim", "EmmaGim", "WilliamGim"): _shadow(c, T, n_, 0.36)
+    _fog_fingers(c, T, 26.4, 28.4, (1.35, -1.55), 8, 16)
     _area(c, "FogRimKids", (33.0, 0.2, 1.3), (29.0, 0.2, 0.4), 220, (0.55, 0.32, 1.0), 3.0, T)          # cool fog rim separates them from the fog
 def fx_T17_fogged(c, T):
     _blur(c); _fog_lights(c, T)
-    o0, o1 = EYE_OPEN; _eye_lights(c, T, "Fogged1", 0.0, (0.62, 0.3, 1.0), [(0, 0.15), (o0, 0.15), (o1, 4.0), (T, 4.5)])
+    o0, o1 = EYE_OPEN; _eye_lights(c, T, "Fogged1", 0.0, (0.62, 0.3, 1.0), [(0, 0.0), (0.3, 0.0), (0.4, 0.5), (o0, 0.6), (o0 + 0.1, 2.0), (o1, 4.5), (o1 + 0.08, 6.0), (T, 4.5)])
     _area(c, "FogTopRim", (36.4, 0.6, 1.4), (35.3, 0.1, 0.5), 60, (0.55, 0.45, 1.0), 0.8, T)
     g = c.ST.G["Fogged1"]["g"]; m = _mat_smoke("FoggedSmoke", (0.035, 0.03, 0.05), (0.32, 0.18, 0.6), 0.25)   # Fogged only appears here: dark, smoky, rim feathered
     for ob in [g.body_obj] + [f_ for f_ in g.feet if getattr(f_, "type", "") == "MESH"]:
@@ -275,7 +299,7 @@ def fx_T17_fogged(c, T):
     sh.location = (0, 0, -0.02); sh.rotation_euler = (0, 0, 0); sh.scale = (1.1, 1.1, 1.08); sh.data.materials.clear(); sh.data.materials.append(_mat_smoke("FoggedHaze", (0.06, 0.045, 0.09), (0.35, 0.2, 0.6), 0.12, rim_only=True)); sh.visible_shadow = False
     _vis(c, sh, T)                                                   # a soft outer shell: the edge dissolves instead of ending
     import random; r = random.Random(17)                              # wisps drift across the face and clear as the eyes open
-    _puffs(c, T, [(35.0 + r.uniform(-0.15, 0.1), r.uniform(-0.3, 0.3), r.uniform(0.25, 0.75), r.uniform(0.12, 0.2), [(0, 1.0, 0, 0.12 * (1 if i % 2 else -1), 0), (0.45, 0.8, 0, 0.0, 0.02), (0.7 + 0.04 * (i % 4), 0.0, 0, -0.25 * (1 if i % 2 else -1), 0.05)]) for i in range(10)]
+    _puffs(c, T, [(35.0 + r.uniform(-0.15, 0.1), r.uniform(-0.3, 0.3), r.uniform(0.25, 0.75), r.uniform(0.12, 0.2), [(0, 1.0, 0, 0.12 * (1 if i % 2 else -1), 0), (0.15, 0.8, 0, 0.0, 0.02), (0.3 + 0.02 * (i % 4), 0.0, 0, -0.25 * (1 if i % 2 else -1), 0.05)]) for i in range(10)]
            + [(35.35 + r.uniform(-0.1, 0.1), r.uniform(-0.45, 0.45), r.uniform(0.1, 0.9), r.uniform(0.06, 0.1), [(0, 0.6, 0, 0, 0), (T, 0.9, 0.0, r.uniform(-0.2, 0.2), 0.25)]) for i in range(8)])   # curls rising off the body
     for n in ("WarmKey", "WarmFill"):                                     # in the smoke the eyes are the light: the warm town key drops away
         L = next(o for o in c.new if o.name.split(".")[0] == n).data; e = L.energy
