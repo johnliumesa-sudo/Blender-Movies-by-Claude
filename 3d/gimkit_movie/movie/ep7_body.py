@@ -340,10 +340,13 @@ def _rise():
     tc = nt.nodes.new("ShaderNodeTexCoord"); sz = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Generated"], sz.inputs[0])
     up = nt.nodes.new("ShaderNodeMath"); up.operation = "SUBTRACT"; up.inputs[0].default_value = 1.0; nt.links.new(sz.outputs[2], up.inputs[1])
     dn = nt.nodes.new("ShaderNodeMath"); dn.operation = "MULTIPLY"; nt.links.new(mp.outputs[0], dn.inputs[0]); nt.links.new(up.outputs[0], dn.inputs[1])
-    k_ = nt.nodes.new("ShaderNodeMath"); k_.operation = "MULTIPLY"; nt.links.new(dn.outputs[0], k_.inputs[0]); nt.links.new(k_.outputs[0], v.inputs["Density"])
+    ln = nt.nodes.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; nt.links.new(tc.outputs["Object"], ln.inputs[0])            # soft edge: density falls to 0 at the rim
+    rf = nt.nodes.new("ShaderNodeMapRange"); rf.inputs[1].default_value = 0.35; rf.inputs[2].default_value = 1.0; rf.inputs[3].default_value = 1.0; rf.inputs[4].default_value = 0.0; nt.links.new(ln.outputs["Value"], rf.inputs[0])
+    rr = nt.nodes.new("ShaderNodeMath"); rr.operation = "MULTIPLY"; nt.links.new(dn.outputs[0], rr.inputs[0]); nt.links.new(rf.outputs[0], rr.inputs[1])
+    k_ = nt.nodes.new("ShaderNodeMath"); k_.operation = "MULTIPLY"; nt.links.new(rr.outputs[0], k_.inputs[0]); nt.links.new(k_.outputs[0], v.inputs["Density"])
     out = next(n_ for n_ in nt.nodes if n_.type == "OUTPUT_MATERIAL"); nt.links.new(v.outputs[0], out.inputs["Volume"])
     o = g3.prim("sphere", (1.9, 1.6, 1.6), (0, 15.0, -0.6), m, SETS["BRIDGE"][0], segs=24); o.data.materials[0] = m; o.visible_shadow = False
-    for t_, d_, zz in ((0.0, 0.0, -1.6), (0.3, 1.3, -1.2), (3.2, 1.6, -0.3), (6.0, 0.7, 0.2), (10.0, 0.25, 0.5), (13.9, 0.1, 0.6)):
+    for t_, d_, zz in ((0.0, 0.0, -1.6), (0.3, 1.0, -1.2), (3.2, 1.2, -0.3), (5.2, 0.45, 0.1), (7.0, 0.0, 0.3), (13.9, 0.0, 0.3)):
         k_.inputs[1].default_value = d_; k_.inputs[1].keyframe_insert("default_value", frame=ST.fr(t_)); at(o, "location", t_, (0, 15.0, zz))
     appear(o, 0.0, 13.9)   # slow surfacing, surge, overshoot, settle
 for n, t, back in (("JackGim", 3.7, 0.35), ("WilliamGim", 4.05, 0.25), ("EmmaGim", 4.45, 0.4)):            # each flinches on their own beat and gives ground
