@@ -402,13 +402,13 @@ A["Golem"] = Act(-3.13, 15.2, CF - 0.1).pose(3, "cheer").pose(8, "stand").pose(1
 A.update({"Dagon": Act(-2.93, 10.64, CF, "fly", z=1.6), "Axolotl": Act(1.29, 7.9, CF, "happy"), "Finx": Act(-2.29, 9.67, CF, "sit")})
 A["Finx"].pose(9, "happy").pose(16, "sit"); A["Dagon"].go(10, 13, -3.5, 9.9, "fly", z=1.9).go(20, 23, -2.93, 10.64, "fly", z=1.6); A["Axolotl"].hop(6.2, 0.15).hop(14.8, 0.15).hop(24.1, 0.15)
 import gk_direct; gk_direct.KEEP.add(("end_credits", 0))
-def credit_r(*a_, dx=0.3, **k_):                       # the same titles, set in the empty right third (clear of the Golem and the heart)
+def credit_r(*a_, dx=0.22, **k_):                       # the same titles, set in the empty right third (clear of the Golem and the heart)
     before = set(cam.children); credit(*a_, **k_)
     for o in set(cam.children) - before: o.location.x += dx
 def a():
     core("clean", portal=0.2); glowk(CR["heart"], 0, 0.3); bits_off()
     for p_ in CR["pillars"]: glowk(p_, 0, 0.6)
-    credit_r([("GIMKIT: THE MOVIE", 2.0)], 1, 7, size=0.075, y=0.13)
+    credit_r([("GIMKIT: THE MOVIE", 1.7)], 1, 7, size=0.075, y=0.13, dx=0.2)       # at dx 0.3 and size 2.0 the right edge cut it
     credit_r([("A Nightshade Entertainment film", 1.0)], 8, 13, size=0.075, y=0.15)
     credit_r(size=0.075, lines=[("Directed by", 0.7), ("Aaron Liu", 1.2)], t0=14, t1=20, y=0.17)
     credit_r([("A fan film  -  not affiliated with Gimkit", 0.8)], 21, 26, size=0.075, y=0.15)

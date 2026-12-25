@@ -43,11 +43,16 @@ Checks: staging / composition / lens+camera / lighting / acting / contacts / var
 | end_credits | 1/1/1/1/1/1/1 | 5 |
 | **sample** | | **5/10** |
 
-Fixed after the pass (not re-scored; no time for the re-check): Slime King's crown cropped at 10.7-12.0 (wider lens, camera
+Fixed after the pass and checked on stills (not re-scored; no time for the re-check): Slime King's crown cropped at 10.7-12.0 (wider lens, camera
 back); Emma's hold too tight; Dot cropped in the screen insert; stinger wide cutting a kid at the frame edge; titles over the
 Golem and the blown heart (titles moved right, Golem moved back-left, heart and ring dimmed); Dagon cut by the left edge.
 
+**Unverified last edit:** in the final check the main title, moved to the right third, was cut by the right frame edge
+("GIMKIT: THE MOV"). I reduced its size (2.0 -> 1.7) and shift (0.3 -> 0.2, other lines 0.22) by arithmetic from the measured
+width; there was no time to rebuild and look. Check `end_credits` 0:01-0:07 on the next build.
+
 ## Faults still open (honest list)
+- `town_arrives`: an east pillar now fills the right fifth of the Slime King's hold (8.6-12.4 s).
 - **Frozen holds everywhere**: singles and two-shots are near-identical tile to tile (no breathing, weight shifts or eye
   darts). This is the idle layer in shared code (gk_anim / gk_life), not episode data. Note for Nightshade, not edited.
 - `town_arrives`: the background row runs in as an evenly spaced line in one gait; the Slime King's face is frozen; the 12.4 s
