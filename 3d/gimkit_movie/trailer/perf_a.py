@@ -80,7 +80,7 @@ def act_T02_lab_door(T):
         e = env(t, 1.35, 3.0, 0.4, 0.5, shaped=True); d = bell(t, 1.15, 1.55); add(P, "Chest", 0.05 * e, 0.7 * e, 0); add(P, "Spine", 0.06 * d, 0.35 * e, 0); P["lift"] -= 0.035 * d
         k["root"]["dx"] += 0.06 * e; k["root"]["yaw"] += 0.45 * e                     # a real look back: he turns from the hips, half a step
         add(P, "Thigh_R", 0.25 * bell(t, 1.3, 1.75), 0, 0); add(P, "Shin_R", -0.4 * bell(t, 1.3, 1.75), 0, 0)
-        add(P, "UpperArm_L", 0.25 * e, 0, 0.2 * e); add(P, "Clavicle_L", 0, 0, 0.12 * e)                 # shoulders up, tense
+        add(P, "UpperArm_L", 0.25 * e, 0, 0.2 * e)                 # arm tense
     def stance(P, t, k):                                          # weight on the right leg, arms in to the body, hands half in his pockets
         add(P, "UpperArm_L", 0.12, 0, -0.18); add(P, "UpperArm_R", 0.12, 0, 0.18); add(P, "ForeArm_L", 0, -0.45, 0); add(P, "ForeArm_R", 0, 0.45, 0)
         sw = 0.05 + 0.015 * math.sin(t * 1.3); add(P, "Hips", 0, 0, sw); add(P, "Spine", 0, 0, -sw * 0.8); add(P, "Thigh_L", 0.06, 0, 0); add(P, "Shin_L", -0.12, 0, 0)
@@ -169,14 +169,14 @@ def fx_T03_button_face(c, T):
             for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
     for o in bpy.data.objects:
         if o.type == "LIGHT" and o.data.type == "SPOT" and abs(o.data.energy - 9) < 0.01 and tuple(round(x, 2) for x in o.data.color) == (1.0, 0.8, 0.55): dim(o.data, "energy", 0.3)
-    done = set()
-    for o in bpy.data.objects:
-        if o.type != "MESH": continue
+    R = set_root(c); done = set(); cl = Vector((2.79, 0.06, 1.14))
+    for o in bpy.data.objects:                                    # the clock face: the emissive disc at the clock's spot on the door wall
+        if o.type != "MESH" or min((o.matrix_world.translation - cl).length, (o.matrix_world.translation - R.location - cl).length) > 0.03: continue
         for m in o.data.materials:
-            if m and m.name not in done and m.node_tree:
-                bs = m.node_tree.nodes.get("Principled BSDF")
-                if bs and tuple(round(x, 2) for x in bs.inputs["Base Color"].default_value[:3]) == (0.93, 0.9, 0.8) and bs.inputs["Emission Strength"].default_value > 0:
-                    done.add(m.name); dim(bs.inputs["Emission Strength"], "default_value", 0.25); dim(bs.inputs["Base Color"], "default_value", 0.55)
+            bs = m.node_tree.nodes.get("Principled BSDF") if m and m.node_tree else None
+            if bs and m.name not in done and bs.inputs["Emission Strength"].default_value > 0:
+                done.add(m.name); dim(bs.inputs["Emission Strength"], "default_value", 0.2); dim(bs.inputs["Base Color"], "default_value", 0.45)
+    print("T03 clock dimmed:", sorted(done), flush=True)
 
 
 # ================================================================== T04_press: the finger comes in, hovers, presses; the button goes down
@@ -418,7 +418,7 @@ def act_T06_faces(T):
     def will_early(P, t, k):                                        # William is never still: he staggers back, an arm half up against the glare,
         u = smooth(t / 0.55); k["root"]["dy"] -= 0.07 * u                # then he turns to the others before the pull takes him
         add(P, "Thigh_R", 0.3 * bell(t, 0.0, 0.5), 0, 0); add(P, "Shin_R", -0.45 * bell(t, 0.0, 0.5), 0, 0)
-        sh = env(t, 0.05, 1.7, 0.25, 0.35, shaped=True); add(P, "UpperArm_L", 0.55 * sh, 0, 0.25 * sh); add(P, "ForeArm_L", 0, -0.8 * sh, 0)
+        sh = env(t, 0.05, 1.7, 0.25, 0.35, shaped=True); add(P, "UpperArm_L", 0.2 * sh, 0, 0.3 * sh); add(P, "ForeArm_L", 0, -0.35 * sh, 0)
         add(P, "Chest", 0, 0.25 * bell(t, 0.5, 1.3), 0); add(P, "Spine", 0.04 * math.sin(t * 5.0) * env(t, 0, 1.8, 0.2, 0.3), 0, 0)
         P["lift"] += 0.03                                             # he stands tallest of the three
     Wl.do(will_early)
