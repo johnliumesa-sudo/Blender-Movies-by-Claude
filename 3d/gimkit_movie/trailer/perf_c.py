@@ -51,33 +51,34 @@ def bench_bounce(t0, h=0.06, d=0.22):
 # ---- T10_booth: diner booth, everyone jumps. The punchline lands on Dot; the laugh ripples Dot -> Emma -> Jack -> William.
 HIT10 = 0.50                                                     # Jack's bounce lands on the bench and the table jolts
 def act_T10_booth(T):
-    return {"Dot": Act(5.16, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.0, 6.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.05, 0.2)),
-            "EmmaGim": Act(5.98, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 0.85, 7.6, 1.2, 0.8, 1.1, fold=0.5)),
-            "JackGim": Act(4.30, 1.05, 0.25, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 0.95, 6.0, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)),
-            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.8, 8.2, 0.7, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18))}
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)),
+            "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
+            "JackGim": Act(4.30, 1.05, 0.25, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)),
+            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 1.0, 5.8, 0.7, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18))}
 
 
 # ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
 # and a bounce that jolts the table at HIT11; Emma's laugh comes back after it, a beat late.
 HIT11 = 0.62
 def act_T11_shakes(T):
-    return {"Dot": Act(5.16, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(-0.6, 1.0, 0.55, 6.6, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.05, 6.2, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)),
-            "EmmaGim": Act(5.98, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 0.9, 7.6, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.6, 7.9, 0.6, 0.8, 2.5, fold=0.4))}
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)),
+            "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.35, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4))}
 
 
 # ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
-PAD_B = (-1.2, 2.6); TO, LAND = 1.12, 1.57                       # take-off and touch-down (shot seconds)
+PAD_B = (-1.2, 2.6); TO, LAND = 1.10, 1.62                       # take-off and touch-down (shot seconds)
 def jack_leap(D, t, k):
-    if 0.86 <= t < TO:                                           # plant: the last stride brakes into a deep crouch, weight forward
-        u = ease((t - 0.86) / (TO - 0.86)); D["sq"] += 0.14 * u; D["dz"] -= 0.05 * u; D["fwd"] += 0.18 * u; D["acc_p"] += 0.2 * u
+    if 0.80 <= t < TO:                                           # plant: the last stride brakes into a deep crouch, weight forward
+        u = ease((t - 0.80) / (TO - 0.80)); D["sq"] += 0.03 * u; D["dz"] -= 0.07 * u; D["fwd"] += 0.12 * u; D["acc_p"] += 0.2 * u
     if TO <= t < LAND:                                           # air: stretch on the way up, tuck, feet reach for the pad
         u = (t - TO) / (LAND - TO); D["sq"] += -0.10 * (1 - u) + 0.04 * u; D["fwd"] += 0.22 * (1 - u) - 0.08 * u; D["acc_p"] += -0.35 * (1 - u) + 0.1 * u
         for i, ft in enumerate(D["feet"]): ft.update(fwd=(-0.05 + 0.10 * u) * (1 + 0.15 * i), out=0.05, lift=0.07 * (1 - u) + 0.01, pitch=0.5 * (1 - u) - 0.25 * u, yaw=0.2)
     if t >= LAND:                                                # landing: heavy squash, body tips forward over the feet, rings down
-        v = t - LAND; D["sq"] += 0.24 * math.exp(-v * 6.5) * math.cos(v * 9) - 0.24 * (v < 0.6) * 0
-        D["dz"] -= 0.06 * math.exp(-v * 5.5); D["fwd"] += 0.32 * math.exp(-v * 4.2) * math.cos(v * 6.0); D["acc_p"] += 0.45 * spring(t, LAND + 0.04, 1.0, 10, 4.5)
+        v = t - LAND; D["sq"] += 0.06 * math.exp(-v * 3.5) * math.cos(v * 7) - 0.24 * (v < 0.6) * 0
+        D["dz"] -= 0.06 * math.exp(-v * 3.2); D["fwd"] += 0.22 * math.exp(-v * 3.0) * math.cos(v * 5.0); D["acc_p"] += 0.45 * spring(t, LAND + 0.04, 1.0, 10, 4.5)
         D["side"] += 0.05 * spring(t, LAND + 0.1, 1.0, 7, 4)
         for i, ft in enumerate(D["feet"]): ft.update(out=0.06 + 0.03 * math.exp(-v * 5), yaw=0.35)
+    if 0.7 <= t < LAND + 0.7: D["sq"] = max(-0.10, min(0.15, D["sq"]))   # the stock hop squash stacks with the crouch: keep the volume readable
     if t >= 1.95: D["expr"] = "happy"
 
 
@@ -92,10 +93,10 @@ def arrive_brake(t1, amt=1.0):
 def act_T12_arena(T):
     def jack_dash(u): return u ** 1.35                           # slow first steps, then flat out into the plant
     J = (Act(-3.4, -1.6, N - 0.35, "stand").calm(0.2).eyes(0.0, 0.2, 0.2, 0.15)
-         .go(0.08, 0.98, -2.05, 1.05, "run", warp=jack_dash)
-         .fly(0.98, TO, -1.98, 1.18, 0.0)
-         .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.42, LAND - TO)
-         .look(1.95, T, -0.9, 0.05).do(jack_leap))
+         .go(0.05, 0.92, -2.08, 1.0, "run", warp=jack_dash)
+         .fly(0.92, TO, -1.98, 1.16, 0.0)
+         .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.62, LAND - TO)
+         .look(2.0, T, -0.9, 0.05).do(jack_leap))
     Em = (Act(0.35, -2.0, N + 0.35, "stand").calm(0.3).look(0.0, 0.3, -0.3)
           .go(0.32, 2.12, 0.15, 1.85, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(2.12, 0.9)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
     Wi = (Act(-4.15, 0.05, N - 0.7, "stand").calm(0.3)
@@ -160,11 +161,11 @@ def _diner_lights(c, tag):
 
 
 def fx_T10_booth(c, T):
-    _blur(c); _shakes_jump(c, HIT10, [(0.035, 0.00, 0.10), (0.025, 0.03, -0.08), (0.045, 0.015, 0.12)]); _diner_lights(c, "T10")
+    _blur(c); _shakes_jump(c, HIT10, [(0.075, 0.00, 0.16), (0.06, 0.04, -0.13), (0.09, 0.02, 0.18)]); _diner_lights(c, "T10")
 
 
 def fx_T11_shakes(c, T):
-    _blur(c); _shakes_jump(c, HIT11, [(0.03, 0.02, -0.09), (0.02, 0.00, 0.07), (0.04, 0.01, 0.11)]); _diner_lights(c, "T11")
+    _blur(c); _shakes_jump(c, HIT11, [(0.065, 0.03, -0.14), (0.05, 0.00, 0.12), (0.08, 0.015, 0.16)]); _diner_lights(c, "T11")
 
 
 def fx_T12_arena(c, T):
