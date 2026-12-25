@@ -72,6 +72,29 @@ Final open faults:
   **the shakes float**: the cup sits at red's mouth with nothing holding it (the gims have no arms, so the staging needs a straw or the cup on the table).
   Seated booth pairs sit 0.4 m apart, which must overlap: hidden by the framing, but not fixed.
 
+## Round 4 (22:18-22:45): floor fix merge, feet check, diner seating and shakes
+- Merged `movie/gk_sets2.py` (floor fix) and `trailer/floorcheck.py` from origin/trailer-joined (no other files).
+- `movie/ep2_floorcheck.py`: floorcheck adapted to ep2 (opens the blend, shot lengths from ep2_cues.json, optional shot list, optional probe height).
+  **Feet under the floor, mayor+gate+diner, merged floor fix, sampled every 6th frame, only feet in frame:**
+  | probe | gate | mayor | diner | total |
+  |---|---|---|---|---|
+  | 1.5 m (trailer default) | 169/529 (worst -0.29 m) | 1364/2964 (-0.63 m) | 198/879 (-1.50 m) | **1731/4372** |
+  | 0.2 m | 167/529 (-0.055 m) | 1364/2964 (-0.149 m) | 150/874 (-0.194 m) | **1681/4367** |
+  The 1.5 m probe hits overhead things (table tops, lamps, bunting), which accounts for the -0.6 and -1.5 m worst cases. With the 0.2 m probe the depth is
+  shallow (a few cm), but nearly half the mayor samples are under. That is still OPEN: not diagnosed or fixed tonight (suspects: the foot
+  roll/pitch keys in the gim rig putting the toe or heel below the root, the yellow line decals in the gate, curbs).
+  "above5cm" counts (hops and dangling seated feet included): gate 115, mayor 56, diner 455.
+- Diner, re-staged so no bodies overlap (the booth seated two 1.13 m wide gims per 0.9 m bench):
+  the middle booth is widened for this shot only (benches out 0.4 m, backrests out 0.62 m; the neighbouring booths' near halves moved out of the room
+  and out of gk_resolve's range). Jack and William get one bench each, Emma pulls up at the aisle end, Mama stands at the aisle, and the Chef stops clear of Emma.
+  gk_resolve shoved Jack onto the table edge (cause not found), so ep2.py wraps ST.resolve for the diner to keep him on his seat after 5.1 s.
+  **Measured from 6.5 s on (everyone seated or standing):** the closest pair is 1.14 m between centres (Dot and Sprocket while Sprocket walks to his stool,
+  Jack and Sprocket at 1.15 m); everyone else is >= 1.16 m. **Still open:** the entrance column at 0-6.5 s overlaps (pairs down to 0.84 m as
+  they funnel through the door).
+- Shakes: one per kid, standing on the table top (bottom at z 0.45). When drunk they shrink down onto the table (the pivot was the cup centre, which is why they floated).
+- New cameras for the seating: KW/KE singles from the window corners (the other kid out of frame), an Emma single across the table,
+  and the Chef walk-up from the aisle side. No critic pass on round 4 (time); checked by strips and numbers only.
+
 ## Faults still open (honest list)
 - Lighting is flat and high-key in town and the diner (no rims). That needs the shared look/lighting code (gk_anim LOOKS / set builders): note for Nightshade.
 - Seated and standing listeners barely act (no breathing or weight-shift layer for gims while they hold). That is shared code (gk_anim/gk_life): note for Nightshade.
