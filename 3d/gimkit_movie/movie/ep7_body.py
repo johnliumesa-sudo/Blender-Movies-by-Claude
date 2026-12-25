@@ -16,7 +16,7 @@ def _chasm_fog():
         if n_.type == "BSDF_PRINCIPLED": nt.nodes.remove(n_)
     v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value = (0.55, 0.45, 0.75, 1); v.inputs["Density"].default_value = 0.55
     v.inputs["Emission Color"].default_value = (0.45, 0.3, 0.7, 1); v.inputs["Emission Strength"].default_value = 0.12
-    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.35; mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs[3].default_value = 0.0; mp.inputs[4].default_value = 1.1
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.9; nz.inputs["Detail"].default_value = 4; mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs[1].default_value = 0.38; mp.inputs[2].default_value = 0.72; mp.inputs[3].default_value = 0.0; mp.inputs[4].default_value = 1.6
     nt.links.new(nz.outputs[0], mp.inputs[0]); nt.links.new(mp.outputs[0], v.inputs["Density"])
     out = next(n_ for n_ in nt.nodes if n_.type == "OUTPUT_MATERIAL"); nt.links.new(v.outputs[0], out.inputs["Volume"])
     o = g3.box(R, (-14, 4.9, -7), (14, 21.5, -0.75), m, 0); o.visible_shadow = False; o.data.materials[0] = m; return o
@@ -160,10 +160,12 @@ for n, t0, t1, x, y in (("JackGim", 3.3, 11.6, 6.75, 4.8), ("EmmaGim", 3.9, 12.3
 A["WilliamGim"].face(13.2, W_ + 0.6).look(3.0, 5.6, 0.5, 0.25)          # William reads the sign as he says it, then glances back at the arena
 A["Finx"].pose(2.2, "stand").go(2.6, 9.4, 7.0, 4.05, "run").face(9.7, W_ - 0.3).pose(10.1, "sit")
 A["Axolotl"].pose(3.2, "stand").go(3.8, 13.2, 6.5, 6.25, "walk"); A["Dagon"].pose(2, "fly").fly(2.3, 3.0, 0.6, 0.9, 1.7).go(3.0, 11.8, 6.3, 5.05, "fly", z=1.75)
+A["JackGim"].look(0.5, 2.6, 0.35, 0.1); A["EmmaGim"].look(1.1, 2.9, -0.3, 0.0); A["Finx"].pose(1.4, "stand")      # small idle beats inside the held hand-off
+DOORLIT = gs.point(SETS["ARENA"][0], (7.1, 4.8, 1.3), 260, (0.75, 0.95, 1.0), 0.6, "ep7_door_rim")             # the glowing door rims them as they near it
 def a(): lights(AR["lights"], 600); glowk(AR["exit_glow"], 0, 4.0)
 scene("arena_exit", 14, "ARENA", "game", A, [(3.0, "WILLIAM", "Clock out door. Very funny, server.")],
       keys=K(14, (0, HAND[0], HAND[1], HAND[2], HAND[0], HAND[1]),
-             (2.8, (6.8, 1.0, 1.0), (1.0, 0.2, 0.6), 32, (6.8, 1.0, 1.0), (4.2, 3.0, 0.6)),
+             (2.8, (2.6, -1.6, 1.25), (1.2, 0.9, 0.6), 30, (5.2, 1.2, 1.2), (5.6, 4.0, 0.65)),          # eased track alongside the group
              (7.6, (1.9, 2.3, 1.9), (7.3, 4.85, 1.15), 26, (2.8, 3.0, 1.8), (7.3, 4.85, 1.1))), after=a)
 # 2. the swamp edge
 A = trio(0, 0.3, N, dx=1.1); A.update({"Finx": Act(-2.1, 0.9, N, "sit"), "Axolotl": Act(2.1, 0.8, N, "sit"), "Dagon": Act(0.6, 1.6, N, "sit")})
@@ -310,15 +312,15 @@ scene("bridge_view", 18, "BRIDGE", "night", A, [(2.0, "JACK", "A bridge. Over...
              (15.0, (7.4, 1.4, 1.9), (0, 5.0, 0.3), 28)), after=bridge)
 # 14. the Slime King rises
 A = trio(0, 3.4, N, dx=1.1); A.update({"Finx": Act(-2.2, 3.2, N), "Dagon": Act(0, 2.2, N, "fly", z=0.8), "Axolotl": Act(2.2, 3.0, N)})
-A["SlimeKing"] = Act(0, 15.0, So, z=-3.0).fly(2.0, 4.0, 0, 15.0, -2.4).fly(4.0, 5.4, 0, 15.0, -1.0).fly(5.4, 6.3, 0, 15.0, zb(15.0) + 0.3).fly(6.3, 7.0, 0, 15.0, zb(15.0)).hop(8.4, 0.45, 0.6)   # slow surfacing, surge, overshoot, settle
-for n, t, back in (("JackGim", 6.9, 0.35), ("WilliamGim", 7.25, 0.25), ("EmmaGim", 7.6, 0.4)):            # each flinches on their own beat and gives ground
+A["SlimeKing"] = Act(0, 15.0, So, z=-3.0).fly(0.6, 2.2, 0, 15.0, -2.2).fly(2.2, 3.6, 0, 15.0, -0.9).fly(3.6, 4.4, 0, 15.0, zb(15.0) + 0.3).fly(4.4, 5.0, 0, 15.0, zb(15.0)).hop(8.4, 0.45, 0.6).pose(9.5, "cheer").pose(12.2, "stand")   # slow surfacing, surge, overshoot, settle
+for n, t, back in (("JackGim", 3.7, 0.35), ("WilliamGim", 4.05, 0.25), ("EmmaGim", 4.45, 0.4)):            # each flinches on their own beat and gives ground
     x0 = A[n].path[0][1].x; A[n].pose(t, "scared").fly(t, t + 0.5, x0 + (0.1 if x0 > 0 else -0.1), 3.4 - back, 0)
-A["Finx"].pose(6.5, "scared").fly(6.5, 6.9, -2.35, 2.8, 0); A["Axolotl"].pose(7.9, "scared"); A["Dagon"].fly(7.0, 7.5, 0, 1.9, 1.15)
+A["Finx"].pose(3.3, "scared").fly(3.3, 3.7, -2.35, 2.8, 0); A["Axolotl"].pose(4.8, "scared"); A["Dagon"].fly(4.0, 4.5, 0, 1.9, 1.15)
 def a(): bridge(); fogpix("BRIDGE", (0, 15, 2.0), 0, 999, 18, 1.2); king_mood()
 scene("king_rises", 14, "BRIDGE", "night", A, [(9.6, "SLIME", "WHO CROSSES THE KING'S BRIDGE?")],
-      keys=K(14, (0, (1.9, 0.8, 1.3), (0, 15, -0.1), 35, (1.75, 1.15, 1.25), (0, 15, 0.0)),
+      keys=K(14, (0, (2.4, 1.0, 1.3), (0, 15, -0.1), 35, (2.2, 1.35, 1.25), (0, 15, 0.1)),
              (5.0, (-0.4, 11.4, -0.1), (0, 15, 0.8), 28),
-             (9.3, (-1.9, 12.2, 0.7), (0, 15, 0.9), 35, (-2.0, 12.0, 0.7), (0, 15, 0.9))), after=a)
+             (9.3, (-2.5, 11.3, 0.85), (0, 15, 0.75), 32, (-2.6, 11.0, 0.85), (0, 15, 0.75))), after=a)
 
 # =================================================================== CHAPTER 14: THE KING'S BRIDGE
 def king_base(t_clean=None):
@@ -427,11 +429,12 @@ scene("crown", 22, "BRIDGE", "night", A, [(1.0, "EMMA", "Finx! The crown! Go!"),
              (12.6, (1.75, 4.9, 0.8), (1.2, 3.6, 0.5), 35),
              (16.6, (-4.6, 0.8, 2.4), (0, 5.2, 0.6), 28)), after=a)
 # 23. Axolotl heals the crack
-A = face_off(6.4); A["Finx"] = Act(-2.4, 3.3, E, "sit"); A["Axolotl"].go(1, 5, 1.0, 4.9, "walk").face(5.2, N + 0.5).pose(6, "happy")
+A = face_off(6.4); A["Finx"] = Act(-2.4, 3.3, E, "sit"); A["Axolotl"].go(1, 5, 0.55, 4.95, "walk").face(5.2, N + 0.3).pose(6, "happy")
+A["JackGim"].pose(15.7, "cheer").hop(15.9, 0.3); A["EmmaGim"].pose(16.3, "happy").hop(16.5, 0.2); A["WilliamGim"].face(16.0, N + 0.3).pose(16.9, "happy")
 A["SlimeKing"].pose(0, "scared").pose(12, "stand")
 def a():
     king_base(9.0); sk = GIM["SlimeKing"]["root"]; at(sk, "scale", 0, (0.75, 0.75, 0.75)); at(sk, "scale", 14, (0.75, 0.75, 0.75)); at(sk, "scale", 18, (1, 1, 1))
-    at(CROWN, "location", 0, (0.6, 3.0, -0.6)); at(CROWN, "rotation_euler", 0, (1.2, 0.3, 0)); halo("BRIDGE", (0.75, 5.25, 0.35), 6, 11, (0.5, 1.0, 0.8), 0.12)
+    at(CROWN, "location", 0, (0.6, 3.0, -0.6)); at(CROWN, "rotation_euler", 0, (1.2, 0.3, 0)); halo("BRIDGE", (0.35, 5.3, 0.35), 6, 11, (0.5, 1.0, 0.8), 0.12)
     king_wipe(9.0, 14.2)                                       # purple -> green from the crown down, in one unbroken push-in
 scene("heal", 20, "BRIDGE", "night", A, [(1.0, "WILLIAM", "Go on, little doctor."), (7.6, "EMMA", "It is working. His eyes!"), (12.0, "SLIME", "Oh. Oh my. Oh, my head."),
       (15.6, "JACK", "He is green again!")],
@@ -439,7 +442,7 @@ scene("heal", 20, "BRIDGE", "night", A, [(1.0, "WILLIAM", "Go on, little doctor.
              (5.6, (2.6, 3.4, 0.6), (0.5, 5.8, 0.7), 40),
              (7.4, (-2.6, 5.4, 0.9), (-1.2, 3.6, 0.6), 50),
              (8.9, (0.6, 2.5, 1.75), (0, 6.4, 1.2), 30, (0.55, 4.45, 1.25), (0, 6.4, 0.95)),   # over the kids' heads (between Jack and William) into the King: one unbroken take
-             (16.0, (-2.2, 4.9, 0.8), (0, 3.6, 0.6), 45)), after=a)
+             (16.0, (-2.9, 5.6, 1.0), (0, 3.6, 0.6), 35)), after=a)
 # 24. the apology
 A = face_off(6.4); A["SlimeKing"].hop(16.6, 0.2); A["Finx"] = Act(-1.7, 4.8, N).go(14, 16, -1.4, 5.4, "walk"); A["Axolotl"] = Act(1.0, 4.9, N + 0.5, "sit")
 def a():
@@ -488,7 +491,8 @@ for n, (x, y, tdrop) in BACKTO.items():                         # backing away f
     for k in range(1, 9):
         u = k * 0.22; A[n].fly(tdrop + (k - 1) * 0.22, tdrop + u, x + 0.12 * u * (1 if x >= 0 else -1), y + 0.1 * u, -g * u * u)
 A["Dagon"].look(9.4, 11.6, 0, -0.5).fly(12.0, 12.5, 0, 20.1, 1.5).pose(12.5, "fly").fly(12.5, 13.4, 0.2, 19.9, -2.0).fly(13.4, 14.4, 0.3, 19.7, -7.5)    # flares up, then dives after them
-A["SlimeKing"] = Act(0, 4.2, N).pose(4, "scared")
+A["SlimeKing"] = Act(0, 4.2, N).pose(4, "scared").pose(14.3, "stand").hop(14.5, 0.35, 0.5).pose(14.9, "scared")
+A["Finx"].hop(9.6, 0.25, 0.3); A["Axolotl"].hop(10.1, 0.15, 0.3)
 def a():
     bridge(); king_mood(clean=True)
     for i, p in enumerate(PL):
@@ -507,10 +511,10 @@ def a():
 scene("collapse", 18, "BRIDGE", "night", A, [(1.0, "EMMA", "We made it!"), (3.6, "WILLIAM", "The bridge! It is going!"), (7.6, "JACK", "Back from the edge! Back!"),
       (9.4, "EMMA", "The ground is opening!"), (11.0, "JACK", "Not again!")],
       keys=K(18, (0, (0.6, 15.4, 0.8), (0, Y1, 0.6), 35),
-             (3.3, (4.0, 13.5, 1.4), (0.2, 18.2, 0.4), 45),
-             (7.4, (-0.6, 16.2, 1.0), (0, 19.2, 0.6), 35, (-0.5, 16.6, 1.05), (0, 19.6, 0.55)),
+             (3.3, (2.2, 14.6, 1.6), (0.2, 18.4, 0.45), 40),
+             (7.4, (0.35, 15.9, 1.3), (0.1, 19.3, 0.55), 30, (0.35, 16.3, 1.3), (0.1, 19.7, 0.5)),
              (10.7, (0.7, 16.3, 3.6), (0.2, 19.8, 0.2), 30, (0.6, 16.7, 3.3), (0.2, 19.8, -3.4)),
-             (14.9, (0.9, 7.6, 1.0), (0, 4.2, 1.0), 40, (0.7, 7.0, 1.0), (0, 4.2, 1.0))), after=a)
+             (14.2, (0.9, 7.6, 1.0), (0, 4.2, 1.0), 40, (0.7, 7.0, 1.0), (0, 4.2, 1.0))), after=a)
 # 27. backstage landing (hand-off 7->8)
 A = {n: Act(x, 14, So, "stand", z=6).fly(0.4, 1.4, x, 14, 0).pose(1.4, "scared").pose(4, "stand") for n, x in zip(KG, (0, 1.2, -1.2))}
 A["JackGim"].tilt(1.4, 0.7).tilt((1.4) + 0.6, 0.0)
