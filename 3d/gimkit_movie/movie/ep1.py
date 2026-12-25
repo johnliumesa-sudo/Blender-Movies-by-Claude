@@ -344,7 +344,7 @@ shot("screen_peek", 16, "ARENA", cut([(0, (-3, -9, 3.6), (1.5, 2.5, 1.2), 28), (
      [(2, "CHEF", "Long shift."), (4, "COINZ", "Tell me about it. Three hundred questions about photosynthesis."), (10, "DOT", "Mama? Is somebody watching us?")], who=dict(CHEF="ChefByte", COINZ="Coinz", DOT="Dot"), after=a)
 
 # 21. the button
-A = {"Jack": Act(1.5, 3.3, W_, "lean").pose(0.5, "stand").face(1, E).go(7.5, 10.5, 4.55, 3.3).face(10.6, So).go(12.3, 12.9, 4.8, 3.48, "walk").face(12.4, E * 0.2).pose(12.3, "startle").tilt(12.45, -0.1).look(12.5, 13.0, -0.5, -0.2).pose(13.05, "reach").tilt(13.1, 0.05).pose(13.7, "startle").tilt(13.8, -0.08).pose(15, "scared").tilt(15.2, 0.0),
+A = {"Jack": Act(1.5, 3.3, W_, "lean").pose(0.5, "stand").face(1, E).go(7.5, 10.5, 4.55, 3.3).face(10.6, So).go(12.3, 12.9, 4.9, 3.56, "walk").face(12.4, E * 0.2).pose(12.3, "startle").tilt(12.45, -0.1).look(12.5, 13.0, -0.5, -0.2).pose(13.05, "reach").tilt(13.1, 0.05).pose(13.7, "startle").tilt(13.8, -0.08).pose(15, "scared").tilt(15.2, 0.0),
      "Emma": Act(1.6, 4.2, W_, "stand").face(3.5, So * 0.6).pose(4, "point").go(7, 11.5, 2.6, 1.5).face(12.3, E * 0.3).pose(12.4, "startle").pose(14, "scared"),
      "William": Act(5.0, 3.15, W_, "stand").go(7.8, 11.8, 3.4, 1.6).face(12.3, E * 0.3).pose(12.4, "startle").pose(14, "scared").pose(20, "point"),
      "Tyler": Act(11.4, 3.8, W_, "sneak", z=0.45).go(10.5, 11.8, 10.6, 3.8, "sneak").pose(12.0, "cheer").pose(15.5, "startle").pose(17, "scared")}
@@ -362,7 +362,7 @@ shot("button", 24, "LAB", cut([(0, (3.6, 2.4, 1.0), (1.6, 3.8, 0.85), 35), (7, (
 
 # 22. the glitch
 RC = (5.0, 5.6)
-A = {"Jack": Act(4.8, 3.48, N, "scared").go(8, 9.5, 4.0, 3.2, "walk").face(9.6, N * 0.7).pose(9.6, "scared").face(13.6, So).fly(14, 26, 3.9, 4.4, 0).tilt(15, 0.3).tilt(22, 0.5).pose(15, "sneak"),
+A = {"Jack": Act(4.9, 3.56, N, "scared").go(8, 9.5, 4.0, 3.2, "walk").face(9.6, N * 0.7).pose(9.6, "scared").face(13.6, So).fly(14, 26, 3.9, 4.4, 0).tilt(15, 0.3).tilt(22, 0.5).pose(15, "sneak"),
      "Emma": Act(2.6, 1.5, N * 0.8, "scared").go(2, 4.5, 3.4, 2.6, "run").pose(4.6, "point").pose(7, "scared").face(13.8, So).fly(14, 26, 3.2, 3.6, 0).tilt(16, 0.3).tilt(22, 0.45).pose(15.5, "sneak"),
      "William": Act(3.4, 1.6, N, "scared").go(5, 7, 5.3, 3.2, "run").face(7.1, N).pose(7.2, "lean").pose(12.5, "scared").face(13.7, So).go(13.2, 14.6, 6.2, 3.3, "walk").fly(15, 26, 6.2, 4.5, 0).tilt(16, 0.3).tilt(22, 0.55).pose(15.5, "sneak"),
      "Tyler": Act(10.6, 3.8, W_, "scared", z=0.45).go(2.4, 5, 10.9, -3, "run")}

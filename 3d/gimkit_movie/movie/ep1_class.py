@@ -164,7 +164,7 @@ def pose2(name, t, ph=0.0, ty=1.0):
             if b in _LEGS or b == "lift" or not isinstance(v, tuple) or b not in r: continue
             p[b] = tuple(r[b][i] + (v[i] - r[b][i]) * AMP for i in range(3))
     return p
-SHIN = -1.2; FOOT = 0.6; SEAT_LIFT = 0.27    # kids sat with their hips far below the chair seat (feet 15-18 cm under the floor): raise the seated hips onto the seat, shins a little forward
+SHIN = -1.2; FOOT = 0.9; SEAT_LIFT = 0.25    # kids sat with their hips far below the chair seat (feet 15-18 cm under the floor): raise the seated hips onto the seat, shins a little forward
 _pose2a = pose2
 def pose3(name, t, ph=0.0, ty=1.0):
     p = _pose2a(name, t, ph, ty)
