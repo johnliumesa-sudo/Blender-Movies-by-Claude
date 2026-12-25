@@ -6,7 +6,7 @@ PETS = ["dagon", "axolotl", "finx"]
 S.render.resolution_y = 804                                     # 2.39:1 scope frame (1920 x 804), the film standard; the shared runner still sets 16:9
 # ==== SHOTS
 GT = SETS["GATE"][1]; PP = SETS["PETPARK"][1]; AR = SETS["ARENA"][1]
-gs.area(SETS["ARENA"][0], (0, 6.4, 1.9), 2.0, 260, (0.75, 0.9, 1.0), rot=(-1.35, 0, 0), name="ep6_q_rim"); gs.area(SETS["ARENA"][0], (-2.2, 1.0, 2.6), 2.0, 300, (1.0, 0.92, 0.85), rot=(0.9, 0, -2.4), name="ep6_q_key")
+gs.area(SETS["ARENA"][0], (0, 6.0, 1.4), 1.2, 120, (0.75, 0.9, 1.0), rot=(-1.45, 0, 0), name="ep6_q_rim")      # rim on Q only (a front key washed the floor out)
 for b_ in AR["bolts"]: b_.scale = (0, 0, 0)                     # the collect-mode energy bolts are not part of this quiz and float in front of the close shots
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FG = ["Fogged1", "Fogged2", "Fogged3", "Fogged4"]
 NEST = PP["nests"]
@@ -24,15 +24,11 @@ def sets_on_layers():
     for k in SETS:
         R = SETS[k][0]; on0 = R.scale.copy()
         lts = [o for o in R.children_recursive if o.type == "LIGHT"]
-        for f0, f1, sk in spans:
-            R.scale = on0 if sk == k else (0, 0, 0); R.keyframe_insert("scale", frame=f0)
-            for L in lts: L.hide_render = sk != k; L.keyframe_insert("hide_render", frame=f0)
+        for f0, f1, sk in spans:                                  # keyed at both ends of every shot, so nothing interpolates inside a shot
+            for fr_ in (f0, f1):                                  # (Blender 4.5 layered actions hide .fcurves, so CONSTANT can't be set reliably)
+                R.scale = on0 if sk == k else (0, 0, 0); R.keyframe_insert("scale", frame=fr_)
+                for L in lts: L.hide_render = sk != k; L.keyframe_insert("hide_render", frame=fr_)
         R.scale = on0
-        for o in [R] + lts:
-            if o.animation_data and o.animation_data.action:
-                for fc in o.animation_data.action.fcurves:
-                    if fc.data_path in ("scale", "hide_render"):
-                        for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
 def body_mats(name):
     g = GIM[name]["g"]; out = []
     for o in [g.body_obj] + list(g.feet):
