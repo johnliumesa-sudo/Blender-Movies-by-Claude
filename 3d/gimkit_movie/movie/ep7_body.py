@@ -350,7 +350,7 @@ def _rise():
     o = g3.prim("sphere", (1.9, 1.6, 1.6), (0, 15.0, -0.6), m, SETS["BRIDGE"][0], segs=24); o.data.materials[0] = m; o.visible_shadow = False
     for t_, d_, zz in ((0.0, 0.0, -1.6), (0.3, 1.0, -1.2), (3.2, 1.2, -0.3), (5.2, 0.45, 0.1), (7.0, 0.0, 0.3), (13.9, 0.0, 0.3)):
         k_.inputs[1].default_value = d_; k_.inputs[1].keyframe_insert("default_value", frame=ST.fr(t_)); at(o, "location", t_, (0, 15.0, zz))
-    appear(o, 0.0, 13.9)   # slow surfacing, surge, overshoot, settle
+    appear(o, 0.3, 5.2)                                        # the plume is there only while he surfaces   # slow surfacing, surge, overshoot, settle
 for n, t, back in (("JackGim", 3.7, 0.35), ("WilliamGim", 4.05, 0.25), ("EmmaGim", 4.45, 0.4)):            # each flinches on their own beat and gives ground
     x0 = A[n].path[0][1].x; A[n].pose(t, "scared").fly(t, t + 0.5, x0 + (0.1 if x0 > 0 else -0.1), 3.4 - back, 0)
 A["Finx"].pose(3.3, "scared").fly(3.3, 3.7, -2.35, 2.8, 0); A["Axolotl"].pose(4.8, "scared"); A["Dagon"].fly(4.0, 4.5, 0, 1.9, 1.15)
