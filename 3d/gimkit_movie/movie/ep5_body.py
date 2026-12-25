@@ -444,7 +444,7 @@ A["CaptainFlag"].pose(6, "stand").face(8, W_).face(14, So).tilt(0.6, 0.12).tilt(
 alive(A, 28, 29)
 cover("drill", 28, "TOWN", "day", A, [(0.6, "FLAG", "You want to cross the work maps? Then you move like workers."), (4.0, "FLAG", "Sprint! Turn! Jump! Again!"), (19.0, "FLAG", "The fog does not care if you are tired."),
       (23.0, "FLAG", "It only cares if you are slow.")],
-      plan=[(0, "W", dict(ang=-0.35, h=1.5, lens=28)), (2.6, "CaptainFlag", {}), (5.6, "K", dict(keys=[(5.63, (0.8, -6.2, 1.7), (-1.0, -1.8, 0.5), 26), (9.3, (0.3, -5.7, 1.55), (-1.4, -1.2, 0.5), 26)])), (9.3, tuple(KG), dict(ang=pi / 2 - 0.9, h=1.0)), (12.8, tuple(KG), dict(ang=0.9, h=0.9)),
+      plan=[(0, "W", dict(ang=-0.35, h=1.5, lens=28)), (2.6, "CaptainFlag", {}), (5.6, "K", dict(keys=[(5.63, (-7.6, -0.9, 1.5), (-1.2, -1.6, 0.5), 30), (9.3, (-7.1, -0.7, 1.45), (-1.6, -1.0, 0.5), 30)])),   # down the street axis, clear of the houses (9.3, tuple(KG), dict(ang=pi / 2 - 0.9, h=1.0)), (12.8, tuple(KG), dict(ang=0.9, h=0.9)),
             (15.0, tuple(KG), dict(ang=-pi / 2 + 0.4, h=1.0)), (18.6, "CaptainFlag", dict(side=-1)), (22.6, "W", dict(ang=-0.5, h=1.5, lens=28))], after=lambda: (town_base(), fog_show()))
 # 22. Jack showboats and trips
 A = {"CaptainFlag": Act(0, 2.6, So)}; A.update(trio(0, -1.6, N, dx=1.4))
@@ -454,13 +454,20 @@ cover("trip", 18, "TOWN", "day", A, [(0.4, "JACK", "Watch this. Speed boots plus
 # 23. the last dinner  (temp-ep5 1224: six round the table on a 1.15 m circle, each facing in; was crowded, Emma inside Mama)
 def _ring(a_): return (2.4 + 1.15 * math.cos(a_), 3.4 + 1.15 * math.sin(a_), a_ + pi, "sit")
 A = {n: Act(*_ring(math.radians(d))) for n, d in (("Dot", 90), ("Pops", 30), ("WilliamGim", -30), ("JackGim", -90), ("EmmaGim", -150), ("Mama", 150))}
+_DIN = {"Dot": 90, "Pops": 30, "WilliamGim": -30, "JackGim": -90, "EmmaGim": -150, "Mama": 150}
+def _ots(n, t0, t1, sd):
+    """Over-the-shoulder single across the round table: low, eye-level with the seated speaker, slow push."""
+    a_ = math.radians(_DIN[n]); b_ = a_ + pi + sd * 0.38; hx, hy = 2.4 + 1.15 * math.cos(a_), 3.4 + 1.15 * math.sin(a_)
+    def cl(x, y): return (max(0.35, min(7.6, x)), max(0.35, min(5.6, y)))
+    p0 = cl(2.4 + 3.0 * math.cos(b_), 3.4 + 3.0 * math.sin(b_)) + (1.4,); p1 = cl(2.4 + 2.75 * math.cos(b_), 3.4 + 2.75 * math.sin(b_)) + (1.32,)   # high enough to look over the near shoulder
+    return dict(keys=[(t0 + 0.03, p0, (hx, hy, 0.4), 42), (t1, p1, (hx, hy, 0.4), 45)])
 A["Pops"].tilt(0.8, 0.15).tilt(2.2, 0.0).tilt(19.4, 0.12).tilt(21.0, 0.0); A["Mama"].tilt(5.8, -0.1, 0.06).tilt(7.4, 0.0); A["Dot"].tilt(10.4, 0.18).tilt(13.0, 0.06)
 A["JackGim"].pose(14.2, "sad").tilt(14.4, 0.12).tilt(16.0, 0.0).pose(19.8, "sit"); A["EmmaGim"].tilt(16.0, 0.1, -0.06).tilt(17.6, 0.0)
 A["Dot"].look(8, 10.2, 0.5, -0.2); alive(A, 24, 33)
 cover("dinner", 24, "HOME", "dusk", A, [(1.0, "POPS", "Eat. Heroes run on energy, and energy runs on soup."), (6.0, "MAMA", "When I was champion, I never left without a hot meal."),
       (10.6, "DOT", "Will you come back? After you go home?"), (14.4, "JACK", "Dot..."), (16.2, "EMMA", "We will visit. Somehow."), (19.6, "POPS", "The door is always open. That is how doors should be.")],
-      wide=-0.5, ch=0.85, after=lambda: (lights(HM["lights"], 150), shotlight("HOME", (2.4, 5.4, 2.0), (2.4, 3.4, 0.4), 220, (1.0, 0.8, 0.55), 1.5)),
-      plan=[(0, "K", dict(keys=[(0, (5.6, 0.9, 2.2), (2.4, 3.4, 0.35), 26), (5.8, (5.2, 1.2, 1.95), (2.4, 3.4, 0.35), 28)]))] + [(t_, n_, {}) for t_, n_ in ((5.8, "Mama"), (10.4, "Dot"), (14.2, "JackGim"), (16.0, "EmmaGim"), (19.4, "Pops"))])
+      wide=-0.5, ch=0.85, after=lambda: (lights(HM["lights"], 150), shotlight("HOME", (2.4, 5.4, 2.0), (2.4, 3.4, 0.4), 220, (1.0, 0.8, 0.55), 1.5), [glowk(b_, 0, 0.35) for b_ in HM["bowls"]]),
+      plan=[(0, "K", dict(keys=[(0, (5.6, 0.9, 2.2), (2.4, 3.4, 0.35), 26), (5.8, (5.2, 1.2, 1.95), (2.4, 3.4, 0.35), 28)]))] + [(t_, "K", _ots(n_, t_, t1_, sd_)) for t_, t1_, n_, sd_ in ((5.8, 10.4, "Mama", 1), (10.4, 14.2, "Dot", -1), (14.2, 16.0, "JackGim", 1), (16.0, 19.4, "EmmaGim", -1), (19.4, 24, "Pops", 1))])
 # 24. Dot's gift
 A = {"Dot": Act(5.4, 4.0, W_).go(0.4, 3, 3.6, 3.0, "walk").face(3.2, W_), "JackGim": Act(2.6, 3.0, E)}
 A["Dot"].hop(12.8, 0.2); A["JackGim"].hop(14, 0.15)
