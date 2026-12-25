@@ -179,7 +179,7 @@ def burst(t, x, y, z, col, n=10):
 # =================================================================== CHAPTER 5: HOME SIDE
 # 1. hand-off 2->3: the dead lamp at the edge of the map, nobody in frame
 def a(): town_base(6.0, night=True); dark_edge(); pix_on()
-shot("dark_lamp", 5, "TOWN", [(0, (36.4, -1.2, 0.9), (38.5, 0, 1.5), 40), (5, (34.4, -2.0, 1.15), (38.5, 0, 1.6), 40)], {}, "night", after=a)
+shot("dark_lamp", 5, "TOWN", [(0, (36.4, -1.2, 0.9), (38.5, 0, 1.5), 40), (5, (31.8, -4.6, 1.5), (38.3, 0, 1.55), 30)], {}, "night", after=a)    # ep3 fix 12/24: pull back to reveal
 # 2. morning at the Dottersons': Dot wakes the kids
 A = stand({"JackGim": (5.1, 4.9, So, "sit_slump", 0.15), "WilliamGim": (6.2, 4.9, So, "sit_slump", 0.15), "EmmaGim": (7.3, 4.9, So, "sit_slump", 0.15),
            "Dot": (1.0, 0.6, N)})
@@ -208,7 +208,7 @@ A.update({"Dot": Act(14, -0.6, W_).go(0, 14, 1, -0.6, "walk").hop(5, 0.25).hop(1
 scene("walk_diner", 14, "TOWN", "day", A, [(2.0, "DOT", "That is the bakery. That is the hat shop. That is my friend."), (6.2, "JACK", "Which one is your friend?"),
       (8.0, "DOT", "All of them!"), (10.4, "EMMA", "Everyone is so slow and happy."), (12.6, "WILLIAM", "Statistically, suspicious.")], view=-pi / 2 + 0.5, after=lambda: town_base(1.5))
 # 6. Chef Byte hires them
-A = stand({"ChefByte": (5.2, 4.9, So), "JackGim": (4.4, 2.6, N), "WilliamGim": (5.2, 2.6, N), "EmmaGim": (6.0, 2.6, N), "Dot": (3.4, 2.2, N + 0.4)})
+A = stand({"ChefByte": (7.7, 3.2, W_), "JackGim": (4.4, 2.6, N), "WilliamGim": (5.2, 2.6, N), "EmmaGim": (6.0, 2.6, N), "Dot": (3.4, 2.2, N + 0.4)})
 A["ChefByte"].go(2, 4, 5.2, 3.6, "walk").hop(9, 0.15); A["JackGim"].pose(16, "cheer").pose(18, "stand")
 cover("diner_hire", 22, "DINER", "indoor", A, [(0.8, "DOT", "Chef! I brought you workers!"), (3.4, "CHEF", "Workers. Hm. You ever flipped a burger?"),
       (6.6, "JACK", "In a game, a thousand times."), (8.8, "CHEF", "This is a game. Different rules."), (11.6, "WILLIAM", "What does it pay?"),
@@ -226,15 +226,19 @@ cover("rush", 30, "DINER", "indoor", A, [(0.8, "CHEF", "Order up! Three shakes, 
       (16.8, "JACK", "We are going to be poor."), (19.2, "WILLIAM", "Stop. Everyone stop running."), (22.0, "WILLIAM", "We are doing this wrong. It is a routing problem."),
       (26.0, "EMMA", "Explain it in words a person uses.")], wide=-0.7, wh=1.5, wlens=26, wnames=["ChefByte"] + KG, ch=0.9)
 # 8. William's system
-A = stand({"ChefByte": (5.2, 4.9, So), "JackGim": (3.2, 3.2, E), "WilliamGim": (5.2, 3.0, So), "EmmaGim": (7.0, 3.2, W_), "Coinz": (2.6, 1.05, E, "sit", 0.22), "Astro": (7.8, 1.05, W_, "sit", 0.22)})
-A["JackGim"].go(6, 8, 2.8, 1.5, "walk").go(8.5, 10.5, 3.2, 3.2, "walk").go(14, 16, 2.8, 1.5, "walk").go(16.5, 18.5, 3.2, 3.2, "walk")
-A["EmmaGim"].go(7, 9, 7.4, 1.6, "walk").go(9.5, 11.5, 7.0, 3.2, "walk").go(15, 17, 7.4, 1.6, "walk")
-A["WilliamGim"].pose(1, "point"); A["ChefByte"].pose(19, "cheer").pose(21, "stand")
+A = stand({"ChefByte": (6.9, 2.9, So + 0.55), "JackGim": (3.0, 3.1, E), "WilliamGim": (5.0, 2.6, So), "EmmaGim": (8.3, 2.9, W_), "Coinz": (2.6, 1.05, E, "sit", 0.22), "Astro": (7.8, 1.05, W_, "sit", 0.22)})
+A["JackGim"].go(6.1, 7.9, 3.1, 1.6, "run").go(8.4, 10.3, 3.0, 3.1, "walk").go(13.8, 15.6, 3.1, 1.6, "run").go(16.3, 18.4, 3.0, 3.1, "walk")      # ep3 fix 12/24: loops off-beat from Emma
+A["EmmaGim"].go(7.4, 9.1, 8.5, 1.9, "walk").go(9.7, 11.6, 8.3, 2.9, "walk").go(15.3, 17.2, 8.5, 1.9, "walk")
+A["WilliamGim"].pose(0.8, "point").pose(3.0, "stand").pose(3.8, "point").pose(6.0, "stand").look(7.0, 11.0, 0.6).look(14.0, 17.0, -0.6).pose(19.2, "think")
+A["ChefByte"].look(11.0, 12.0, -0.5).hop(12.2, 0.12).pose(19.0, "cheer").pose(21.0, "stand")
 cover("system", 22, "DINER", "indoor", A, [(0.6, "WILLIAM", "Jack takes the left booths. Emma, the right."), (3.6, "WILLIAM", "I stand here and call the orders."),
       (6.4, "JACK", "So you stand still and we run."), (8.6, "WILLIAM", "Yes. That is the elegant part."), (12.0, "CHEF", "Huh. Nobody has dropped anything in a minute."),
-      (15.4, "EMMA", "One minute is our record."), (18.6, "CHEF", "Kid. You have a head for kitchens.")], wide=-pi / 2 + 0.3, wh=1.5, wlens=26, wnames=["ChefByte"] + KG, ch=0.9)
+      (15.4, "EMMA", "One minute is our record."), (18.6, "CHEF", "Kid. You have a head for kitchens.")], wide=-pi / 2 + 0.3, wh=1.5, wlens=26, wnames=["ChefByte"] + KG, ch=0.9,
+      plan=[(0, "W", dict(ang=-pi / 2 + 0.15, h=1.5, lens=26)), (3.4, "WilliamGim", dict(ang=-pi / 2 - 0.25, d=3.4, lens=45)), (6.2, ("JackGim", "WilliamGim"), dict(ang=-pi / 2 - 0.6, h=1.2, lens=35)),
+            (8.4, "W", dict(ang=-pi / 2 - 0.2, h=1.9, lens=24)), (11.8, "ChefByte", dict(ang=-pi / 2 + 0.55, d=3.3, lens=45, h=0.9)), (15.2, ("EmmaGim", "ChefByte"), dict(ang=-pi / 2 + 0.3, h=1.1, lens=35)),
+            (18.4, ("ChefByte", "WilliamGim"), dict(ang=-pi / 2 + 0.1, h=1.0, lens=38))])
 # 9. pay day
-A = stand({"Coinz": (4.2, 2.2, N), "JackGim": (3.6, 3.2, So), "WilliamGim": (4.4, 3.4, So), "EmmaGim": (5.2, 3.2, So), "ChefByte": (6.0, 4.6, So)})
+A = stand({"Coinz": (4.2, 2.2, N), "JackGim": (3.6, 3.2, So), "WilliamGim": (4.4, 3.4, So), "EmmaGim": (5.2, 3.2, So), "ChefByte": (6.6, 2.5, W_ + 0.6)})
 A["Coinz"].hop(1.5, 0.2); A["JackGim"].hop(7.5, 0.35).pose(7.8, "cheer").pose(10, "stand"); A["EmmaGim"].hop(8.0, 0.25)
 def a():
     for k, (x, y) in enumerate(((3.6, 3.2), (4.4, 3.4), (5.2, 3.2))):
@@ -258,9 +262,10 @@ cover("dayoff", 20, "TOWN", "dusk", A, [(0.6, "POPS", "Once a week the server sl
 # 12. setting up the festival at dusk
 A = {}; r_ = random.Random(4)
 for i, n in enumerate(FOLK[:18]):
-    x = -16 + i * 1.8; A[n] = Act(x, r_.choice((-3.2, 3.2)), N if i % 2 else So).go(1 + r_.uniform(0, 3), 6 + r_.uniform(0, 4), x + r_.uniform(-1, 1), r_.uniform(-1.5, 1.5), "walk").hop(12 + r_.uniform(0, 4), 0.25)
-A["Sprocket"] = Act(-6, 0, E).go(0, 6, 2, 0, "run").go(8, 13, -4, 1, "run").go(14, 19, 6, -1, "run")
-A["MayorPip"] = Act(0, -1.2, So, "stand", 0.4)
+    x = -16 + i * 1.8; tx = x + r_.uniform(-1, 1); tx = tx if abs(tx) > 2.4 else math.copysign(2.6, tx or 1)
+    A[n] = Act(x, r_.choice((-3.2, 3.2)), N if i % 2 else So).go(1 + r_.uniform(0, 3), 6 + r_.uniform(0, 4), tx, r_.uniform(-1.5, 1.5), "walk").hop(12 + r_.uniform(0, 4), r_.uniform(0.15, 0.32))
+A["Sprocket"] = Act(-6, 0.3, E).go(0, 6, -2.2, 1.9, "run").go(8, 13, -4, 1, "run").go(14, 19, 6, -1.9, "run")
+A["MayorPip"] = Act(0.3, -2.0, So).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand")    # ep3 fix 12/24: was inside the fountain
 cover("setup", 19, "TOWN", "dusk", A, [(2.0, "MAYOR", "Lanterns left! Bunting right! Confetti, wait for it!"), (7.0, "SPROCKET", "Which right? Your right or my right?"),
       (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: town_base(4.5))
 # 13. Dot and Jack at bedtime
@@ -315,7 +320,7 @@ cover("race_call", 18, "TOWN", "day", A, [(0.6, "MAYOR", "The Bolt Dash! From th
 A = {}; crowd(A, FOLK[:20], 20, (-14, 6, -3.8, -3.0), face=N, cheer_at=(3, 14, 26))
 racers = ["JackGim", "Astro", "Orbit", "Glorb", "Rocketeer"]
 for i, n in enumerate(racers):
-    A[n] = Act(-25, -1.6 + i * 0.6, E).go(2.0, 26 + i * 0.6, -1.6, -1.6 + i * 0.6, "run")
+    st_ = (0.0, 0.32, 0.12, 0.5, 0.22)[i]; A[n] = Act(-25 - 0.25 * (i % 2), -1.6 + i * 0.6, E + 0.1 * (i - 2)).pose(0.6 + 0.15 * i, "startle").pose(1.6 + st_, "stand").go(2.0 + st_, 26 + i * 0.6, -1.6, -1.6 + i * 0.6, "run")    # ep3 fix 12/24: staggered starts
 A["JackGim"] = Act(-25, -1.0, E).go(2.0, 8, -15, -1.0, "run").go(8, 13, -12, -1.6, "run").hop(13.2, 0.4).go(14, 27, -1.6, -1.0, "run")
 A["WilliamGim"] = Act(-25, 0.6, E).go(2.0, 6, -23, 0.6, "walk").face(6.2, E - 0.25).go(7, 26, -1.4, 1.4, "run").pose(26.6, "stand")
 A["EmmaGim"] = Act(-1.0, 2.4, So, "cheer")
