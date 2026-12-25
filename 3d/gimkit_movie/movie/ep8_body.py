@@ -4,6 +4,7 @@ import ep8_dld as dld
 SET_LIST = [("BACK", gs.backstage, (0, 0, 0)), ("MODES", g3.modes, (300, 0, 0)), ("DLD", dld.emberwall, (600, 0, 0))]
 GIMS = [gc.JACK_GIM, gc.WILL_GIM, gc.EMMA_GIM] + [g for g in gc.NAMED if g[0] in ("Sprocket", "CaptainFlag")] + [g for g in gc.NAMED2 if g[0] == "Glitch" or g[0].startswith("Fogged")]
 PETS = ["dagon", "axolotl", "finx"]
+S.render.resolution_x = 1920; S.render.resolution_y = 804; cam.data.sensor_fit = "HORIZONTAL"     # 2.39:1, the decision for all episodes
 # ==== SHOTS
 MD = SETS["MODES"][1]; BK = SETS["BACK"][1]
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FG = ["Fogged1", "Fogged2", "Fogged3", "Fogged4"]
@@ -72,7 +73,32 @@ def cscene(name, secs, setk, look, A, lines, segs, after=None):
     ST.cam_linear = True
     try: scene(name, secs, setk, look, A, lines, keys=cov(A, segs), after=after)
     finally: ST.cam_linear = False
+    _built(name, setk, A)
 KS = KG + ["Sprocket"]
+SHOTSET = []                                                    # (shot, set key, f0, f1, mode-map centre x or None) for every shot built
+def _built(name, setk, A):
+    if not ST.shots or ST.shots[-1][0] != name: return
+    zx = None
+    if setk == "MODES":                                         # the four mode maps share one set, 30 m apart: keep only the one this shot is on
+        xs = [a.path[0][1].x for a in A.values()]; mx = sum(xs) / len(xs); zx = min((0, 30, 60, 90), key=lambda c: abs(c - mx))
+    SHOTSET.append((name, setk, ST.shots[-1][1], ST.shots[-1][2], zx))
+def isolate_sets():
+    """Per-shot hide_render: only the shot's own set (and, on MODES, only its own mode map) renders, so no set shows in another's shots."""
+    roots = {k: SETS[k][0] for k in SETS}; desc = {}
+    for k, R in roots.items():
+        out = []; st = list(R.children)
+        while st: o = st.pop(); out.append(o); st.extend(o.children)
+        desc[k] = out
+    n = 0
+    for k, objs in desc.items():
+        for o in objs:
+            lx = (o.matrix_world.translation - roots[k].location).x if k == "MODES" else 0.0
+            prev = None
+            for name, sk, f0, f1, zx in SHOTSET:
+                hide = sk != k or (zx is not None and abs(lx - zx) > 15.0)
+                if hide != prev:
+                    o.hide_render = hide; o.keyframe_insert("hide_render", frame=f0); o.hide_viewport = hide; o.keyframe_insert("hide_viewport", frame=f0); prev = hide; n += 1
+    print("isolate_sets", len(SHOTSET), "shots", n, "keys", flush=True)
 
 # =================================================================== CHAPTER 15: GAME MODES, PART 1
 # 1. backstage: where Cog is (hand-off 7->8 held)
@@ -312,9 +338,39 @@ def dscene(name, secs, A, lines, keys, after):
     ST.cam_linear = True
     try: scene(name, secs, "DLD", "game", A, lines, keys=dease(keys), after=after)
     finally: ST.cam_linear = False
+    _built(name, "DLD", A)
 
+def dflap(windows, rate=3.4, amp=0.62, seed=3):
+    """Local wing-flap cycle for Dagon (the pet rig has no flap): wing chain rotated about the body's forward axis, per frame, on top of
+    the rig's keys, during the given flying windows [(t0, t1)]. The outer bones lag the inner ones (follow-through); downstroke is faster."""
+    arm = bpy.data.objects["Dagon"]; ac = arm.animation_data.action; ph0 = random.Random(seed).uniform(0, 6.28)
+    from mathutils import Quaternion
+    for side, sg in (("L", 1.0), ("R", -1.0)):
+        for j, (lag, k) in enumerate(((0.0, 1.0), (0.35, 0.7), (0.7, 0.5))):
+            bn = "Wing_%s%d" % (side, j + 1); pb = arm.pose.bones[bn]; dp = 'pose.bones["%s"].rotation_quaternion' % bn
+            fcs = [ac.fcurves.find(dp, index=i) for i in range(4)]
+            if any(fc is None for fc in fcs): continue
+            ax = (arm.data.bones[bn].matrix_local.to_3x3().inverted() @ Vector((1, 0, 0))).normalized()
+            for f in range(ST.f0, ST.f1 + 1):
+                t = (f - ST.f0) / 24.0; w = 0.0
+                for a0, a1 in windows:
+                    if a0 <= t <= a1: w = max(w, min(1.0, (t - a0) / 0.3, (a1 - t) / 0.3))
+                if w <= 0: continue
+                u = 2 * math.pi * rate * t + ph0 - lag * 2.0; c = math.sin(u); c = c if c > 0 else c * 1.25     # quicker, stronger downstroke
+                q0 = Quaternion([fc.evaluate(f) for fc in fcs]); q = q0 @ Quaternion(ax, sg * amp * k * w * c)
+                for i in range(4): fcs[i].keyframe_points.insert(f, q[i], options={"FAST"})
+            for fc in fcs: fc.update()
+def alive(a, t0, t1, seed, amp=1.0):
+    """A local idle layer for dialogue holds: weight shifts (small pitch/roll changes) and brief eye-led glances every ~1 s, never in unison."""
+    r = random.Random(seed); t = t0 + r.uniform(0.1, 0.5); busy = list(a.looks)
+    while t < t1 - 0.4:
+        a.tilt(t, r.uniform(-0.05, 0.09) * amp, r.uniform(-0.06, 0.06) * amp)
+        g0 = t + r.uniform(0.1, 0.4); g1 = g0 + r.uniform(0.4, 0.8)
+        if g1 < t1 and not any(l[0] - 0.2 < g1 and g0 < l[1] + 0.2 for l in busy): a.look(g0, g1, r.uniform(-0.35, 0.35) * amp, r.uniform(-0.12, 0.15) * amp)
+        t += r.uniform(0.8, 1.3)
+    a.tilt(t1, 0.0, 0.0)
 # 17. the climb starts (Emberwall: the first five ledges; the Virus speaks from the fog)
-A = {"JackGim": Act(DPF[0][0], 0, E, z=DPF[0][1]), "Dagon": Act(DPF[0][0] - 1.15, 0.35, E, "fly", z=DPF[0][1] + 0.8).go(1.4, 3.6, DPF[0][0] - 1.3, 0.4, "fly", z=DPF[0][1] + 0.95)}
+A = {"JackGim": Act(DPF[0][0], 0, E, z=DPF[0][1]), "Dagon": Act(DPF[0][0] - 1.15, 0.35, E, "fly", z=DPF[0][1] + 0.45).go(1.4, 3.6, DPF[0][0] - 1.3, 0.4, "fly", z=DPF[0][1] + 0.6)}
 J = A["JackGim"]
 J.look(1.0, 2.6, 0, -0.45).tilt(1.1, 0.12).tilt(2.6, -0.1).look(2.8, 4.4, 0, 0.4).tilt(4.5, 0.0)   # leans over to look down at the pit, rocks back to look up the wall
 djump(J, 5.0, *DPF[1]); djump(J, 6.9, *DPF[2]); djump(J, 8.6, *DPF[3]); djump(J, 10.2, *DPF[4], h=0.9, d=0.75, dbl=True)
@@ -324,10 +380,11 @@ J.go(16.4, 16.85, DPF[4][0] + 0.18, -0.12, "walk").pose(16.6, "angry").tilt(17.6
 djump(J, 23.4, *DPF[5])
 D = A["Dagon"]                                                  # Dagon trails him up the wall with its own timing, never in his silhouette
 for t, k in ((5.3, 1), (7.3, 2), (9.0, 3), (10.8, 4)): D.go(t, t + 0.9, DPF[k][0] - 1.1, 0.35, "fly", z=DPF[k][1] + 0.75 + 0.15 * (k % 2))
-D.face(12.6, 0.4).go(13.2, 14.6, DPF[4][0] - 1.0, 0.5, "fly", z=DPF[4][1] + 0.9).face(15.6, -0.3).pose(16.7, "scared").go(17.0, 18.2, DPF[4][0] - 1.3, 0.45, "fly", z=DPF[4][1] + 1.15).pose(19.5, "fly")
+D.face(12.6, 0.4).go(12.0, 14.6, DPF[4][0] - 1.05, 0.5, "fly", z=DPF[4][1] + 0.55).face(15.6, -0.3).pose(16.7, "scared").go(17.0, 18.2, DPF[4][0] - 1.2, 0.45, "fly", z=DPF[4][1] + 0.6).pose(19.5, "fly")
 D.go(23.8, 24.8, DPF[5][0] - 1.3, 0.35, "fly", z=DPF[5][1] + 1.2)
+alive(D, 11.4, 23.0, 172, 0.8)
 def a():
-    dlife(17, END(), 0.0, 0.35); energy_tag(A, "JackGim", [(0, 12), (5.0, 11), (6.9, 10), (8.6, 9), (10.2, 7), (23.4, 6)], END())
+    dflap([(0, END())]); dlife(17, END(), 0.0, 0.35); energy_tag(A, "JackGim", [(0, 12), (5.0, 11), (6.9, 10), (8.6, 9), (10.2, 7), (23.4, 6)], END())
     fogpix("DLD", (DPF[4][0], 2.2, DPF[4][1] + 1.0), 12.2, 22.0, 14, 0.9, 7)
     dfocus([(0, 4.6, 6, None), (4.63, 11.4, 7.5, None), (11.43, 19.0, 3.6, 2.8), (19.03, 26, 6, None)])
 X0, Z0 = DPF[0]; X4, Z4 = DPF[4]; X5, Z5 = DPF[5]
@@ -354,15 +411,16 @@ D.go(9.6, 10.8, X6 - 1.15, -0.2, "fly", z=Z6 + 0.5).pose(12.0, "happy").go(12.6,
 J.look(8.4, 10.4, 0.1, 0.15).tilt(9.0, 0.08).pose(10.6, "sad").tilt(10.8, 0.16).look(11.0, 12.4, 0.4, -0.3)   # "Even after all that": head drops, shame
 J.tilt(12.6, 0.05).face(12.3, W_ + 0.15).look(12.8, 15.6, 0, 0.1).pose(14.6, "happy").tilt(15.6, -0.06).hop(16.6, 0.18, 0.35)     # lifts, small grateful bounce on "Thanks, buddy"
 D.look(12.5, 15.5, 0, 0.2).hop(16.9, 0.12, 0.3)
+alive(J, 7.3, 10.5, 181, 0.8); alive(D, 7.3, 16.4, 182, 0.8)
 def a():
-    dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
+    dflap([(0, END())], rate=3.8); dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
     dfocus([(0, 6.6, 5.2, None), (6.63, 12.4, 3.9, 3.2), (12.43, 16.2, 3.0, 2.8), (16.23, 20, 7, None)])
 dscene("lava_slip", 20, A, [(1.4, "JACK", "Whoa! Whoa!"), (4.0, "JACK", "Dagon!"), (8.6, "JACK", "You came. Even after all that."), (12.6, "JACK", "Pets pick you. Not the other way round."),
        (16.4, "JACK", "Thanks, buddy.")],
-       cut([(0, (X6 - 1.9, -5.0, Z6 + 0.1), (X6 - 1.9, 0, Z6 + 0.0), 40), (2.9, (X6 - 1.4, -4.8, Z6 - 0.2), (X6 - 1.4, 0, Z6 - 0.3), 40),   # one medium side-on take: jump, cling, drop, catch, lift
+       cut([(0, (X6 - 1.9, -5.0, Z6 + 0.35), (X6 - 1.9, 0, Z6 + 0.3), 34), (2.9, (X6 - 1.4, -4.8, Z6 + 0.05), (X6 - 1.4, 0, Z6 + 0.0), 34),   # one medium side-on take: jump, cling, drop, catch, lift
             (4.1, (X6 - 1.3, -5.2, Z6 - 1.6), (X6 - 1.3, 0, Z6 - 1.6), 36), (6.6, (X6 - 0.7, -5.0, Z6 + 0.2), (X6 - 0.7, 0, Z6 + 0.3), 38), None,
             (6.63, (X6 + 0.5, -3.9, Z6 + 0.95), (X6 - 0.65, 0.0, Z6 + 0.62), 38), (12.4, (X6 + 0.4, -3.6, Z6 + 0.92), (X6 - 0.65, 0.0, Z6 + 0.62), 39), None,
-            (12.43, (X6 - 1.9, -3.0, Z6 + 0.8), (X6 - 0.2, 0, Z6 + 0.52), 45), (16.2, (X6 - 1.8, -2.8, Z6 + 0.78), (X6 - 0.2, 0, Z6 + 0.52), 46), None,
+            (12.43, (X6 - 2.0, -3.2, Z6 + 0.85), (X6 - 0.65, 0, Z6 + 0.62), 36), (16.2, (X6 - 1.9, -3.0, Z6 + 0.83), (X6 - 0.65, 0, Z6 + 0.62), 37), None,
             (16.23, (X6 - 0.4, -5.2, Z6 + 0.9), (X6 - 0.4, 0, Z6 + 0.7), 34), (20, (X6 + 0.4, -8.0, Z6 + 1.8), (X6 + 0.4, 0, Z6 + 1.4), 30)]), a)
 
 # 19. the top of summit 1: two jumps and a double jump onto the landing, the checkpoint lights, and nobody to tell (Dagon rests a ledge below, unseen by him)
@@ -375,8 +433,9 @@ J.face(7.3, W_ + 0.4).look(7.6, 11.8, 0, -0.55).tilt(7.8, 0.18).tilt(8.8, 0.24, 
 J.face(11.9, W_ + 1.0).face(12.5, So + 0.3).tilt(12.4, 0.0).pose(12.8, "sad").look(13.0, 15.2, -0.2, -0.3).tilt(14.0, 0.1, -0.04).look(15.6, 18, 0.25, -0.15).tilt(16.4, 0.05, 0.04)
 for t, k in ((1.3, 7), (2.9, 8)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25)
 D.go(4.4, 5.6, X8 + 0.1, 0.1, "fly", z=Z8 + 0.02).pose(5.7, "sit").face(5.8, So + 0.4).look(12.0, 18, 0.6, 0.5)   # perched on the ledge below, looking up at him
+alive(D, 6.0, 18.0, 192, 0.6)
 def a():
-    dlife(19, END(), 0.6, 0.8); energy_tag(A, "JackGim", [(0, 5), (1.0, 4), (2.6, 3), (4.3, 1)], END())
+    dflap([(0, 5.6)]); dlife(19, END(), 0.6, 0.8); energy_tag(A, "JackGim", [(0, 5), (1.0, 4), (2.6, 3), (4.3, 1)], END())
     glowk(DH["gate"], 0, 0.2); glowk(DH["gate"], 5.0, 0.2); glowk(DH["gate"], 5.25, 6.0); glowk(DH["gate"], 6.2, 2.5)
     dfocus([(0, 5.6, 8, None), (5.63, 7.3, 4.6, None), (7.33, 12.8, 3.9, 3.2), (12.83, 18, 12, None)])
 dscene("lava_top", 18, A, [(8.6, "JACK", "Lava Climb, clear. Nobody to tell."), (13.0, "JACK", "That is what I wanted, right? To do it alone.")],
@@ -453,3 +512,4 @@ for n in list(A):
 cscene("core_light", 18, "BACK", "backstage", A, [(4.6, "SPROCKET", "That light. That is the core."), (9.4, "WILLIAM", "It is right there."), (12.6, "EMMA", "Then let us go home.")],
        [(0, 4.2, ["WilliamGim", "EmmaGim", "Sprocket"], ("p", 0.2, 20.3, 1.0), 35), (4.2, 9.2, (-6, 30, 6.5), ("p", -3.5, 11.5, 0.6), 22), (9.2, 12.4, "WilliamGim", (pi / 2 + 0.7, 3.0, 0.5), 50),
         (12.4, 15, "EmmaGim", (pi / 2 + 0.1, 3.0, 0.5), 50), (15, 18, (-7, 31, 7.5), ("p", -2.5, 13.0, 0.6), 26)], after=lambda: (back(True, 4.0), stairs(4.0)))
+isolate_sets()
