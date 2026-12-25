@@ -182,7 +182,7 @@ def _area(c, name, loc, tgt, energy, col, size, T, keys=None):
     return o
 
 
-def _mat_smoke(name, col, emit_col, emit, alpha_edge=True):
+def _mat_smoke(name, col, emit_col, emit, alpha_edge=True, rim_only=False):
     """Soft matte smoke/dust: colour core, feathered to nothing at the silhouette."""
     import bpy
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links; b = nt.nodes["Principled BSDF"]; o = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"][0]
@@ -190,6 +190,7 @@ def _mat_smoke(name, col, emit_col, emit, alpha_edge=True):
     b.inputs["Emission Color"].default_value = (*emit_col, 1); b.inputs["Emission Strength"].default_value = emit
     if alpha_edge:
         lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5; mr = nt.nodes.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = 0.08; mr.inputs[2].default_value = 0.6
+        if rim_only: mr.inputs[1].default_value = 0.2; mr.inputs[2].default_value = 0.9; mr.inputs[3].default_value = 1.0; mr.inputs[4].default_value = 0.45   # clear in the middle, haze at the rim
         tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader"); L.new(lw.outputs["Facing"], mr.inputs[0]); L.new(mr.outputs[0], mx.inputs[0]); L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs["Surface"])
         if hasattr(m, "surface_render_method"): m.surface_render_method = "BLENDED"
     return m
@@ -271,7 +272,7 @@ def fx_T17_fogged(c, T):
         if ob is None or ob.type != "MESH": continue
         for i in range(len(ob.material_slots)): ob.material_slots[i].material = m
     sh = g.body_obj.copy(); sh.data = g.body_obj.data.copy(); sh.name = "FoggedShell"; c.S.collection.objects.link(sh); sh.parent = g.body_obj; sh.matrix_parent_inverse.identity()
-    sh.location = (0, 0, -0.02); sh.rotation_euler = (0, 0, 0); sh.scale = (1.1, 1.1, 1.08); sh.data.materials.clear(); sh.data.materials.append(_mat_smoke("FoggedHaze", (0.1, 0.07, 0.16), (0.4, 0.22, 0.7), 0.5)); sh.visible_shadow = False
+    sh.location = (0, 0, -0.02); sh.rotation_euler = (0, 0, 0); sh.scale = (1.1, 1.1, 1.08); sh.data.materials.clear(); sh.data.materials.append(_mat_smoke("FoggedHaze", (0.06, 0.045, 0.09), (0.35, 0.2, 0.6), 0.12, rim_only=True)); sh.visible_shadow = False
     _vis(c, sh, T)                                                   # a soft outer shell: the edge dissolves instead of ending
     import random; r = random.Random(17)                              # wisps drift across the face and clear as the eyes open
     _puffs(c, T, [(35.0 + r.uniform(-0.15, 0.1), r.uniform(-0.3, 0.3), r.uniform(0.25, 0.75), r.uniform(0.12, 0.2), [(0, 1.0, 0, 0.12 * (1 if i % 2 else -1), 0), (0.45, 0.8, 0, 0.0, 0.02), (0.7 + 0.04 * (i % 4), 0.0, 0, -0.25 * (1 if i % 2 else -1), 0.05)]) for i in range(10)]
