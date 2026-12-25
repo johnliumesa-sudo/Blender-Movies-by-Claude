@@ -69,7 +69,7 @@ def act_T01_school(T):
 
 # ================================================================== T02_lab_door: Jack's hand to the keypad; William checks behind
 def act_T02_lab_door(T):
-    J = Act(25.0, 3.3, N - 0.1, "stand").calm(0.4)
+    J = Act(25.0, 3.2, N - 0.1, "stand").calm(0.4)
     def keypad(P, t, k):                                          # weight onto the front foot as he reaches; a flinch when it beeps
         r = env(t, 0.35, T + 1, 0.55, 0.3, shaped=True); add(P, "Chest", 0, 0.1 * r, 0); add(P, "Spine", -0.05 * r, 0, -0.04 * r)
         fl = spring(t, 3.25, 1.0, 10, 5); add(P, "Spine", 0.03 * fl, 0, 0); add(P, "Head", 0.06 * fl, 0, 0)
@@ -394,7 +394,7 @@ def hair_pull(c, T, who):
         for n, arm, hb, t0, ph, a, b, mods in out:
             top = arm.matrix_world @ hb.tail; g = smooth((t - t0 + 0.25) / 1.0)                   # the hair goes a beat before the body
             fl = 0.012 * math.sin(t * 23 + ph) * g + 0.008 * math.sin(t * 37 + 2 * ph) * g + 0.01 * bell(t, 0.9, 1.3)   # first stir as the light grows
-            a.location = top; b.location = top + Vector((0.0, 0.07 * g + fl, 0.015 * g + 0.5 * fl))
+            a.location = top; b.location = top + Vector((0.0, 0.14 * g + 2 * fl, 0.03 * g + fl))
             a.keyframe_insert("location", frame=f); b.keyframe_insert("location", frame=f)
     for n, arm, hb, t0, ph, a, b, mods in out:
         for m in mods:
@@ -414,14 +414,16 @@ def act_T06_faces(T):
     J.do(recoil(-1.0, 0.6, 0.0, 0.0)).do(pulled(PULL_T0["Jack"], 0.8, 0.10, 0.0))
     Wl = Act(4.3, 2.0, N - 0.2, "stand").calm(0.25).look(0.0, 0.55, -0.1, 0.3).look(0.5, 1.15, 0.45, 0.05).look(1.1, T, 0.2, 0.25).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
     Wl.do(recoil(-1.0, 0.9, 0.0, -0.05)).do(pulled(PULL_T0["William"], 0.55, 0.04, 2.0))
-    Em = Act(5.78, 2.5, N + 0.2, "stand").calm(0.25).look(0.0, T, 0.1, 0.32).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
-    Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(PULL_T0["Emma"], 1.0, 0.16, 4.0))
-    def will_early(P, t, k):                                        # William is never still: he staggers back, an arm half up against the glare,
+    Em = Act(5.78, 2.5, N + 0.2, "stand").calm(0.25).look(0.0, 1.2, 0.25, 0.12).look(1.2, T, 0.1, 0.22).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
+    Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(PULL_T0["Emma"], 0.65, 0.16, 4.0))
+    def will_early(P, t, k):                                        # William is never still: he staggers back, the arm pulled in tight,
         u = smooth(t / 0.55); k["root"]["dy"] -= 0.07 * u                # then he turns to the others before the pull takes him
         add(P, "Thigh_R", 0.3 * bell(t, 0.0, 0.5), 0, 0); add(P, "Shin_R", -0.45 * bell(t, 0.0, 0.5), 0, 0)
-        sh = env(t, 0.05, 1.7, 0.25, 0.35, shaped=True); add(P, "UpperArm_L", 0.15 * sh, 0, -0.25 * sh); add(P, "ForeArm_L", 0, -0.3 * sh, 0)
+        sh = env(t, 0.05, 1.7, 0.25, 0.35, shaped=True); add(P, "UpperArm_L", -0.2 * sh, 0, 0); add(P, "ForeArm_L", 0, 0.5 * sh, 0)   # the arm pulled in, fist at the chest
         add(P, "Chest", 0, 0.25 * bell(t, 0.5, 1.3), 0); add(P, "Spine", 0.04 * math.sin(t * 5.0) * env(t, 0, 1.8, 0.2, 0.3), 0, 0)
         P["lift"] += 0.03                                             # he stands tallest of the three
+        tuck = 1.0 - smooth((t - PULL_T0["William"]) / 0.4)        # arms in to the body, fists at his sides, until the pull spreads them
+        add(P, "UpperArm_L", 0.12 * tuck, 0, -0.22 * tuck); add(P, "UpperArm_R", 0.12 * tuck, 0, 0.22 * tuck)
     Wl.do(will_early)
     def em_duck(P, t, k):                                           # Emma ducks lowest, knees bent, shoulders up
         d = env(t, -1, T + 1, 0.2, 0.2) * (0.8 + 0.2 * math.sin(t * 3.1))
