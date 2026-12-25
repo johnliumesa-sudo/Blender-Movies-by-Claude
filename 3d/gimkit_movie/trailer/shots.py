@@ -263,12 +263,12 @@ FLICKER = ((0, 120), (0.2, 120), (0.25, 15), (0.33, 90), (0.42, 5), (0.55, 60), 
 def S_(name, t0, t1, setup, act, look, cam, focus, f=8.0, fx=None, note=""): return dict(name=name, t0=t0, t1=t1, setup=setup, act=act, look=look, cam=cam, focus=focus, f=f, fx=fx, note=note)
 # name, start, end (seconds on the score: 100 bpm), set-up, performance, look, camera [(pos, target, lens) start, end], focus point or None, f-stop
 TRAILER = [
-    S_("T01_school", 0.0, 4.8, "SCHOOL", act_school, "t_dawn", [((-6.2, -19.5, 1.0), (0.4, -2.0, 3.4), 24), ((-3.6, -16.9, 1.45), (0.2, -2.0, 3.05), 24)], None, note="slow push past the notice board; three kids walk to school"),
+    S_("T01_school", 0.0, 4.8, "SCHOOL", act_school, "t_dawn", [((-3.6, -17.2, 1.0), (0.6, -6.0, 2.4), 24), ((-1.3, -13.6, 1.15), (0.7, -5.3, 1.95), 24)], None, note="slow push past the notice board; three kids walk to school"),
     S_("T02_lab_door", 4.8, 9.6, "HALL", act_lab_door, "t_lab", [((21.4, 0.55, 1.35), (24.3, 3.1, 1.12), 28), ((22.1, 0.95, 1.22), (24.4, 3.2, 1.15), 28)], (24.4, 2.8, 1.1), 4.0, note="creep along the lockers to the KEEP OUT door"),
-    S_("T03_button_face", 9.6, 12.0, "LAB", act_button, "t_lab", [((5.80, 5.28, 1.27), (4.80, 3.25, 1.12), 75), ((5.72, 5.12, 1.25), (4.87, 3.25, 1.12), 85)], (4.99, 3.36, 1.12), 4.0, note="push in on Jack, cyan LINK light, clock at 8:41"),
-    S_("T04_press", 12.0, 14.4, "LAB", act_press, "t_lab", [((6.25, 3.05, 1.40), (5.22, 3.75, 0.98), 50), ((5.98, 3.12, 1.24), (5.28, 3.76, 1.0), 55)], (5.30, 3.75, 1.02), 3.2, note="insert: the hand goes to the button"),
-    S_("T05_ring_wakes", 14.4, 16.8, "RING", act_ring, "t_lab", [((5.0, 0.45, 0.85), (5.0, 5.6, 1.35), 24), ((5.0, 0.95, 0.75), (5.0, 5.6, 1.45), 24)], (5.0, 2.9, 1.0), 5.6, ring_fx, "the ring ignites at 0.9 s; three silhouettes"),
-    S_("T06_faces", 16.8, 19.2, "RING", act_faces, "t_lab", [((5.15, 5.05, 1.35), (5.0, 2.4, 1.02), 32), ((5.05, 4.65, 1.30), (5.0, 2.4, 1.05), 28)], (5.0, 2.6, 1.05), 4.0, ring_on, "reverse: the light on their faces, then the pull"),
+    S_("T03_button_face", 9.6, 12.0, "LAB", act_button, "t_lab", [((5.62, 5.32, 1.34), (4.82, 3.25, 1.12), 75), ((5.55, 5.16, 1.25), (4.88, 3.25, 1.09), 74)], (4.99, 3.36, 1.12), 4.0, note="push in on Jack, cyan LINK light, clock at 8:41"),
+    S_("T04_press", 12.0, 14.4, "LAB", act_press, "t_lab", [((6.25, 3.05, 1.40), (5.22, 3.75, 0.98), 50), ((5.98, 3.12, 1.24), (5.28, 3.76, 1.0), 62)], (5.30, 3.75, 1.02), 3.2, note="insert: the hand goes to the button"),
+    S_("T05_ring_wakes", 14.4, 16.8, "RING", act_ring, "t_lab", [((5.0, 0.45, 0.85), (5.0, 5.6, 1.18), 22), ((5.0, 0.85, 0.78), (5.0, 5.6, 1.26), 22)], (5.0, 2.9, 1.0), 5.6, ring_fx, "the ring ignites at 0.9 s; three silhouettes"),
+    S_("T06_faces", 16.8, 19.2, "RING", act_faces, "t_lab", [((6.55, 4.85, 1.36), (4.85, 2.45, 1.0), 30), ((6.4, 4.6, 1.32), (4.9, 2.5, 1.02), 28)], (5.0, 2.6, 1.05), 4.0, ring_on, "reverse: the light on their faces, then the pull"),
     S_("T07_backstage", 19.2, 21.6, "BACK", act_backstage, "backstage", [((-0.9, 4.4, 0.45), (0.1, 16, 2.0), 21), ((-0.4, 4.0, 1.0), (0.1, 16, 1.9), 21)], None, note="they are gims now, tiny in an enormous prop store"),
     S_("T08_clock_out", 21.6, 24.0, "PLAZA", act_clock_out, "t_dusk", [((-5.7, -3.05, 0.7), (1.3, 3.1, 1.65), 24), ((-5.0, -2.9, 1.1), (1.7, 2.9, 1.75), 24)], (0.3, 5.0, 2.2), 8.0, note="the town at dusk, gims heading home, counter readable"),
     S_("T09_chase", 24.0, 26.4, "PLAZA", act_chase, "t_dusk", [((-3.2, -2.3, 0.42), (2.5, -1.7, 0.75), 28), ((-7.4, -2.5, 0.42), (-1.5, -1.8, 0.7), 28)], None, note="camera flies backwards; the three sprint at the lens"),
@@ -292,7 +292,7 @@ STILLS = {
 END = 1248                                                       # 52 s; frames after the last shot stay black for the title card
 # ---- performances (Animation): each trailer shot takes its actors from act_<shot>(T) in a perf_*.py file beside this one, and
 # an optional fx_<shot>(c, T) there runs after the shot is keyed. The stand-ins above stay for the concept stills.
-PERF = {"T01_school": "perf_school_hall", "T02_lab_door": "perf_school_hall", "T03_button_face": "perf_button", "T04_press": "perf_button", "T05_ring_wakes": "perf_ring", "T06_faces": "perf_ring", "T07_backstage": "perf_back_plaza", "T08_clock_out": "perf_back_plaza", "T09_chase": "perf_runs", "T15_dot_runs": "perf_runs", "T16_kids_run": "perf_runs", "T10_booth": "perf_diner", "T11_shakes": "perf_diner", "T12_arena": "perf_arena", "T14_dot_sees": "perf_night", "T17_fogged": "perf_night", "T18_stand": "perf_night", "T19_quiet": "perf_night"}
+PERF = {"T01_school": "perf_a", "T02_lab_door": "perf_a", "T03_button_face": "perf_a", "T04_press": "perf_a", "T05_ring_wakes": "perf_a", "T06_faces": "perf_a", "T07_backstage": "perf_back_plaza", "T08_clock_out": "perf_back_plaza", "T09_chase": "perf_runs", "T15_dot_runs": "perf_runs", "T16_kids_run": "perf_runs", "T10_booth": "perf_diner", "T11_shakes": "perf_diner", "T12_arena": "perf_arena", "T14_dot_sees": "perf_night", "T17_fogged": "perf_night", "T18_stand": "perf_night", "T19_quiet": "perf_night"}
 def _perf(shot):
     def act(T): import importlib; return getattr(importlib.import_module(PERF[shot]), "act_" + shot)(T)
     return act
