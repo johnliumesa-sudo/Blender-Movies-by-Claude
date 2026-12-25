@@ -452,22 +452,30 @@ A["JackGim"].go(1, 3, 2.6, 0.4, "run").hop(3, 0.6).tilt(3.8, 0.7).tilt((3.8) + 0
 cover("trip", 18, "TOWN", "day", A, [(0.4, "JACK", "Watch this. Speed boots plus a flip."), (6.0, "FLAG", "Showing off is a good way to fall off."), (10.4, "EMMA", "Are you okay?"),
       (12.2, "JACK", "Totally planned. Totally.")], wide=-0.5, wh=1.2, wlens=30, after=lambda: (town_base(), fog_show()))
 # 23. the last dinner  (temp-ep5 1224: six round the table on a 1.15 m circle, each facing in; was crowded, Emma inside Mama)
-def _ring(a_): return (2.4 + 1.15 * math.cos(a_), 3.4 + 1.15 * math.sin(a_), a_ + pi, "sit")
+DR = 1.3   # temp-ep5 1224 r3: ring 1.15 -> 1.3 so neighbours (60 deg apart) no longer touch
+def _ring(a_): return (2.4 + DR * math.cos(a_), 3.4 + DR * math.sin(a_), a_ + pi, "sit")
 A = {n: Act(*_ring(math.radians(d))) for n, d in (("Dot", 90), ("Pops", 30), ("WilliamGim", -30), ("JackGim", -90), ("EmmaGim", -150), ("Mama", 150))}
 _DIN = {"Dot": 90, "Pops": 30, "WilliamGim": -30, "JackGim": -90, "EmmaGim": -150, "Mama": 150}
-def _ots(n, t0, t1, sd):
-    """Over-the-shoulder single across the round table: low, eye-level with the seated speaker, slow push."""
-    a_ = math.radians(_DIN[n]); b_ = a_ + pi + sd * 0.38; hx, hy = 2.4 + 1.15 * math.cos(a_), 3.4 + 1.15 * math.sin(a_)
-    def cl(x, y): return (max(0.35, min(7.6, x)), max(0.35, min(5.6, y)))
-    p0 = cl(2.4 + 3.0 * math.cos(b_), 3.4 + 3.0 * math.sin(b_)) + (1.4,); p1 = cl(2.4 + 2.75 * math.cos(b_), 3.4 + 2.75 * math.sin(b_)) + (1.32,)   # high enough to look over the near shoulder
-    return dict(keys=[(t0 + 0.03, p0, (hx, hy, 0.4), 42), (t1, p1, (hx, hy, 0.4), 45)])
+def _ots(n, ang, r, z, t0, t1, l0=40, l1=43):
+    """temp-ep5 1224 r3: one line of action. Kids sit on the south half, the family on the north half; every camera stays EAST of the
+    kids-family axis (x > 2.4), so the family always reads screen-right and the kids screen-left. Camera on bearing ang (deg) from the table."""
+    a_ = math.radians(_DIN[n]); hx, hy = 2.4 + DR * math.cos(a_), 3.4 + DR * math.sin(a_); b_ = math.radians(ang)
+    p0 = (2.4 + (r + 0.25) * math.cos(b_), 3.4 + (r + 0.25) * math.sin(b_), z + 0.05); p1 = (2.4 + r * math.cos(b_), 3.4 + r * math.sin(b_), z)
+    return dict(keys=[(t0 + 0.03, p0, (hx, hy, 0.42), l0), (t1, p1, (hx, hy, 0.42), l1)])
 A["Pops"].tilt(0.8, 0.15).tilt(2.2, 0.0).tilt(19.4, 0.12).tilt(21.0, 0.0); A["Mama"].tilt(5.8, -0.1, 0.06).tilt(7.4, 0.0); A["Dot"].tilt(10.4, 0.18).tilt(13.0, 0.06)
 A["JackGim"].pose(14.2, "sad").tilt(14.4, 0.12).tilt(16.0, 0.0).pose(19.8, "sit"); A["EmmaGim"].tilt(16.0, 0.1, -0.06).tilt(17.6, 0.0)
 A["Dot"].look(8, 10.2, 0.5, -0.2); alive(A, 24, 33)
+def _din_light():
+    """temp-ep5 1224 r3: tame the hot back wall and corner lamp; key from the camera (east) side, warm low rim from the west."""
+    lights(HM["lights"][:1], 25); lights(HM["lights"][1:], 80); glowk(HM["lampobj"], 0, 0.7); [glowk(b_, 0, 0.35) for b_ in HM["bowls"]]
+    shotlight("HOME", (5.0, 2.9, 2.4), (2.4, 3.4, 0.4), 110, (1.0, 0.9, 0.78), 1.8); shotlight("HOME", (0.9, 3.0, 1.6), (2.4, 3.4, 0.5), 70, (1.0, 0.72, 0.45), 1.0)
 cover("dinner", 24, "HOME", "dusk", A, [(1.0, "POPS", "Eat. Heroes run on energy, and energy runs on soup."), (6.0, "MAMA", "When I was champion, I never left without a hot meal."),
       (10.6, "DOT", "Will you come back? After you go home?"), (14.4, "JACK", "Dot..."), (16.2, "EMMA", "We will visit. Somehow."), (19.6, "POPS", "The door is always open. That is how doors should be.")],
-      wide=-0.5, ch=0.85, after=lambda: (lights(HM["lights"], 150), shotlight("HOME", (2.4, 5.4, 2.0), (2.4, 3.4, 0.4), 220, (1.0, 0.8, 0.55), 1.5), [glowk(b_, 0, 0.35) for b_ in HM["bowls"]]),
-      plan=[(0, "K", dict(keys=[(0, (5.6, 0.9, 2.2), (2.4, 3.4, 0.35), 26), (5.8, (5.2, 1.2, 1.95), (2.4, 3.4, 0.35), 28)]))] + [(t_, "K", _ots(n_, t_, t1_, sd_)) for t_, t1_, n_, sd_ in ((5.8, 10.4, "Mama", 1), (10.4, 14.2, "Dot", -1), (14.2, 16.0, "JackGim", 1), (16.0, 19.4, "EmmaGim", -1), (19.4, 24, "Pops", 1))])
+      wide=-0.5, ch=0.85, after=_din_light,
+      plan=[(0, "K", dict(keys=[(0, (6.3, 2.3, 2.15), (2.2, 3.5, 0.35), 26), (5.8, (5.9, 2.6, 1.95), (2.2, 3.5, 0.35), 28)])),   # establishing from the east
+            (5.8, "K", _ots("Mama", -40, 2.6, 1.3, 5.8, 10.4)), (10.4, "K", _ots("Dot", -62, 2.55, 1.28, 10.4, 14.2)),        # family singles over the kids' shoulders (from the south-east)
+            (14.2, "K", _ots("JackGim", 52, 2.6, 1.3, 14.2, 16.0)), (16.0, "K", _ots("EmmaGim", 24, 2.7, 1.3, 16.0, 19.4)),   # kid singles over Pops' shoulder (from the north-east)
+            (19.4, "K", dict(keys=[(19.43, (6.1, 2.5, 2.0), (2.3, 3.45, 0.4), 30), (24, (5.6, 2.75, 1.85), (2.3, 3.45, 0.4), 34)]))])   # back to the wide, slow push: one table, one family
 # 24. Dot's gift
 A = {"Dot": Act(5.4, 4.0, W_).go(0.4, 3, 3.6, 3.0, "walk").face(3.2, W_), "JackGim": Act(2.6, 3.0, E)}
 A["Dot"].hop(12.8, 0.2); A["JackGim"].hop(14, 0.15)
@@ -480,12 +488,16 @@ A["Mama"] = Act(-6, 2.4, So); A["Pops"] = Act(-5, 2.4, So); A["Dot"] = Act(-5.6,
 scene("leave_town", 22, "TOWN", "dawn", A, [(1.0, "DOT", "Bye Jack! Bye William! Bye Emma!"), (5.4, "MAMA", "Come home grey and I will scrub you myself."), (10.6, "SPROCKET", "Gate is this way. Backstage. Keep up."),
       (15.6, "WILLIAM", "Inventory check. Boots. Shield. Map. Five energy."), (19.6, "EMMA", "And each other.")], view=-pi / 2 - 0.4, dist=10, after=lambda: (town_base(), fog_show()))
 # 26. the gate (hand-off 5->6)
-A = {"Sprocket": Act(1.8, -1.2, N).go(0, 5, 2.5, 7.75, "walk").face(5.2, So - 0.2)}                      # temp-ep5 1224: start past the low crates (kids walked through them)
-A.update({"JackGim": Act(0, -1.9, N), "WilliamGim": Act(1.1, -2.2, N), "EmmaGim": Act(-1.2, -2.05, N)}); group_go(A, KG, 0.6, 7.0, 0, 6.6, "walk", 1.4)      # temp-ep5 1224: wider spacing, no kid-to-kid touch
-for n in KG: A[n].face(7.2, N)
-A["EmmaGim"].go(15, 18, -1.65, 7.2, "walk"); A["JackGim"].go(15.3, 18.1, -0.25, 7.5, "walk"); A["WilliamGim"].go(15.5, 18.6, 1.15, 7.3, "walk")
-for n, t_, y_ in (("EmmaGim", 20.5, So + 0.3), ("JackGim", 21.0, So), ("WilliamGim", 21.6, So - 0.35)): A[n].face(t_, y_)     # temp-ep5 1224: turn one after another, not as a block
-A["WilliamGim"].pose(9.2, "scared").pose(10.6, "stand").hop(22.4, 0.05, 0.3); A["JackGim"].hop(12.2, 0.14, 0.35).tilt(12.8, 0.12).tilt(14.0, 0.0); A["EmmaGim"].tilt(11.6, 0.0, 0.1).tilt(13.0, 0.0, 0.0).hop(20.9, 0.06, 0.3)
+A = {"Sprocket": Act(1.8, -0.9, N).go(0, 5, 2.5, 7.75, "walk").face(5.2, So - 0.2)}                      # temp-ep5 1224: start past the low crates (kids walked through them)
+# temp-ep5 1224 r3: kids start clear of the low crate row (y -3, now behind the opening camera); each walks on its own timing to a loose
+# diagonal group (spread across the hold-2 eye-line so nobody hides anybody), then steps up to the line late, so the line-up hold is short.
+A.update({"JackGim": Act(0, -0.8, N), "WilliamGim": Act(1.05, -1.15, N), "EmmaGim": Act(-1.15, -1.0, N)})
+A["JackGim"].go(0.6, 6.7, 0.0, 6.2, "walk").face(7.0, N); A["WilliamGim"].go(0.95, 6.9, 0.8, 5.15, "walk").face(7.4, N + 0.1); A["EmmaGim"].go(1.3, 7.5, -0.8, 7.25, "walk").face(7.8, N - 0.08)
+A["EmmaGim"].go(17.3, 18.6, -1.65, 7.2, "walk"); A["JackGim"].go(17.7, 19.2, -0.25, 7.5, "walk"); A["WilliamGim"].go(18.0, 20.1, 1.15, 7.3, "walk")
+_GC = (-1.5, 2.4)   # final camera position: everyone turns to it, one after another
+for n, t_, (x_, y_) in (("EmmaGim", 19.6, (-1.65, 7.2)), ("JackGim", 20.3, (-0.25, 7.5)), ("WilliamGim", 21.2, (1.15, 7.3))): A[n].face(t_, math.atan2(_GC[1] - y_, _GC[0] - x_))
+A["WilliamGim"].pose(9.2, "scared").pose(10.6, "stand").hop(22.0, 0.05, 0.3); A["JackGim"].hop(12.2, 0.14, 0.35).tilt(12.8, 0.12).tilt(14.0, 0.0); A["EmmaGim"].tilt(11.6, 0.0, 0.1).tilt(13.0, 0.0, 0.0).hop(20.6, 0.06, 0.3)
+A["JackGim"].tilt(22.6, 0.14).tilt(23.4, 0.06); A["EmmaGim"].tilt(22.9, 0.1, -0.05); A["WilliamGim"].tilt(23.2, 0.12, 0.04)   # r3: lean toward the light, staggered: anticipation of the step through
 A["Sprocket"].tilt(1.0, 0.0).hop(12.6, 0.08, 0.3).tilt(13.0, 0.1).tilt(14.2, 0.0)
 def a():
     for i, d in enumerate(GT["door"]):
@@ -498,6 +510,6 @@ def a():
 alive(A, 24, 26)
 cover("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
       (17.2, "WILLIAM", "Statistically, we will be fine."), (19.8, "EMMA", "Did you calculate that?"), (21.6, "WILLIAM", "No.")],
-      plan=[(0, "K", dict(keys=[(0, (-3.8, -6.6, 1.6), (0.2, -1.2, 0.6), 28), (8, (-3.4, 1.8, 1.4), (0.0, 9.0, 1.2), 26)])),   # temp-ep5 1224: crane follow toward the gate (was a 180-degree whip over empty floor)
- (8.0, "K", dict(keys=[(8.03, (-4.6, 4.8, 1.3), (0.6, 8.6, 1.1), 21), (14.5, (-4.3, 5.1, 1.25), (0.6, 8.8, 1.1), 21)])),   # same side of the line as the opening (was a ~90-degree jump)
-            (14.5, "K", dict(keys=[(14.53, (0.3, 1.8, 1.0), (0.3, 7.4, 0.5), 32), (24, (0.3, 2.1, 1.0), (0.3, 7.4, 0.5), 32)]))], after=a)   # hand-off: lens 35->32, x +0.3 so all four fit
+      plan=[(0, "K", dict(keys=[(0, (-4.4, -2.6, 1.6), (0.2, 1.2, 0.2), 26), (8, (-3.4, 1.8, 1.4), (0.0, 9.0, 1.2), 26)])),   # r3: starts inside the crate row (crates behind camera, feet clear)   # temp-ep5 1224: crane follow toward the gate (was a 180-degree whip over empty floor)
+ (8.0, "K", dict(keys=[(8.03, (-4.6, 4.8, 1.3), (0.9, 8.0, 1.0), 26), (14.5, (-4.3, 5.1, 1.25), (0.9, 8.2, 1.0), 26)])),   # same side of the line as the opening (was a ~90-degree jump)
+            (14.5, "K", dict(keys=[(14.53, (-2.1, 1.5, 1.05), (0.15, 7.4, 0.55), 30), (24, (-1.5, 2.4, 1.0), (0.15, 7.4, 0.55), 32)]))], after=a)   # r3: stays on the opening's (x<0) side of the line; slow push   # hand-off: lens 35->32, x +0.3 so all four fit
