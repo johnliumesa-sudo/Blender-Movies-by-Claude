@@ -292,7 +292,7 @@ STILLS = {
 END = 1248                                                       # 52 s; frames after the last shot stay black for the title card
 # ---- performances (Animation): each trailer shot takes its actors from act_<shot>(T) in a perf_*.py file beside this one, and
 # an optional fx_<shot>(c, T) there runs after the shot is keyed. The stand-ins above stay for the concept stills.
-PERF = {"T01_school": "perf_school_hall", "T02_lab_door": "perf_school_hall", "T03_button_face": "perf_button", "T04_press": "perf_button", "T05_ring_wakes": "perf_ring", "T06_faces": "perf_ring", "T07_backstage": "perf_back_plaza", "T08_clock_out": "perf_back_plaza", "T09_chase": "perf_runs", "T15_dot_runs": "perf_runs", "T16_kids_run": "perf_runs", "T10_booth": "perf_diner", "T11_shakes": "perf_diner", "T12_arena": "perf_arena", "T14_dot_sees": "perf_night", "T17_fogged": "perf_night", "T18_stand": "perf_night", "T19_quiet": "perf_night"}
+PERF = {"T01_school": "perf_school_hall", "T02_lab_door": "perf_school_hall", "T03_button_face": "perf_button", "T04_press": "perf_button", "T05_ring_wakes": "perf_ring", "T06_faces": "perf_ring", "T07_backstage": "perf_back_plaza", "T08_clock_out": "perf_back_plaza", "T09_chase": "perf_runs", "T15_dot_runs": "perf_d", "T16_kids_run": "perf_d", "T10_booth": "perf_diner", "T11_shakes": "perf_diner", "T12_arena": "perf_arena", "T13_lamp_dies": "perf_d", "T14_dot_sees": "perf_d", "T17_fogged": "perf_d", "T18_stand": "perf_d", "T19_quiet": "perf_d"}
 def _perf(shot):
     def act(T): import importlib; return getattr(importlib.import_module(PERF[shot]), "act_" + shot)(T)
     return act
