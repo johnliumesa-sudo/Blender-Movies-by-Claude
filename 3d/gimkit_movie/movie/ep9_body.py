@@ -247,9 +247,9 @@ A["Sprocket"].face(1.4, So)
 def a(): core(); heart_fog(); room_fog()
 cscene("town_arrives", 24, "CORE", "void", A, [(1.0, "MAYOR", "Citizens of Gimtopia! Charge! Gently!"), (5.0, "DOT", "Jack! We followed the trail of burnt stuff!"), (9.0, "SLIME", "The loud ones called, and the swamp answers!"),
        (13.6, "EMMA", "Everybody came."), (16.0, "NANA", "Of course we did. Nobody goes alone."), (19.6, "QUIZ", "And I brought questions.")],
-       [(0, 5.0, "MayorPip", (pi / 2 + 0.3, 4.6, 1.3), 40), (5.0, 8.6, "Dot", (pi / 2 + 0.2, 3.6, 1.0), 45), (8.6, 12.4, "SlimeKing", ("p", 6.6, -2.8, 1.5), 40, 1.0),
-        (12.4, 13.4, (0, 4.5, 0.6), ("p", 0, -2.0, 4.6), 30), (13.4, 15.8, "EmmaGim", ("p", -1.0, 2.5, 2.3), 50, 0.7), (15.8, 19.3, "NanaGloop", ("p", 4.6, 5.6, 1.2), 50),
-        (19.3, 21.6, "QuizmasterQ", ("p", 6.6, 6.0, 1.3), 50), (21.6, 24, (0, 2.6, 0.6), ("p", 3.5, 9.6, 4.2), 24)], after=a)
+       [(0, 5.0, "MayorPip", (pi / 2 + 0.3, 4.6, 1.3), 40), (5.0, 8.6, "Dot", (pi / 2 + 0.2, 3.6, 0.8), 45, 0.38), (8.6, 12.4, "SlimeKing", ("p", 6.6, -2.8, 1.5), 40, 1.0),
+        (12.4, 13.4, (0, 4.5, 0.6), ("p", 0, -2.0, 4.6), 30), (13.4, 15.8, "EmmaGim", ("p", -1.0, 2.5, 2.3), 50, 0.7), (15.8, 19.3, "NanaGloop", ("p", 4.6, 5.6, 1.0), 45, 0.42),
+        (19.3, 21.6, "QuizmasterQ", ("p", 6.6, 6.0, 1.0), 45, 0.42), (21.6, 24, (0, 2.6, 0.6), ("p", 3.5, 9.6, 4.2), 24)], after=a)
 # 15. everyone answers at once
 A = team(TY, So); A["Golem"] = golem(GF, "sit"); A["Glitch"] = Act(COG_AT[0], COG_AT[1], -0.6, "scared"); A["Sprocket"] = Act(SPR_AT[0], SPR_AT[1], So).hop(8.1, 0.4).pose(8.4, "cheer"); town(A)
 for i, n in enumerate(TOWN_CAST): A[n].hop(8 + 0.07 * i, 0.4).pose(8.4, "cheer")
@@ -283,16 +283,20 @@ cscene("colour_back", 20, "CORE", "void", A, [(1.0, "DOT", "The lights! Everythi
 A = {"Sprocket": Act(SPR_AT[0], SPR_AT[1], 2.36), "Glitch": Act(COG_AT[0], COG_AT[1], -0.79, "scared").pose(6, "stand").tilt(6.4, -0.12).tilt(7.4, 0.0).hop(13.25, 0.3),
      "JackGim": Act(-2.0, 4.6, 2.4), "EmmaGim": Act(-0.8, 5.5, 2.4), "WilliamGim": Act(-0.5, 4.0, 2.4)}
 A["Sprocket"].tilt(0.4, 0.1).tilt(1.6, 0.0).tilt(11.2, -0.18).go(11.7, 12.9, -4.25, 7.25, "run").tilt(12.9, 0.12).tilt(13.5, 0.0).hop(13.05, 0.3).pose(14, "happy").pose(18, "cheer")
-A["Glitch"].pose(15.2, "happy")
+A["Glitch"].pose(15.2, "happy").face(13.7, -1.25); A["Sprocket"].face(13.45, 2.9)        # side by side, both opened a little to the lens
 for i, n in enumerate(("EmmaGim", "JackGim", "WilliamGim")): A[n].hop(13.4 + 0.3 * i, 0.25).pose(13.6 + 0.4 * i, "happy")
 A["EmmaGim"].face(17.0, 2.9); A["JackGim"].face(17.6, 1.9)
 A["Golem"] = golem(GF); town(A)
 A.update({"Finx": Act(1.0, 5.0, 2.6), "Dagon": Act(1.6, 3.8, 2.6, "fly", z=1.2), "Axolotl": Act(2.2, 4.8, 2.6)})
-def a(): core("clean"); recolour("Glitch", 4.0, (0.95, 0.6, 0.25), 2.0)
+def a():
+    core("clean"); recolour("Glitch", 4.0, (0.95, 0.6, 0.25), 2.0)
+    bits = bpy.data.objects.get("Glitch_glitch_bits")                         # the pixel cracks fall away as his colour returns (and stay gone for the rest of the film)
+    if bits:
+        for t_, v in ((0, 1.0), (4.0, 1.0), (5.2, 1.12), (6.2, 0.001)): keyv(bits, "scale", ST.fr(t_), (v,) * 3)
 cscene("cog_back", 22, "CORE", "void", A, [(1.0, "SPROCKET", "Cog? Are you in there?"), (6.4, "GLITCH", "Sprocket. You are late."), (9.0, "SPROCKET", "I am always late!"),
        (13.6, "GLITCH", "You still hum terribly."), (16.6, "SPROCKET", "That was you! You were the hummer!")],
-       [(0, 3.6, "Sprocket", ("p", -6.35, 8.55, 1.05), 40), (3.6, 6.2, "Glitch", ("p", -3.25, 5.45, 1.05), 40), (6.2, 8.8, "Glitch", ("p", -3.45, 5.75, 0.95), 50),
-        (8.8, 11.6, "Sprocket", ("p", -6.1, 8.35, 1.0), 50), (11.6, 15.6, (-4.5, 7.6, 0.55), ("p", -6.9, 4.9, 1.35), 32), (15.6, 20.4, (-4.6, 7.65, 0.55), ("p", -6.3, 5.6, 1.1), 42),
+       [(0, 3.6, "Sprocket", ("p", -6.98, 8.14, 1.1), 40), (3.6, 6.2, "Glitch", ("p", -3.66, 4.82, 1.1), 40), (6.2, 8.8, "Glitch", ("p", -3.85, 5.2, 1.0), 50),
+        (8.8, 11.6, "Sprocket", ("p", -6.75, 7.95, 1.05), 50), (11.6, 15.6, (-4.5, 7.6, 0.55), ("p", -6.9, 4.9, 1.35), 32), (15.6, 20.4, (-4.6, 7.65, 0.55), ("p", -6.3, 5.6, 1.1), 42),
         (20.4, 22, KG, ("p", -2.4, 7.6, 1.15), 35)], after=a)
 # 19. the Golem opens the ring
 A = team(); A["Golem"] = golem(GF).go(1, 5, GOLEM_RING[0], GOLEM_RING[1], "walk").face(5.2, W_ + 0.3).pose(6, "point").pose(11, "stand")
@@ -347,8 +351,9 @@ SEAT = gs.SEATS[5]
 bpy.context.view_layer.update()
 SCR = min(CL["screens"], key=lambda o: (o.matrix_world.translation - Vector((ORG["CLASS"][0] + SEAT[0], ORG["CLASS"][1] + SEAT[1], 0))).length) if CL["screens"] else None
 SP = (SCR.matrix_world.translation - Vector(ORG["CLASS"])) if SCR else Vector((SEAT[0], SEAT[1] + 0.3, 0.8))
-SX, SY = SEAT[0], SEAT[1] - 0.45
-A = {"Jack": Act(SX, SY, N, "sit"), "Emma": Act(SX - 2.0, SY, N + 0.3, "sit"), "William": Act(SX + 2.0, SY, N - 0.3, "sit")}
+SX, SY = SEAT[0], SEAT[1] - 0.02                        # ep9 fix: on the chair (was 0.45 behind it, so the chair back hid every face)
+A = {"Jack": Act(SX, SY, N, "sit"), "Emma": Act(SX - 2.0, SY, N - 0.35, "sit"), "William": Act(SX + 2.0, SY, N + 0.35, "sit")}      # the two neighbours half-turned toward Jack
+A["Emma"].face(7.5, N - 0.75).pose(11.8, "happy"); A["William"].face(7.9, N + 0.75).tilt(7.9, 0.1).tilt(9.0, 0.0).pose(12.4, "happy")         # they lean round to his screen, each on their own beat
 A["Dot"] = Act(SP.x, SP.y - 0.02, So, z=SP.z - 0.08).hop(9, 0.04).hop(10, 0.04).hop(11, 0.04)
 A["Jack"].look(6, 20, 0, -0.2)
 def a():
@@ -356,7 +361,7 @@ def a():
     for f in range(ST.f0, ST.f1 + 1): keyv(r, "scale", f, (0.14 * s0,) * 3)
 cscene("stinger", 20, "CLASS", "dawn_in", A, [(1.0, "EMMA", "Did that really happen?"), (3.6, "WILLIAM", "My calculator says yes."), (7.0, "JACK", "Guys. Guys, look at my screen."),
        (11.4, "DOT", "Hi Jack! It is a day off! Come visit!"), (15.6, "JACK", "...Same time next week?")],
-       [(0, 2.4, "Emma", ("p", SX - 3.2, SY + 1.9, 1.5), 45, 0.85), (2.4, 6.6, "William", ("p", SX + 3.2, SY + 1.9, 1.5), 45, 0.85), (6.6, 9.9, "Jack", ("p", SX + 1.2, SY + 1.9, 1.6), 50, 0.85),
+       [(0, 2.4, "Emma", ("p", SX - 1.1, SY + 1.65, 1.2), 45, 0.85), (2.4, 6.6, "William", ("p", SX + 1.1, SY + 1.65, 1.2), 45, 0.85), (6.6, 9.9, "Jack", ("p", SX + 0.95, SY + 1.6, 1.2), 50, 0.85),
         (9.9, 15.6, (SP.x, SP.y, SP.z), ("p", SP.x + 0.05, SP.y - 0.7, SP.z + 0.05), 45), (15.6, 20, (SX, SY + 0.05, 0.8), ("p", SX + 2.9, SY + 1.9, 1.4), 40)], after=a)
 # 25. end credits (the only credits in the movie besides the opening): Gimtopia waves goodbye by the open ring
 A = {}
@@ -370,5 +375,5 @@ def a():
     credit(size=0.075, lines=[("Directed by", 0.7), ("Aaron Liu", 1.2)], t0=14, t1=20, y=0.17)
     credit([("A fan film  -  not affiliated with Gimkit", 0.8)], 21, 26, size=0.075, y=0.15)
     credit([("The End", 1.6)], 27, 31.9, size=0.075, y=0.15)
-shot("end_credits", 32, "CORE", [(0, (0, 7.5, 1.9), (0, 19, 2.8), 30), (32, (0, 9.5, 2.0), (0, 19, 2.8), 30)], A, "void", [], after=a)
+shot("end_credits", 32, "CORE", [(0, (0.0, 13.0, 6.0), (0.8, 22.5, 2.4), 24), (32, (0.25, 13.8, 5.75), (0.8, 22.5, 2.4), 24)], A, "void", [], after=a)     # ep9 fix: a crane view over the heart, the whole cast and the ring in frame (was 14 m away and cut by the heart)
 S.render.resolution_y = 804                             # ep9: 2.39:1 (1920x804); cameras fit horizontally, so the frame is the old one cropped top and bottom
