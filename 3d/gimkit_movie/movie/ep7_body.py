@@ -18,7 +18,7 @@ def _chasm_fog():
     v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value = (0.55, 0.45, 0.75, 1); v.inputs["Density"].default_value = 0.55
     v.inputs["Emission Color"].default_value = (0.45, 0.3, 0.7, 1); v.inputs["Emission Strength"].default_value = 0.12
     v.inputs["Emission Strength"].default_value = 0.05
-    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.9; nz.inputs["Detail"].default_value = 4; mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs[1].default_value = 0.3; mp.inputs[2].default_value = 0.75; mp.inputs[3].default_value = 0.15; mp.inputs[4].default_value = 1.0
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.4; nz.inputs["Detail"].default_value = 6; nz.inputs["Distortion"].default_value = 0.8; mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs[1].default_value = 0.42; mp.inputs[2].default_value = 0.66; mp.inputs[3].default_value = 0.0; mp.inputs[4].default_value = 1.3
     nt.links.new(nz.outputs[0], mp.inputs[0])
     tc = nt.nodes.new("ShaderNodeTexCoord"); sz = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Generated"], sz.inputs[0])
     dep = nt.nodes.new("ShaderNodeMath"); dep.operation = "SUBTRACT"; dep.inputs[0].default_value = 1.0; nt.links.new(sz.outputs[2], dep.inputs[1])    # 0 at the top, 1 at the bottom
@@ -62,7 +62,11 @@ def _king_skin():
     d = N_.new("ShaderNodeMath"); d.operation = "SUBTRACT"; L_(sz.outputs[2], d.inputs[0]); L_(wv_.outputs[0], d.inputs[1])
     f = N_.new("ShaderNodeMath"); f.operation = "MULTIPLY"; f.use_clamp = True; f.inputs[1].default_value = 2.6; L_(d.outputs[0], f.inputs[0])
     ff = N_.new("ShaderNodeMath"); ff.operation = "MULTIPLY"; L_(f.outputs[0], ff.inputs[0]); L_(mk2.outputs[0], ff.inputs[1])
-    mx = N_.new("ShaderNodeMix"); mx.data_type = "RGBA"; L_(ff.outputs[0], mx.inputs["Factor"]); L_(at_.outputs["Color"], mx.inputs[6]); L_(hs.outputs["Color"], mx.inputs[7])
+    cured = N_.new("ShaderNodeMix"); cured.data_type = "RGBA"; L_(mk2.outputs[0], cured.inputs["Factor"]); L_(at_.outputs["Color"], cured.inputs[6]); L_(hs.outputs["Color"], cured.inputs[7])   # purple parts -> green
+    gm_ = N_.new("ShaderNodeMath"); gm_.operation = "SUBTRACT"; L_(sp.outputs[1], gm_.inputs[0]); L_(sp.outputs[2], gm_.inputs[1])
+    gm2 = N_.new("ShaderNodeMath"); gm2.operation = "MULTIPLY"; gm2.use_clamp = True; gm2.inputs[1].default_value = 5.0; L_(gm_.outputs[0], gm2.inputs[0])
+    fog_ = N_.new("ShaderNodeMix"); fog_.data_type = "RGBA"; L_(gm2.outputs[0], fog_.inputs["Factor"]); L_(at_.outputs["Color"], fog_.inputs[6]); fog_.inputs[7].default_value = (0.26, 0.07, 0.45, 1)  # green parts -> purple
+    mx = N_.new("ShaderNodeMix"); mx.data_type = "RGBA"; L_(f.outputs[0], mx.inputs["Factor"]); L_(fog_.outputs[2], mx.inputs[6]); L_(cured.outputs[2], mx.inputs[7])        # height-only gradient: one clean band
     L_(mx.outputs[2], b.inputs["Base Color"]); L_(mx.outputs[2], b.inputs["Emission Color"])
     ab = N_.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; L_(d.outputs[0], ab.inputs[0])
     bd = N_.new("ShaderNodeMath"); bd.operation = "MULTIPLY_ADD"; bd.use_clamp = True; bd.inputs[1].default_value = -3.5; bd.inputs[2].default_value = 1.0; L_(ab.outputs[0], bd.inputs[0])
@@ -321,11 +325,31 @@ scene("bridge_view", 18, "BRIDGE", "night", A, [(2.0, "JACK", "A bridge. Over...
              (15.0, (7.4, 1.4, 1.9), (0, 5.0, 0.3), 28)), after=bridge)
 # 14. the Slime King rises
 A = trio(0, 3.4, N, dx=1.1); A.update({"Finx": Act(-2.2, 3.2, N), "Dagon": Act(0, 2.2, N, "fly", z=0.8), "Axolotl": Act(2.2, 3.0, N)})
-A["SlimeKing"] = Act(0, 15.0, So, z=-3.0).fly(0.6, 2.2, 0, 15.0, -2.2).fly(2.2, 3.6, 0, 15.0, -0.9).fly(3.6, 4.4, 0, 15.0, zb(15.0) + 0.3).fly(4.4, 5.0, 0, 15.0, zb(15.0)).hop(8.4, 0.45, 0.6).pose(9.5, "cheer").pose(12.2, "stand")   # slow surfacing, surge, overshoot, settle
+A["SlimeKing"] = Act(0, 15.0, So, z=zb(15.0)).hop(8.4, 0.45, 0.6).pose(9.5, "cheer").pose(12.2, "stand")
+def _rise():
+    """Slime comes up between the planks out of the fog: a wide puddle that swells, stretches tall, overshoots, squashes and settles."""
+    r_ = GIM["SlimeKing"]["root"]
+    for t_, sc in ((0.0, (0.01, 0.01, 0.01)), (0.55, (0.01, 0.01, 0.01)), (0.6, (1.35, 1.35, 0.05)), (1.9, (1.25, 1.25, 0.28)), (3.1, (1.0, 1.0, 0.82)),
+                   (3.9, (0.86, 0.86, 1.22)), (4.5, (1.1, 1.1, 0.86)), (5.0, (0.97, 0.97, 1.04)), (5.5, (1.0, 1.0, 1.0))): at(r_, "scale", t_, sc)
+    m = bpy.data.materials.new("ep7_plume"); m.use_nodes = True; nt = m.node_tree
+    for n_ in list(nt.nodes):
+        if n_.type == "BSDF_PRINCIPLED": nt.nodes.remove(n_)
+    v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value = (0.6, 0.45, 0.85, 1); v.inputs["Emission Color"].default_value = (0.5, 0.25, 0.8, 1); v.inputs["Emission Strength"].default_value = 0.25
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 6; nz.inputs["Distortion"].default_value = 0.6
+    mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs[1].default_value = 0.42; mp.inputs[2].default_value = 0.68; nt.links.new(nz.outputs[0], mp.inputs[0])
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sz = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Generated"], sz.inputs[0])
+    up = nt.nodes.new("ShaderNodeMath"); up.operation = "SUBTRACT"; up.inputs[0].default_value = 1.0; nt.links.new(sz.outputs[2], up.inputs[1])
+    dn = nt.nodes.new("ShaderNodeMath"); dn.operation = "MULTIPLY"; nt.links.new(mp.outputs[0], dn.inputs[0]); nt.links.new(up.outputs[0], dn.inputs[1])
+    k_ = nt.nodes.new("ShaderNodeMath"); k_.operation = "MULTIPLY"; nt.links.new(dn.outputs[0], k_.inputs[0]); nt.links.new(k_.outputs[0], v.inputs["Density"])
+    out = next(n_ for n_ in nt.nodes if n_.type == "OUTPUT_MATERIAL"); nt.links.new(v.outputs[0], out.inputs["Volume"])
+    o = g3.prim("sphere", (1.9, 1.6, 1.6), (0, 15.0, -0.6), m, SETS["BRIDGE"][0], segs=24); o.data.materials[0] = m; o.visible_shadow = False
+    for t_, d_, zz in ((0.0, 0.0, -1.6), (0.3, 1.3, -1.2), (3.2, 1.6, -0.3), (6.0, 0.7, 0.2), (10.0, 0.25, 0.5), (13.9, 0.1, 0.6)):
+        k_.inputs[1].default_value = d_; k_.inputs[1].keyframe_insert("default_value", frame=ST.fr(t_)); at(o, "location", t_, (0, 15.0, zz))
+    appear(o, 0.0, 13.9)   # slow surfacing, surge, overshoot, settle
 for n, t, back in (("JackGim", 3.7, 0.35), ("WilliamGim", 4.05, 0.25), ("EmmaGim", 4.45, 0.4)):            # each flinches on their own beat and gives ground
     x0 = A[n].path[0][1].x; A[n].pose(t, "scared").fly(t, t + 0.5, x0 + (0.1 if x0 > 0 else -0.1), 3.4 - back, 0)
 A["Finx"].pose(3.3, "scared").fly(3.3, 3.7, -2.35, 2.8, 0); A["Axolotl"].pose(4.8, "scared"); A["Dagon"].fly(4.0, 4.5, 0, 1.9, 1.15)
-def a(): bridge(); fogpix("BRIDGE", (0, 15, 2.0), 0, 999, 18, 1.2); king_mood()
+def a(): bridge(); fogpix("BRIDGE", (0, 15, 0.6), 0, 999, 18, 1.2, leave_at=1.0); king_mood(); _rise()
 scene("king_rises", 14, "BRIDGE", "night", A, [(9.6, "SLIME", "WHO CROSSES THE KING'S BRIDGE?")],
       keys=K(14, (0, (2.4, 1.0, 1.3), (0, 15, -0.1), 35, (2.2, 1.35, 1.25), (0, 15, 0.1)),
              (5.0, (-0.4, 11.4, -0.1), (0, 15, 0.8), 28),
@@ -438,7 +462,7 @@ scene("crown", 22, "BRIDGE", "night", A, [(1.0, "EMMA", "Finx! The crown! Go!"),
              (12.6, (1.75, 4.9, 0.8), (1.2, 3.6, 0.5), 35),
              (16.6, (-4.6, 0.8, 2.4), (0, 5.2, 0.6), 28)), after=a)
 # 23. Axolotl heals the crack
-A = face_off(6.4); A["Finx"] = Act(-2.4, 3.3, E, "sit"); A["Axolotl"].go(1, 5, 0.55, 4.95, "walk").face(5.2, N + 0.3).pose(6, "happy")
+A = face_off(6.4); A["Finx"] = Act(-2.4, 3.3, E, "sit"); A["Axolotl"].go(1, 2.6, 2.5, 4.55, "walk").go(2.6, 5, 0.55, 4.95, "walk").face(5.2, N + 0.3).pose(6, "happy")    # round William's far side
 A["JackGim"].pose(15.7, "cheer").hop(15.9, 0.3).look(17.4, 18.6, -0.6, 0.05); A["EmmaGim"].pose(16.3, "happy").hop(16.5, 0.2).look(16.9, 18.2, 0.5, 0.0).hop(18.9, 0.12)
 A["WilliamGim"].face(16.0, N + 0.3).pose(16.9, "happy").look(17.8, 19.4, 0.35, 0.2); A["Axolotl"].pose(16.2, "cheer").hop(16.6, 0.12)
 A["SlimeKing"].pose(0, "scared").pose(12, "stand")
