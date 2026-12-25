@@ -58,12 +58,43 @@ def bench_bounce(t0, h=0.06, d=0.22):
 
 
 # ---- T10_booth: diner booth, everyone jumps. The punchline lands on Dot; the laugh ripples Dot -> Emma -> Jack -> William.
-HIT10 = 0.50                                                     # Jack's bounce lands on the bench and the table jolts
+HIT10 = 0.50                                                     # Jack slams the table: wind-up, hit, recoil; the shakes jump
+def slam(th, amp=1.0):
+    """A body slam onto the table at th: wind-up (rise and lean back), a fast drop forward onto the edge, a squash on contact,
+    then a recoil that springs back past upright and settles."""
+    def fn(D, t, k):
+        a = 0.28
+        if th - a <= t < th:                                     # anticipation: up and back, accessories trail
+            u = ease((t - th + a) / a); D["fwd"] -= 0.22 * amp * u; D["sq"] -= 0.09 * amp * u; D["root"]["dz"] += 0.03 * amp * u; D["acc_p"] -= 0.15 * amp * u
+        elif th <= t < th + 0.07:                                # the hit: two frames forward, hard
+            u = (t - th) / 0.07; D["fwd"] += amp * (-0.22 + 0.62 * u); D["sq"] += 0.2 * amp * u; D["acc_p"] += 0.2 * amp * u
+        elif t >= th + 0.07:                                     # contact squash, then recoil back past upright and settle
+            v = t - th - 0.07; D["fwd"] += amp * 0.40 * math.exp(-v * 7) * math.cos(v * 14); D["sq"] += 0.2 * amp * math.exp(-v * 11)
+            D["acc_p"] += 0.2 * amp * math.exp(-v * 6) * math.cos(v * 14 - 0.8)
+    return fn
+
+
+def faces(*seq):
+    """Expression track: (time, expr) pairs, each holding until the next. Gives each laugher a face of their own."""
+    def fn(D, t, k):
+        e = None
+        for t0, ex in seq:
+            if t >= t0: e = ex
+        if e: D["expr"] = e
+    return fn
+
+
 def act_T10_booth(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)).do(bench_bounce(HIT10 - 0.06, 0.07, 0.2)),
-            "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
-            "JackGim": Act(4.27, 1.08, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)).do(clamp_fwd(0.26)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.18))),
-            "WilliamGim": Act(6.12, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.76, 0.018, 0.2)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.62, 0.8, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42))
+                   .do(bench_bounce(HIT10 + 0.04, 0.07, 0.2)).do(faces((0.0, "neutral"), (HIT10 + 0.02, "wide"), (0.62, "happy"))),
+            "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.80, 0.6, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5))
+                   .do(faces((0.0, "happy"), (HIT10 + 0.05, "wide"), (0.78, "wink"))),
+            "JackGim": Act(4.27, 1.08, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(-0.3, 0.9, 0.8, 4.2, 0.4, 1.1, 2.3, fold=0.36))
+                   .do(slam(HIT10, 1.0)).do(clamp_fwd(0.40)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.2)))
+                   .do(faces((0.0, "happy"), (HIT10 - 0.28, "sleepy"), (HIT10 + 0.25, "happy"))),
+            "WilliamGim": Act(6.12, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.95, 0.6, 0.6, 5.8, 1.6, 0.7, 0.6, fold=0.6))
+                   .do(bench_bounce(HIT10 + 0.10, 0.03, 0.2)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))
+                   .do(faces((0.0, "neutral"), (HIT10 + 0.03, "wide"), (0.95, "happy")))}   # startled, then the laugh catches him last, thrown back
 
 
 # ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
@@ -191,7 +222,8 @@ def _diner_lights(c, tag):
 
 
 def fx_T10_booth(c, T):
-    _blur(c); _shakes_jump(c, HIT10, [(0.09, 0.00, 0.22), (0.08, 0.05, -0.18), (0.10, 0.025, 0.24)], {0: (-0.12, 0.2), 1: (0.12, 0.24), 2: (0.0, 0.3)}); _diner_lights(c, "T10")
+    _blur(c); _shakes_jump(c, HIT10, [(0.14, 0.00, 0.22), (0.12, 0.03, -0.18), (0.15, 0.015, 0.24)], {0: (-0.12, 0.2), 1: (0.12, 0.24), 2: (0.0, 0.3)}); _diner_lights(c, "T10")
+    _aimed(c, "T10_TablePool", "SPOT", (5.3, 0.75, 2.4), (5.3, 0.75, 0.75), 220, (1.0, 0.86, 0.62), 0.15, 38)   # warm pool on the tabletop: lifts it off the white tiles
 
 
 def fx_T11_shakes(c, T):
@@ -225,13 +257,14 @@ def _follow_cam(c, cam, f0, f1):
     cd.dof.use_dof = True; cd.dof.focus_object = root; cd.dof.aperture_fstop = 5.6
 
 
-def _push_cam(cam, O, keys, f0, f1):
+def _push_cam(cam, O, keys, f0, f1, jolt=None):
     """Forward-only push keyed on every frame: still on the cut, eases in, eases out on the last frame, held on the handles
     (the stock two keys sit 12 frames outside the cut, so on screen they played as a drift that seemed to back out)."""
     from mathutils import Vector
     (p0, q0, l0), (p1, q1, l1) = keys[0], keys[-1]; O = Vector(O); cam.animation_data_clear(); cam.data.animation_data_clear(); prev = None
     for f in range(f0 - 12, f1 + 13):
         u = life.ease((min(f1, max(f0, f)) - f0) / max(1, f1 - f0)); p = O + Vector(p0).lerp(Vector(p1), u); q = O + Vector(q0).lerp(Vector(q1), u)
+        if jolt is not None and f >= jolt: v = (f - jolt) / 24.0; p = p + Vector((0, 0, -0.025 * math.exp(-v * 14) * math.cos(v * 55)))   # the hit shakes the frame
         cam.location = p; e = (q - p).to_track_quat("-Z", "Y").to_euler("XYZ", prev) if prev else (q - p).to_track_quat("-Z", "Y").to_euler("XYZ"); prev = e; cam.rotation_euler = e
         cam.data.lens = l0 + (l1 - l0) * u
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f); cam.data.keyframe_insert("lens", frame=f)
@@ -246,7 +279,7 @@ def _patch_camera(c):
         def wrapped(cc, name, O, keys, f0, f1, focus, fstop, _f=f):
             o = _f(cc, name, O, keys, f0, f1, focus, fstop)
             if name == "T12_arena": _follow_cam(cc, o, f0, f1)
-            elif name in ("T10_booth", "T11_shakes"): _push_cam(o, O, keys, f0, f1)
+            elif name in ("T10_booth", "T11_shakes"): _push_cam(o, O, keys, f0, f1, f0 + round(HIT10 * 24) if name == "T10_booth" else None)
             return o
         wrapped._c_wrapped = True; m.camera = wrapped
 
