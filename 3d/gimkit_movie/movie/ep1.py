@@ -350,6 +350,7 @@ A = {"Jack": Act(1.5, 3.3, W_, "lean").pose(0.5, "stand").face(1, E).go(7.5, 10.
      "Tyler": Act(11.4, 3.8, W_, "sneak", z=0.45).go(10.5, 11.8, 10.6, 3.8, "sneak").pose(12.0, "cheer").pose(15.5, "startle").pose(17, "scared")}
 def a():
     lab_night(4.0); glowk(LB["ring_glow"], 0, 4.0); glowk(LB["ring_glow"], 13.4, 4.0); glowk(LB["ring_glow"], 16, 12.0); glowk(LB["ring_glow"], 24, 12.0)
+    ec.reach_ik(HUM["Jack"]["root"], "ForeArm_R", LB["button"], ST.fr(12.95), ST.fr(13.25), ST.fr(13.6), ST.fr(13.95))      # his hand lands on the button
     glowk(LB["button"], 0, 2.5); glowk(LB["button"], 13.2, 2.5); glowk(LB["button"], 13.4, 25); glowk(LB["button"], 24, 25)
     at(LB["spin"], "rotation_euler", 0, (0, 6.0, 0)); at(LB["spin"], "rotation_euler", 13.4, (0, 10.5, 0)); at(LB["spin"], "rotation_euler", 24, (0, 60, 0))
     P = LB["portal"]; keyv(P, "scale", 1, (0, 0, 0)); at(P, "scale", 16, (0, 0, 0)); at(P, "scale", 22, (1, 1, 1)); glowk(P, 16, 0.5); glowk(P, 24, 3.0)

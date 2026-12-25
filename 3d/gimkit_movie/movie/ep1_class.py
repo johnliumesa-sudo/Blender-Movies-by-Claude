@@ -164,7 +164,7 @@ def pose2(name, t, ph=0.0, ty=1.0):
             if b in _LEGS or b == "lift" or not isinstance(v, tuple) or b not in r: continue
             p[b] = tuple(r[b][i] + (v[i] - r[b][i]) * AMP for i in range(3))
     return p
-SHIN = -1.2; FOOT = 0.25; SEAT_LIFT = 0.30    # kids sat with their hips far below the chair seat (feet 15-18 cm under the floor): raise the seated hips onto the seat, shins a little forward
+SHIN = -1.2; FOOT = 0.6; SEAT_LIFT = 0.27    # kids sat with their hips far below the chair seat (feet 15-18 cm under the floor): raise the seated hips onto the seat, shins a little forward
 _pose2a = pose2
 def pose3(name, t, ph=0.0, ty=1.0):
     p = _pose2a(name, t, ph, ty)
@@ -210,3 +210,16 @@ def portal_swirl(o, f0, f1):
     for c in fc:
         if "swirl_phase" in c.data_path:
             for kp in c.keyframe_points: kp.interpolation = "LINEAR"
+
+
+def reach_ik(arm, bone, target, f_in, f_hold, f_out, f_end, lift=0.03):
+    """Aim a reach at a real object: an IK constraint (chain 2: forearm + upper arm) on `bone`, its target an empty on
+    `target`'s top, influence keyed 0 -> 1 (hand arrives), held, -> 0 (recoil). The keyed pose still drives everything else."""
+    import bpy
+    from mathutils import Vector
+    e = bpy.data.objects.new("ReachTarget_" + arm.name, None); bpy.context.scene.collection.objects.link(e)
+    w = target.matrix_world; bb = [w @ Vector(c) for c in target.bound_box]
+    e.location = (sum(v.x for v in bb) / 8, sum(v.y for v in bb) / 8, max(v.z for v in bb) + lift)
+    pb = arm.pose.bones[bone]; c = pb.constraints.new("IK"); c.name = "ReachIK"; c.target = e; c.chain_count = 2; c.use_tail = True
+    for f, v in ((1, 0.0), (f_in, 0.0), (f_hold, 1.0), (f_out, 1.0), (f_end, 0.0)): c.influence = v; c.keyframe_insert("influence", frame=f)
+    return e
