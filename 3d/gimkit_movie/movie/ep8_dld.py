@@ -69,8 +69,9 @@ def emberwall(O):
         prim("sphere", (s, s, s * 0.4), (x, y, PIT_Z + 0.05), stone_dk, R, segs=7)
     H["lights"].append(point(R, (9, -1.0, PIT_Z + 1.2), 2600, (1.0, 0.4, 0.1), 3.0))       # warm under-light from the pit
     H["lights"].append(area(R, (2, -9, 14), 10, 650, (0.85, 0.85, 1.0), rot=(math.radians(55), 0, math.radians(-15))))  # soft key, cool, high front-left
-    for x in (0, 9, 18):                                                                                                   # cool rim strips between wall and ledges, raking forward
-        H["lights"].append(area(R, (x + 2, 1.9, 11.5), 7, 2200, (0.6, 0.75, 1.0), rot=(math.radians(-38), 0, 0)))
+    for x, z in PF:                                                                                                        # a cool rim light behind every ledge, raking forward over the player
+        H["lights"].append(area(R, (x, 1.7, z + 2.0), 2.2, 420, (0.6, 0.75, 1.0), rot=(math.radians(-50), 0, 0)))
+    H["lights"].append(point(R, (PF[9][0] - 1.6, -1.0, PF[9][1] - 1.1), 140, (1.0, 0.45, 0.15), 0.3))                     # warm lava bounce up onto the summit edge
     # ember sparks (positions animated per shot) and purple fog voxels rising from the pit
     for k in range(18): H["embers"].append(prim("sphere", (0.035,) * 3, (rng.uniform(-3, 24), rng.uniform(-1.5, 1.5), PIT_Z), glow((1.0, 0.55, 0.15), 14), R, segs=6))
     for k in range(26): H["fog"].append(prim("cube", (0.09,) * 3, (rng.uniform(-6, 26), rng.uniform(0.9, 2.8), PIT_Z + rng.uniform(0.2, 1.6)), glow((0.55, 0.15, 0.9), 5), R))

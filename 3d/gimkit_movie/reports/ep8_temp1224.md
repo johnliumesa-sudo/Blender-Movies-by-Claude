@@ -1,0 +1,67 @@
+# Episode 8: temporary worker run, Thu 24 Dec (WIP)
+
+Branch `temp-ep8`, base `gimkit-movie` @ c330c40. Built with bpy 4.5 (`gk_ep.py 8 ... --only lava_climb,lava_slip,lava_top`).
+Check strips are in `reports/ep8_temp1224/`. Each tile is one frame and tiles are 0.5 s apart.
+
+## What I picked and why
+`ep8_body.py` is still the v2 cut. It runs Tag Zone, Flag Field, Lava Climb and Snow Scrap, and none of those is a real Gimkit mode,
+which is the director's fault 3. The v3 script (`script_v3/voice_script_ep8.md`) replaces the whole episode with one real mode,
+Don't Look Down. Rebuilding all 9 minutes to v3 was not possible tonight, so I restaged the three shots that already play as a solo
+climb as the real mode:
+
+| shot | time in ep | before | after |
+|---|---|---|---|
+| `lava_climb` (26 s) | 5:34 | 3D platforms floating in a sine pattern over a lava square, with the other three mode maps 30 m away in the same set (fault 5) | Side-on Don't Look Down climb, summit 1 "Emberwall Ascent" (medieval). Ledges are bracketed into a castle wall, he jumps ledge to ledge, uses one double jump, and an energy number over his head goes down one per jump (two for the double jump). A height-meter rail is on the left. |
+| `lava_slip` (20 s) | 6:00 | A hop, then he sinks into a platform | A short jump: he hits the lip, clings, scrabbles, drops, and Dagon dives under him and lifts him onto the ledge. Then the talk, and he turns to Dagon for "Thanks, buddy". |
+| `lava_top` (18 s) | 6:20 | Three hops and a static wide | Two jumps and a double jump onto the summit landing, where the checkpoint arch lights. Half a second of triumph, then he turns, leans over and looks back down the drop, and turns front for "to do it alone". Dagon rests on the ledge below, unseen by him. The closing wide pulls back. |
+
+The new set is far away at (600, 0, 0), so no other set can appear in these shots. The ember pit under the climb is the Virus's
+addition: v3 says every cruelty is the film's own invention, never a real feature.
+
+## Files
+- **New:** `movie/ep8_dld.py`, the Emberwall Ascent set. It contains the coursed block wall, the ledges on iron brackets with
+  plank tops, torches with point lights, banners, foreground chains, the summit arch, the ember pit, a rim light per ledge, the
+  height meter, ember sparks and fog voxels.
+- **Changed:** `movie/ep8_body.py` (episode 8 only):
+  - `SET_LIST` gains `("DLD", dld.emberwall, (600, 0, 0))`.
+  - Shots 17-19 are rewritten.
+  - New helpers:
+    - `djump`: ballistic arc with the rig's crouch and landing squash; `dbl=True` gives a double jump.
+    - `dlock`: samples the climb densely so the floor-level collision pass doesn't bend jumps around ledges.
+    - `energy_tag`: the per-player energy number.
+    - `dlife`: embers, fog and the pit rising.
+    - `dfocus`: depth of field keyed on close shots only, and off outside the shot.
+    - `dease` and `dscene`: the cameras are used exactly as written, eased within each hold.
+- **No shared code was edited.** No hook line is needed, because the runner already reads `ep8_body.py`.
+
+## Critic score (one critic subagent that saw only the strips and the standard)
+| shot | pass 1 | pass 2 (re-check) |
+|---|---|---|
+| lava_climb | 4/10 | **7/10**: staging 1, composition 1, camera 2, lighting 1, acting 1, contacts 2, variety 1 |
+| lava_slip | 4/10 | **6/10**: 1, 1, 1, 1, 1, 1, 1 |
+| lava_top | 4/10 | **7/10**: 1, 2, 2, 1, 1, 2, 1 |
+
+**No shot passes yet** (pass is 8/10 with every check at 2).
+
+After the re-check I made these changes. They have **not been critic-checked** (`*_pass3_unchecked.jpg`):
+- A cool rim light behind every ledge, and a warm lava bounce onto the summit edge.
+- Dagon brought down into the 2.39:1 centre band in the climb.
+- Jack faces Dagon for the thank-you.
+- The look-down is acted: a lean and sway, his face now toward the camera, and a turn to the front through an in-between angle.
+
+## Faults still open
+1. **Dagon variety.** The dragon holds one glide pose while flying, because the `pet2` rig has no flap cycle. This needs the
+   rig, not ep8 code (a note for the Animation team).
+2. **Frozen-ish dialogue holds**, 3-4 s each: lava_slip 6.6-12.4 and lava_climb's first 3.5 s. They have head turns and tilts now,
+   but they read as still at strip rate.
+3. **lava_slip contacts.** There is no hand on the lip (gims have no arms, so the cling reads as the body on the edge). The body
+   brushes the ledge in one frame (around t = 3.5). The closing wide is small.
+4. **Lighting.** The wall is still fairly flat. The rim lights are unverified.
+5. **2.39:1.** The runner renders 16:9. The critic judged the centre band, and the shared runner has no letterbox (a note for Nightshade).
+6. **Dialogue.** The recorded lines still say "Lava Climb" ("Rising lava", "Lava Climb, clear"). The audio is fixed, so the words
+   don't name the real mode. The real mode is shown, not said.
+7. **The rest of ep 8 is untouched.** It is still v2: Tag Zone, Flag Field and Snow Scrap are invented modes, and the four modes
+   share one `MODES` set 30 m apart, so they can see each other. The full v3 Don't Look Down rebuild of the episode is still to do.
+8. **No stills every 5 s across the whole episode.** The full build of all 26 shots takes about 90 minutes here (roughly 3-4
+   minutes per shot) and was stopped by the 30-minute background limit at shot 14. The three shots above were built and checked
+   with `--only`.

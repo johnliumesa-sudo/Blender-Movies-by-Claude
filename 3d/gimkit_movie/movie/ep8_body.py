@@ -314,7 +314,7 @@ def dscene(name, secs, A, lines, keys, after):
     finally: ST.cam_linear = False
 
 # 17. the climb starts (Emberwall: the first five ledges; the Virus speaks from the fog)
-A = {"JackGim": Act(DPF[0][0], 0, E, z=DPF[0][1]), "Dagon": Act(DPF[0][0] - 1.3, 0.35, E, "fly", z=DPF[0][1] + 1.3)}
+A = {"JackGim": Act(DPF[0][0], 0, E, z=DPF[0][1]), "Dagon": Act(DPF[0][0] - 1.15, 0.35, E, "fly", z=DPF[0][1] + 0.8).go(1.4, 3.6, DPF[0][0] - 1.3, 0.4, "fly", z=DPF[0][1] + 0.95)}
 J = A["JackGim"]
 J.look(1.0, 2.6, 0, -0.45).tilt(1.1, 0.12).tilt(2.6, -0.1).look(2.8, 4.4, 0, 0.4).tilt(4.5, 0.0)   # leans over to look down at the pit, rocks back to look up the wall
 djump(J, 5.0, *DPF[1]); djump(J, 6.9, *DPF[2]); djump(J, 8.6, *DPF[3]); djump(J, 10.2, *DPF[4], h=0.9, d=0.75, dbl=True)
@@ -323,7 +323,7 @@ J.look(14.5, 15.9, 0.55, 0.25).face(15.6, So).tilt(16.3, 0.1, 0.05)             
 J.go(16.4, 16.85, DPF[4][0] + 0.18, -0.12, "walk").pose(16.6, "angry").tilt(17.6, 0.0).look(18.0, 19.0, 0.3, -0.2).pose(19.2, "stand").face(21.8, E)
 djump(J, 23.4, *DPF[5])
 D = A["Dagon"]                                                  # Dagon trails him up the wall with its own timing, never in his silhouette
-for t, k in ((5.3, 1), (7.3, 2), (9.0, 3), (10.8, 4)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25 + 0.15 * (k % 2))
+for t, k in ((5.3, 1), (7.3, 2), (9.0, 3), (10.8, 4)): D.go(t, t + 0.9, DPF[k][0] - 1.1, 0.35, "fly", z=DPF[k][1] + 0.75 + 0.15 * (k % 2))
 D.face(12.6, 0.4).go(13.2, 14.6, DPF[4][0] - 1.0, 0.5, "fly", z=DPF[4][1] + 0.9).face(15.6, -0.3).pose(16.7, "scared").go(17.0, 18.2, DPF[4][0] - 1.3, 0.45, "fly", z=DPF[4][1] + 1.15).pose(19.5, "fly")
 D.go(23.8, 24.8, DPF[5][0] - 1.3, 0.35, "fly", z=DPF[5][1] + 1.2)
 def a():
@@ -352,7 +352,7 @@ D.go(1.2, 2.4, X6 - 2.4, 0.4, "fly", z=Z6 + 0.9).go(3.2, 3.9, X6 - 1.25, 0.05, "
 D.go(4.15, 5.3, X6 - 1.25, 0.05, "fly", z=Z6 - 0.2).go(5.3, 6.1, X6 - 0.35, 0.05, "fly", z=Z6 + 0.1).go(6.2, 7.2, X6 - 1.25, -0.15, "fly", z=Z6 + 0.35).face(7.3, E - 0.3)
 D.go(9.6, 10.8, X6 - 1.15, -0.2, "fly", z=Z6 + 0.5).pose(12.0, "happy").go(12.6, 13.8, X6 - 1.2, -0.25, "fly", z=Z6 + 0.3).pose(14.6, "fly").go(15.0, 16.2, X6 - 1.05, -0.2, "fly", z=Z6 + 0.42)
 J.look(8.4, 10.4, 0.1, 0.15).tilt(9.0, 0.08).pose(10.6, "sad").tilt(10.8, 0.16).look(11.0, 12.4, 0.4, -0.3)   # "Even after all that": head drops, shame
-J.tilt(12.6, 0.05).look(12.8, 15.6, 0, 0.1).pose(14.6, "happy").tilt(15.6, -0.06).hop(16.6, 0.18, 0.35)     # lifts, small grateful bounce on "Thanks, buddy"
+J.tilt(12.6, 0.05).face(12.3, W_ + 0.15).look(12.8, 15.6, 0, 0.1).pose(14.6, "happy").tilt(15.6, -0.06).hop(16.6, 0.18, 0.35)     # lifts, small grateful bounce on "Thanks, buddy"
 D.look(12.5, 15.5, 0, 0.2).hop(16.9, 0.12, 0.3)
 def a():
     dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
@@ -371,8 +371,8 @@ A = {"JackGim": Act(X6, 0, E, z=Z6), "Dagon": Act(X6 - 1.35, 0.3, E, "fly", z=Z6
 J = A["JackGim"]; D = A["Dagon"]
 J.face(0.3, E); djump(J, 1.0, X7, Z7); djump(J, 2.6, X8, Z8); djump(J, 4.3, X9 - 0.6, Z9, h=1.0, d=0.8, dbl=True)
 J.go(5.6, 6.3, X9 - 0.1, -0.1, "walk").pose(6.3, "cheer").pose(6.9, "stand").tilt(6.4, -0.1).tilt(7.0, 0.0)   # a half-second of triumph ...
-J.face(7.3, W_ - 0.35).look(7.6, 11.8, 0, -0.55).tilt(7.8, 0.14)                                            # ... then turns and looks back down the drop
-J.face(12.0, So + 0.3).tilt(12.2, 0.0).pose(12.8, "sad").look(13.0, 15.2, -0.2, -0.3).tilt(14.0, 0.1, -0.04).look(15.6, 18, 0.25, -0.15).tilt(16.4, 0.05, 0.04)
+J.face(7.3, W_ + 0.4).look(7.6, 11.8, 0, -0.55).tilt(7.8, 0.18).tilt(8.8, 0.24, 0.06).tilt(9.9, 0.16, -0.05).tilt(10.9, 0.22, 0.03).tilt(11.7, 0.1)                                            # ... then turns and looks back down the drop
+J.face(11.9, W_ + 1.0).face(12.5, So + 0.3).tilt(12.4, 0.0).pose(12.8, "sad").look(13.0, 15.2, -0.2, -0.3).tilt(14.0, 0.1, -0.04).look(15.6, 18, 0.25, -0.15).tilt(16.4, 0.05, 0.04)
 for t, k in ((1.3, 7), (2.9, 8)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25)
 D.go(4.4, 5.6, X8 + 0.1, 0.1, "fly", z=Z8 + 0.02).pose(5.7, "sit").face(5.8, So + 0.4).look(12.0, 18, 0.6, 0.5)   # perched on the ledge below, looking up at him
 def a():
