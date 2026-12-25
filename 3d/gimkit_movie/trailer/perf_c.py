@@ -223,6 +223,8 @@ def _diner_lights(c, tag):
 
 def fx_T10_booth(c, T):
     _blur(c); _shakes_jump(c, HIT10, [(0.14, 0.00, 0.22), (0.12, 0.03, -0.18), (0.15, 0.015, 0.24)], {0: (-0.12, 0.2), 1: (0.12, 0.24), 2: (0.0, 0.3)}); _diner_lights(c, "T10")
+    for o in [o for o in c.S.objects if o.name.startswith("JackGim_hood_string")]:   # the hoodie strings poke out under his body when seated: hidden for this shot only
+        for f, h in ((c.ST.f0 - 1, False), (c.ST.f0, True), (c.ST.f1 + 1, False)): o.hide_render = h; o.hide_viewport = h; o.keyframe_insert("hide_render", frame=f); o.keyframe_insert("hide_viewport", frame=f)
     _aimed(c, "T10_TablePool", "SPOT", (5.3, 0.75, 2.4), (5.3, 0.75, 0.75), 220, (1.0, 0.86, 0.62), 0.15, 38)   # warm pool on the tabletop: lifts it off the white tiles
 
 
