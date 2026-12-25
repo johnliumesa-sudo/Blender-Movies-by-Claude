@@ -60,7 +60,7 @@ def emis_input(o):
 def act_T01_school(T):
     J = Act(-0.45, -9.6, N).go(0, T, -0.25, -5.5, "walk").look(1.2, 2.6, -0.45, 0.05).look(3.0, T, 0.25, 0.1)
     Wl = Act(0.65, -10.8, N).go(0, T, 0.75, -6.6, "walk").look(0.6, 2.2, 0.35, -0.05)
-    Em = Act(1.55, -8.5, N).go(0, T, 1.4, -4.45, "walk").look(2.0, 3.6, 0.5, 0.0)
+    Em = Act(1.75, -8.5, N).go(0, T, 2.25, -4.6, "walk").look(2.0, 3.6, 0.5, 0.0)
     def bag(P, t, k):                                             # William hitches his backpack strap; Jack swings a bit loose
         e = bell(t, 1.4, 2.3); add(P, "UpperArm_R", 0.6 * e, 0, -0.4 * e); add(P, "ForeArm_R", 0, 1.3 * e, 0); add(P, "Chest", 0, 0, 0.04 * e)
     Wl.do(bag)
@@ -78,7 +78,10 @@ def act_T02_lab_door(T):
     Wl = Act(25.75, 2.4, W - 0.25, "stand").look(0.2, 0.9, 0.2).look(1.4, 2.9, 1.3, 0.05).look(3.1, T, 0.15).calm(0.7)
     def check(P, t, k):                                           # a quick shoulder check: the chest twists with the head, weight shifts
         e = env(t, 1.35, 3.0, 0.45, 0.5, shaped=True); d = bell(t, 1.2, 1.5); add(P, "Chest", 0, 0.4 * e, 0); add(P, "Spine", 0.04 * d, 0.2 * e, 0); P["lift"] -= 0.02 * d; k["root"]["dx"] += 0.03 * e
-    Wl.do(check)
+    def stance(P, t, k):                                          # weight on the right leg, arms in to the body, hands half in his pockets
+        add(P, "UpperArm_L", 0.12, 0, -0.18); add(P, "UpperArm_R", 0.12, 0, 0.18); add(P, "ForeArm_L", 0, -0.45, 0); add(P, "ForeArm_R", 0, 0.45, 0)
+        sw = 0.05 + 0.015 * math.sin(t * 1.3); add(P, "Hips", 0, 0, sw); add(P, "Spine", 0, 0, -sw * 0.8); add(P, "Thigh_L", 0.06, 0, 0); add(P, "Shin_L", -0.12, 0, 0)
+    Wl.do(check).do(stance)
     return {"Jack": J, "Emma": Em, "William": Wl}
 
 
@@ -104,6 +107,7 @@ def fx_T02_lab_door(c, T):
     blur(c)
     rig_light(c, "POINT", (24.85, 3.45, 1.36), None, 6, (1.0, 0.2, 0.15), 0.05, name="A_KeypadGlow")              # the keypad LED lights his face
     rig_light(c, "AREA", (22.6, 1.2, 2.4), (24.6, 3.0, 1.1), 18, (0.45, 0.6, 1.0), 1.2, name="A_MoonKey")         # cool key on the three faces
+    rig_light(c, "SPOT", (27.6, 3.3, 2.3), (25.75, 2.4, 1.15), 45, (0.5, 0.65, 1.0), 0.1, 40, name="A_WillRim")     # rim that pulls William off the dark lockers
     finger_ik(c, T, kp_path, Vector((-0.12, 0.35, 0.1)), "T02", "L", ((24.55, 3.15, 0.2), 0.0), t_ref=1.25)
 
 
