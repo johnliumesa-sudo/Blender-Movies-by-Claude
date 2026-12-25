@@ -322,7 +322,41 @@ def pulled(t0, strength, lift, flail_ph):
         add(P, "ForeArm_L", 0, -0.3 * g, 0); add(P, "ForeArm_R", 0, 0.3 * g, 0)
         for sd, o in (("L", 0), ("R", 1.7)): add(P, "Thigh_" + sd, -0.25 * g + 0.2 * math.sin(t * 8 + o + flail_ph) * g, 0, 0); add(P, "Shin_" + sd, -0.5 * g, 0, 0)
         u = smooth((t - t0 - 0.2) / 1.4); k["root"]["dy"] += 0.4 * strength * u * u; k["root"]["dz"] += lift * u * u
+        k["root"]["pitch"] += 0.22 * g                                # the whole body tips toward the portal: dragged, not standing up
+        add(P, "UpperArm_L", 0, 0, 0.15 * g); add(P, "UpperArm_R", 0, 0, -0.15 * g)   # hands out wide, clear of the console
     return fn
+
+
+PULL_T0 = {"Jack": 1.55, "William": 1.85, "Emma": 1.3}
+
+
+def hair_pull(c, T, who):
+    """Hair and accessories stream toward the portal (+y) behind the head, lagging the body pull, with a flutter: a Warp modifier on the
+    skinned meshes whose target leads the head by a growing offset. Strength is 0 outside this shot."""
+    S = c.S; f0 = c.f0; f1 = f0 + int(round(T * FPS)) - 1; out = []
+    for n in who:
+        arm = c.HUM[n]["root"]; hb = arm.pose.bones["Head"]; t0 = PULL_T0[n]; ph = (len(n) * 1.7) % 6.28
+        a = bpy.data.objects.new("A_HairFrom_" + n, None); b = bpy.data.objects.new("A_HairTo_" + n, None)
+        for e in (a, b): S.collection.objects.link(e); e.empty_display_size = 0.05
+        mods = []
+        for ch in arm.children:
+            if ch.type == "MESH" and ch.name.split(".")[0].endswith(("_Hair", "_Accessories")):
+                m = ch.modifiers.new("A_HairPull", "WARP"); m.object_from = a; m.object_to = b; m.falloff_type = "SMOOTH"; m.falloff_radius = 0.32; m.use_volume_preserve = False; mods.append(m)
+        out.append((n, arm, hb, t0, ph, a, b, mods))
+    for f in range(f0, f1 + 1):
+        S.frame_set(f); t = (f - f0) / FPS
+        for n, arm, hb, t0, ph, a, b, mods in out:
+            top = arm.matrix_world @ hb.tail; g = smooth((t - t0 + 0.25) / 1.0)                   # the hair goes a beat before the body
+            fl = 0.012 * math.sin(t * 23 + ph) * g + 0.008 * math.sin(t * 37 + 2 * ph) * g + 0.01 * bell(t, 0.9, 1.3)   # first stir as the light grows
+            a.location = top; b.location = top + Vector((0.0, 0.07 * g + fl, 0.015 * g + 0.5 * fl))
+            a.keyframe_insert("location", frame=f); b.keyframe_insert("location", frame=f)
+    for n, arm, hb, t0, ph, a, b, mods in out:
+        for m in mods:
+            for f, v in ((f0 - 1, 0.0), (f0, 1.0), (f1, 1.0), (f1 + 1, 0.0)): m.strength = v; m.keyframe_insert("strength", frame=f)
+            ad = m.id_data.animation_data
+            for fc in ad.action.fcurves:
+                if "A_HairPull" in fc.data_path:
+                    for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
 
 
 AWE = {"wide_L": 0.8, "wide_R": 0.8, "brow_up_L": 0.8, "brow_up_R": 0.8, "mouth_open": 0.35, "mouth_O": 0.3}
@@ -331,11 +365,11 @@ TERROR = {"wide_L": 1.0, "wide_R": 1.0, "brow_sad_L": 0.9, "brow_sad_R": 0.9, "b
 
 def act_T06_faces(T):
     J = Act(5.0, 2.75, N, "stand").calm(0.25).look(0.0, T, 0.0, 0.3).expr(0, AWE, 1.0, 0.05).expr(1.25, TERROR, 1.0, 0.25).blink(0.4)
-    J.do(recoil(-1.0, 0.6, 0.0, 0.0)).do(pulled(1.55, 0.8, 0.10, 0.0))
+    J.do(recoil(-1.0, 0.6, 0.0, 0.0)).do(pulled(PULL_T0["Jack"], 0.8, 0.10, 0.0))
     Wl = Act(4.15, 2.35, N - 0.15, "stand").calm(0.25).look(0.0, 0.8, -0.15, 0.25).look(0.7, T, 0.2, 0.2).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
-    Wl.do(recoil(-1.0, 0.9, 0.0, -0.05)).do(pulled(1.85, 0.55, 0.04, 2.0))
+    Wl.do(recoil(-1.0, 0.9, 0.0, -0.05)).do(pulled(PULL_T0["William"], 0.55, 0.04, 2.0))
     Em = Act(5.85, 2.3, N + 0.15, "stand").calm(0.25).look(0.0, T, 0.1, 0.32).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
-    Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(1.3, 1.0, 0.16, 4.0))
+    Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(PULL_T0["Emma"], 1.0, 0.16, 4.0))
     return {"Jack": J, "William": Wl, "Emma": Em}
 
 
@@ -388,3 +422,8 @@ def fx_T06_faces(c, T):
             if b == "Fill": o.data.energy = 14; o.data.keyframe_insert("energy", frame=f0 - 1)      # T05 keeps the set's value
             for f, e in ((f0, 0.25), (f1, 0.25)): o.data.energy = e * (150 if b == "PortalKey" else 14); o.data.keyframe_insert("energy", frame=f)
     ring_lights(c, T, [(0, 1.15), (T, 1.4)], [(0, 3.5), (T, 4.5)], [(0, 160), (1.2, 175), (T, 260)])
+    bi = emis_input(c.H["button"]); bi.default_value = 0.55; bi.keyframe_insert("default_value", frame=f0 - 1)
+    bi.default_value = 0.12; bi.keyframe_insert("default_value", frame=f0)                      # the foreground button stops pulling the eye
+    bc = c.H["button"].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"]; c0 = tuple(bc.default_value)
+    bc.keyframe_insert("default_value", frame=f0 - 1); bc.default_value = (0.12, 0.02, 0.02, 1); bc.keyframe_insert("default_value", frame=f0)
+    hair_pull(c, T, ("Jack", "William", "Emma"))
