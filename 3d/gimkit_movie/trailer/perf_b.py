@@ -42,14 +42,14 @@ def run_weight(lean=0.12, sq=0.05):
     return fn
 
 
-def sprint(duty=0.35, lean=0.2, hop=0.075):
+def sprint(duty=0.35, lean=0.2, hop=0.075, phase=0.0):
     """A local sprint gait with a real flight phase (replaces the feet and body bob of the shared run for this actor).
     Each foot is down for `duty` of the cycle (0.35), so twice a cycle both feet are off the ground. A stance foot slides back
     exactly as fast as the body moves (F = stride * duty / 2 / scale), so contacts stay planted. Body: squash on each contact,
     a dip through mid-stance, stretch on the push-off, then up into the flight arc; lean into the run, accessories drag."""
     def fn(D, t, k):
         if k["gait"] != "run" or k["gw"] <= 0: return
-        g = k["gw"]; ph = k["ph"]; sc = k["char"]["sc"]; F = k["stride"] * duty / (2 * sc)
+        g = k["gw"]; ph = k["ph"] + phase; sc = k["char"]["sc"]; F = k["stride"] * duty / (2 * sc)
         for i_ in (0, 1):
             u = (ph + 0.5 * i_) % 1.0
             if u < duty:                                     # stance: lands heel-first, rolls, pushes off the toe
@@ -81,19 +81,19 @@ def chain(*fns):
 # to gape up at the towering stacks on the left, so the look-up reads on their faces. Jack centre, William left, Emma right.
 def act_T07_backstage(T):
     # Jack: a tentative step, the legs nearly go (a big sway he catches), stops, turns and looks all the way up.
-    jack = (Act(0.05, 8.15, N + 0.08, "stand").go(0.25, 1.3, 0.1, 8.75, "sneak").calm(0.4)
-            .face(1.35, W + 0.45).look(1.3, T, 0.1, 0.85).tilt(1.4, -0.2).tilt(2.1, -0.13, 0.05)
-            .do(wobble([(0.5, 0.30, 0.10), (0.95, -0.18, 0.0), (1.3, -0.16, -0.2)])))
+    jack = (Act(0.05, 8.15, N + 0.08, "stand").go(0.12, 0.95, 0.1, 8.7, "sneak").calm(0.4)
+            .face(1.0, W + 0.45).look(0.95, T, 0.1, 0.85).tilt(1.05, -0.2).tilt(1.9, -0.13, 0.05)
+            .do(wobble([(0.35, 0.30, 0.10), (0.75, -0.18, 0.0), (0.98, -0.16, -0.2)])))
     # William: startles at his own new feet (a squash dip, no float), looks down, shuffles in toward Jack, then turns to us,
     # nervous.
     will = (Act(-1.25, 7.95, N - 0.25, "stand").look(0.0, 0.8, 0.0, -0.6)
             .do(lambda D, t, k: D.__setitem__("sq", D["sq"] + 0.2 * bump(t, 0.12, 0.5, 0.06, 0.25)))
-            .go(0.9, 1.7, -0.9, 8.25, "sneak").face(1.75, So - 0.55).look(1.75, T, 0.2, 0.3).calm(0.5)
-            .do(wobble([(0.55, -0.24, 0.14), (1.7, 0.16, -0.1)])))
+            .go(0.6, 1.35, -0.9, 8.25, "sneak").face(1.4, So - 0.55).look(1.4, T, 0.2, 0.3).calm(0.5)
+            .do(wobble([(0.45, -0.24, 0.14), (1.35, 0.16, -0.1)])))
     # Emma: the steadiest. She looks up first, walks in beside the boys, turns, and keeps looking up, a beat after Jack.
     emma = (Act(1.3, 8.05, N + 0.15, "stand").look(0.1, 1.0, -0.6, 0.55)
-            .go(1.0, 1.8, 1.15, 8.45, "sneak").face(1.85, W + 0.65).look(1.85, T, 0.25, 0.7).calm(0.6)
-            .do(wobble([(0.3, 0.12, 0.0), (1.8, -0.14, -0.1)])))
+            .go(0.5, 1.2, 1.15, 8.45, "sneak").face(1.25, W + 0.65).look(1.2, T, 0.25, 0.7).calm(0.6)
+            .do(wobble([(0.3, 0.12, 0.0), (1.2, -0.14, -0.1)])))
     return {"JackGim": jack, "WilliamGim": will, "EmmaGim": emma}
 
 
@@ -115,7 +115,7 @@ def act_T08_clock_out(T):
     a["Sprocket"] = (Act(-0.45, 2.75, E + 0.1, "stand").go(0.75, T, 0.75, 2.95, "walk")
                      .do(lambda D, t, k: D.__setitem__("sq", D["sq"] - 0.14 * bump(t, 0.0, 0.7, 0.2, 0.3))))
     # back band, along the far side of the street, both directions, different speeds.
-    a["Mama"] = Act(1.6, 2.05, E + 0.2).go(0.0, T, 3.9, 2.6, "walk")
+    a["Mama"] = Act(4.2, -0.2, E + 0.1).go(0.0, T, 6.6, 0.1, "walk")
     a["Pops"] = Act(0.55, 3.0, E - 0.1).go(0.25, T, 2.5, 2.8, "walk").look(0.6, 1.6, -0.5, 0.0)
     a["Coinz"] = Act(3.6, 3.7, E).go(0.0, T, 6.1, 3.55, "walk")
     a["Astro"] = Act(-3.8, 5.4, E).go(0.0, T, -2.2, 5.5, "walk")
@@ -140,11 +140,11 @@ def bend(a, T, fn, dt=1.0 / 48):
 def act_T09_chase(T):
     from mathutils import Vector
     jack = (Act(1.0, -1.95, W).go(0, T, -5.0, -2.3, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
-            .do(sprint(0.35, 0.2, 0.08)))
+            .do(sprint(0.35, 0.2, 0.08, 0.0)))
     def eroute(t):                                           # right lane, wide of William, eases in once clear of the house fronts
         u = max(0.0, min(1.0, t / T)); x = 1.1 - 5.6 * (u - 0.03 * math.sin(pi * u))
         q = max(0.0, min(1.0, (-1.2 - x) / 1.5)); return Vector((x, -4.15 + 0.95 * q * q * (3 - 2 * q), 0.0))
-    emma = bend(Act(1.1, -4.15, W).go(0, T, -4.5, -3.2, "run").look(0.9, 1.5, -0.9, 0.0).do(sprint(0.35, 0.18, 0.07)), T, eroute)
+    emma = bend(Act(1.1, -4.15, W).go(0, T, -4.5, -3.2, "run").look(0.9, 1.5, -0.9, 0.0).do(sprint(0.33, 0.18, 0.07, 0.31)), T, eroute)
     # William: starts abreast, between Jack and Emma; slower, he drops back, trips, and once past the fountain cuts left behind
     # Jack (more than a metre behind him, so they never touch) and finishes on the left, in the clear. He trips at ~1.05 s (a pitch
     # forward, a short hop), recovers and pushes to catch up.
@@ -153,8 +153,8 @@ def act_T09_chase(T):
         D["acc_p"] += damp(t, 1.0, 0.5, 9.0, 3.0)
     def wroute(t):
         u = max(0.0, min(1.0, t / T)); x = 1.0 - 4.7 * (u - 0.06 * math.sin(pi * u))
-        q = max(0.0, min(1.0, (-0.9 - x) / 1.5)); return Vector((x, -3.05 + 1.85 * q * q * (3 - 2 * q), 0.0))
-    will = bend(Act(1.0, -3.05, W).go(0, T, -3.7, -1.2, "run").hop(1.05, 0.1, 0.22).do(chain(sprint(0.36, 0.21, 0.065), trip)), T, wroute)
+        q = max(0.0, min(1.0, (-0.9 - x) / 1.5)); return Vector((x, -3.05 + 2.25 * q * q * (3 - 2 * q), 0.0))
+    will = bend(Act(1.0, -3.05, W).go(0, T, -3.7, -0.8, "run").hop(1.05, 0.1, 0.22).do(chain(sprint(0.37, 0.21, 0.065, 0.62), trip)), T, wroute)
     # bystanders: Chef Byte, down the street, jumps back as they burst past; Pops spins his head after them; Mama, far back, looks.
     chef = (Act(2.3, -4.2, N - 0.3, "stand").hop(0.12, 0.2, 0.32).pose(0.05, "startle").face(0.5, W - 0.5)
             .look(0.55, T, 0.4, 0.0))
@@ -249,6 +249,7 @@ def fx_T07_backstage(c, T):
     _shot_light(c, "BACK", T, "AREA", (0.0, 5.0, 0.9), 6, (0.55, 0.65, 1.0), 2.0, tgt=(0.0, 8.3, 0.4), name="PracB_Front")
     _shot_light(c, "BACK", T, "SPOT", (-0.9, 10.6, 1.4), 220, (0.75, 0.85, 1.0), 0.3, tgt=(-0.9, 8.2, 0.35), name="PracB_RimWill")
     _shot_light(c, "BACK", T, "SPOT", (0.6, 10.8, 1.5), 160, (1.0, 0.85, 0.7), 0.3, tgt=(0.4, 8.5, 0.35), name="PracB_RimPair")
+    _shot_light(c, "BACK", T, "SPOT", (-2.6, 6.6, 2.8), 420, (1.0, 0.8, 0.55), 0.4, tgt=(0.0, 8.4, 0.35), name="PracB_WarmKey")
 
 
 def fx_T08_clock_out(c, T):
@@ -280,3 +281,30 @@ def fx_T09_chase(c, T):
                 for fc in _fcurves(idb.animation_data.action):
                     for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
         print("T09 framing: lamp part", o.name, "off for the shot", flush=True)
+
+
+# ------------------------------------------------------------------ T07 camera: one eased arc, keyed on every frame
+# shots.camera() keys two eased ends 12 frames outside the cut. For T07 the swing round to the kids' faces must run as one even
+# arc across the whole shot, so after the stock camera is made its keys are replaced by per-frame keys on a circle around the
+# group (radius, height, target and angle eased together, smoothstep over the same handles). Only T07's camera is touched.
+T07_ARC = dict(centre=(0.0, 8.3), a0=-1.80, a1=-2.24, r0=4.0, r1=4.05, z0=0.48, z1=0.52, t0=(-1.8, 16.0, 2.0), t1=(-0.4, 10.5, 1.45))
+def _arc_camera(orig):
+    def camera(c, name, O, keys, f0, f1, focus, fstop):
+        o = orig(c, name, O, keys, f0, f1, focus, fstop)
+        if name != "T07_backstage": return o
+        from mathutils import Vector
+        A = T07_ARC; o.animation_data_clear(); O = Vector(O); prev = None
+        for f in range(f0 - 12, f1 + 13):
+            u = (f - (f0 - 12)) / float((f1 + 12) - (f0 - 12)); e = u * u * (3 - 2 * u)
+            a = A["a0"] + (A["a1"] - A["a0"]) * e; r = A["r0"] + (A["r1"] - A["r0"]) * e; z = A["z0"] + (A["z1"] - A["z0"]) * e
+            p = O + Vector((A["centre"][0] + r * math.cos(a), A["centre"][1] + r * math.sin(a), z))
+            q = O + Vector(A["t0"]).lerp(Vector(A["t1"]), e)
+            o.location = p; rq = (q - p).to_track_quat("-Z", "Y"); o.rotation_euler = rq.to_euler("XYZ", prev) if prev else rq.to_euler("XYZ"); prev = o.rotation_euler.copy()
+            o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+        return o
+    camera._perf_b = True; return camera
+import sys as _sys
+for _m in ("shots", "__main__"):
+    _mod = _sys.modules.get(_m)
+    if _mod is not None and hasattr(_mod, "camera") and hasattr(_mod, "build_timeline") and not getattr(_mod.camera, "_perf_b", False):
+        _mod.camera = _arc_camera(_mod.camera)
