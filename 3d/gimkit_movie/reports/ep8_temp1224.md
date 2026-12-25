@@ -89,3 +89,28 @@ Lower than pass 2 (7/6/7): a new critic and the real 2.39 crop, which is harsher
 8. **No stills every 5 s across the whole episode.** The full build of all 26 shots takes about 90 minutes here (roughly 3-4
    minutes per shot) and was stopped by the 30-minute background limit at shot 14. The three shots above were built and checked
    with `--only`.
+
+## Round 2 for Nightshade (21:40-22:10)
+Asked: slip contacts, recut slip at 3.1 s with a front two-shot, an over-the-shoulder look-down in top, rim light if time.
+Done:
+- **Slip contacts, checked numerically per frame** (bounding boxes of Jack's meshes against the ledge slabs and Dagon's meshes, every 2nd
+  frame; script logic in the commit message history). Jack clings at x = X6-1.34 (outside the plank), slides off toward camera
+  (y -1.45) before dropping so he never passes through the ledge below, and Dagon stays 0.85-1.1 m under him through the
+  catch and lift and slides out sideways before Jack steps onto the ledge. The check now reports 0 slab overlaps and 2 frames of 5-6 cm
+  bounding-box contact with Dagon. Bounding boxes are looser than the meshes, so this is probably wing tips beside him.
+- **Slip recut:** a side-on medium for the jump and cling (0-3.1 s), a cut to a wider eased take holding the drop, catch and lift (3.13-6.6 s),
+  and a front two-shot (6.63-12.4 s) where his face is seen.
+- **Top:** an over-the-shoulder high shot over his head down the ledges, with Dagon resting on the ledge below (7.33-10.4 s), then the front medium.
+  The ember pit was extended so the high angle shows no void edge.
+- **Rim lights** per ledge doubled (420 -> 900 W). A warm light pool was added on Dagon's ledge.
+Strips: `*_round2.jpg`.
+
+**Fresh critic, round 2: climb 6/10, slip 5/10, top 6/10. Nothing passes.** Remaining faults it names:
+- climb: the gim is under 5% of frame in the side-on tracking (frame tighter); the dragon is cut by the top-left edge in the medium; the high-angle
+  plank tops are blown out; no fog where the voice comes from; "Go away" needs an anticipation lean and a head snap.
+- slip: the slip toward camera doesn't read (needs a visible scrabble and a tilt back); the move into the drop reads as a whip-pan
+  (use one eased tilt); the two-shot is flat; about 8 s near-static (needs weight shifts, and Dagon should land or nuzzle on the thanks); the
+  lift doesn't read as carrying (put him visibly on Dagon's back with a squash on contact).
+- top: the OTS is half flat orange pit, with his head a sliver and Dagon a speck (reframe: shoulder bottom-right third, ledges and dragon in the
+  rest); "To do it alone" plays in the extreme wide (hold or push in on the medium); the pit has no texture or haze; no reaction beat
+  (recoil) on the look-down.
