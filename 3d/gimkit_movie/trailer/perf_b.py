@@ -82,17 +82,17 @@ def chain(*fns):
 def act_T07_backstage(T):
     # Jack: a tentative step, the legs nearly go (a big sway he catches), stops, turns and looks all the way up.
     jack = (Act(0.05, 8.15, N + 0.08, "stand").go(0.12, 0.95, 0.1, 8.7, "sneak").calm(0.4)
-            .face(1.0, W + 0.45).look(0.95, T, 0.1, 0.85).tilt(1.05, -0.2).tilt(1.9, -0.13, 0.05)
+            .face(1.0, W + 0.45).look(0.95, T, 0.1, 1.0).tilt(1.05, -0.38).tilt(1.95, -0.3, 0.06)
             .do(wobble([(0.35, 0.30, 0.10), (0.75, -0.18, 0.0), (0.98, -0.16, -0.2)])))
     # William: startles at his own new feet (a squash dip, no float), looks down, shuffles in toward Jack, then turns to us,
     # nervous.
     will = (Act(-1.25, 7.95, N - 0.25, "stand").look(0.0, 0.8, 0.0, -0.6)
             .do(lambda D, t, k: D.__setitem__("sq", D["sq"] + 0.2 * bump(t, 0.12, 0.5, 0.06, 0.25)))
-            .go(0.6, 1.35, -0.9, 8.25, "sneak").face(1.4, So - 0.55).look(1.4, T, 0.2, 0.3).calm(0.5)
+            .go(0.6, 1.35, -0.52, 9.55, "sneak").face(1.4, So - 0.55).look(1.4, T, 0.2, 0.3).tilt(1.6, -0.12).calm(0.5)
             .do(wobble([(0.45, -0.24, 0.14), (1.35, 0.16, -0.1)])))
     # Emma: the steadiest. She looks up first, walks in beside the boys, turns, and keeps looking up, a beat after Jack.
     emma = (Act(1.3, 8.05, N + 0.15, "stand").look(0.1, 1.0, -0.6, 0.55)
-            .go(0.5, 1.2, 1.15, 8.45, "sneak").face(1.25, W + 0.65).look(1.2, T, 0.25, 0.7).calm(0.6)
+            .go(0.5, 1.2, 1.0, 7.95, "sneak").face(1.25, W + 0.65).look(1.2, T, 0.25, 0.9).tilt(1.3, -0.32).calm(0.6)
             .do(wobble([(0.3, 0.12, 0.0), (1.2, -0.14, -0.1)])))
     return {"JackGim": jack, "WilliamGim": will, "EmmaGim": emma}
 
@@ -139,12 +139,12 @@ def bend(a, T, fn, dt=1.0 / 48):
 
 def act_T09_chase(T):
     from mathutils import Vector
-    jack = (Act(1.0, -1.95, W).go(0, T, -5.0, -2.3, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
-            .do(sprint(0.35, 0.2, 0.08, 0.0)))
+    jack = (Act(1.0, -1.85, W).go(0, T, -5.0, -2.3, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
+            .do(sprint(0.35, 0.4, 0.08, 0.0)))
     def eroute(t):                                           # right lane, wide of William, eases in once clear of the house fronts
-        u = max(0.0, min(1.0, t / T)); x = 1.1 - 5.6 * (u - 0.03 * math.sin(pi * u))
-        q = max(0.0, min(1.0, (-1.2 - x) / 1.5)); return Vector((x, -4.15 + 0.95 * q * q * (3 - 2 * q), 0.0))
-    emma = bend(Act(1.1, -4.15, W).go(0, T, -4.5, -3.2, "run").look(0.9, 1.5, -0.9, 0.0).do(sprint(0.33, 0.18, 0.07, 0.31)), T, eroute)
+        u = max(0.0, min(1.0, t / T)); x = 1.35 - 5.85 * (u - 0.03 * math.sin(pi * u))
+        q = max(0.0, min(1.0, (-2.0 - x) / 1.3)); return Vector((x, -4.2 + 1.0 * q * q * (3 - 2 * q), 0.0))
+    emma = bend(Act(1.35, -4.2, W).go(0, T, -4.5, -3.2, "run").look(0.9, 1.5, -0.9, 0.0).do(sprint(0.33, 0.36, 0.07, 0.31)), T, eroute)
     # William: starts abreast, between Jack and Emma; slower, he drops back, trips, and once past the fountain cuts left behind
     # Jack (more than a metre behind him, so they never touch) and finishes on the left, in the clear. He trips at ~1.05 s (a pitch
     # forward, a short hop), recovers and pushes to catch up.
@@ -152,11 +152,11 @@ def act_T09_chase(T):
         D["fwd"] += 0.28 * bump(t, 0.95, 1.5, 0.08, 0.35); D["sq"] += 0.1 * bump(t, 1.25, 1.55, 0.06, 0.2)
         D["acc_p"] += damp(t, 1.0, 0.5, 9.0, 3.0)
     def wroute(t):
-        u = max(0.0, min(1.0, t / T)); x = 1.0 - 4.7 * (u - 0.06 * math.sin(pi * u))
-        q = max(0.0, min(1.0, (-0.9 - x) / 1.5)); return Vector((x, -3.05 + 2.25 * q * q * (3 - 2 * q), 0.0))
-    will = bend(Act(1.0, -3.05, W).go(0, T, -3.7, -0.8, "run").hop(1.05, 0.1, 0.22).do(chain(sprint(0.37, 0.21, 0.065, 0.62), trip)), T, wroute)
+        u = max(0.0, min(1.0, t / T)); x = 0.55 - 4.25 * (u - 0.06 * math.sin(pi * u))
+        q = max(0.0, min(1.0, (-1.45 - x) / 1.5)); return Vector((x, -2.95 + 2.15 * q * q * (3 - 2 * q), 0.0))
+    will = bend(Act(0.55, -2.95, W).go(0, T, -3.7, -0.8, "run").hop(1.05, 0.1, 0.22).do(chain(sprint(0.37, 0.42, 0.065, 0.62), trip)), T, wroute)
     # bystanders: Chef Byte, down the street, jumps back as they burst past; Pops spins his head after them; Mama, far back, looks.
-    chef = (Act(2.3, -4.2, N - 0.3, "stand").hop(0.12, 0.2, 0.32).pose(0.05, "startle").face(0.5, W - 0.5)
+    chef = (Act(2.65, -4.25, N - 0.3, "stand").hop(0.12, 0.2, 0.32).pose(0.05, "startle").face(0.5, W - 0.5)
             .look(0.55, T, 0.4, 0.0))
     pops = Act(1.8, 2.3, So - 0.2, "stand").look(0.15, 0.9, 0.6, 0.0).look(0.9, T, -0.8, 0.0).face(1.0, So - 0.9)
     mama = Act(5.6, 1.1, W + 0.3, "stand").look(0.35, T, -0.4, 0.0)
@@ -243,6 +243,16 @@ def fx_T07_backstage(c, T):
     bv = cr.modifiers.new("bev", "BEVEL"); bv.width = 0.03; bv.segments = 2
     if gs.MAT.get("wood"): cr.data.materials.append(gs.MAT["wood"])
     _only_this_shot(c, T, cr)
+    # the half-built floating map (dark disc, its tree and hanging poles) sat dead centre and pulled focus: gone for this shot
+    f0, f1 = c.ST.fr(0), c.ST.fr(T)
+    for o in c.new:
+        p = o.location
+        if o.type == "MESH" and abs(p.x) < 4.5 and 21.0 < p.y < 31.0 and p.z > 1.0 and o.parent is not None and o.parent.name.startswith(("BACKSTAGE", "ROOT_")):
+            s0 = o.scale.copy()
+            for f, sv in ((f0 - 1, s0), (f0, (0.0, 0.0, 0.0)), (f1, (0.0, 0.0, 0.0)), (f1 + 1, s0)): o.scale = sv; o.keyframe_insert("scale", frame=f)
+            for fc in _fcurves(o.animation_data.action):
+                for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
+            print("T07: hid", o.name, flush=True)
     # the "LOADING DOCK" sign and the shelf work lights read as glowing panels; give the cool sign a real spill and lift the
     # three kids with a soft warm pool so their silhouettes separate from the floor.
     _shot_light(c, "BACK", T, "AREA", (0.1, 9.6, 1.6), 18, (1.0, 0.86, 0.66), 2.5, tgt=(0.0, 8.2, 0.3), name="PracB_KidPool")
@@ -259,6 +269,9 @@ def fx_T08_clock_out(c, T):
 
 
 def fx_T09_chase(c, T):
+    # faces: a warm lamp-coloured key from frame right (as if from the street lamps on the near kerb) and a cool sky rim behind
+    _shot_light(c, "PLAZA", T, "SPOT", (-6.2, -4.6, 1.9), 900, (1.0, 0.72, 0.42), 0.5, tgt=(-2.2, -2.5, 0.45), name="PracB_FaceKey")
+    _shot_light(c, "PLAZA", T, "AREA", (4.5, -2.4, 2.2), 260, (0.55, 0.7, 1.0), 2.5, tgt=(-1.0, -2.4, 0.5), name="PracB_SkyRim")
     _dim_emission(c, T, c.H["bolt"].children, 1.5)
     _blur(c); _town_practicals(c, "PLAZA", T, [(6, -2.9), (2, 2.9), (-6, 2.9), (-10, -2.9), (10, 2.9)])
     # framing fix: the lamp post at (-2, -2.9) crossed the frame as the camera flew back past it, and kerb bushes sat in Emma's
