@@ -13,7 +13,7 @@ cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collecti
 import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_anim as ga
 from gk_anim import Act
 gs.init_mats(); pi = math.pi; N, E, W_, So = pi / 2, 0.0, pi, -pi / 2
-import gk_direct; gk_direct.KEEP |= {("gate", 1), ("gate", 2)} | {(n_, i_) for n_ in ("town_reveal", "mayor", "coinz", "empty", "dot", "diner", "nana", "home", "window", "edge") for i_ in range(40)}      # hand-framed: the director leaves every hold of these shots alone
+import gk_direct; gk_direct.KEEP |= {("gate", 1), ("gate", 2), ("gate", 3)} | {(n_, i_) for n_ in ("town_reveal", "mayor", "coinz", "empty", "dot", "diner", "nana", "home", "window", "edge") for i_ in range(40)}      # hand-framed: the director leaves every hold of these shots alone
 
 # ------------------------------------------------------------------ world: every set lives in the same file, far apart
 import gk_sets2 as g2
@@ -44,6 +44,36 @@ def glowk(o, t, e): ekey(own(o), ST.fr(t), e)
 def hold(o, path, v):                                           # constant through the current shot
     for f in (ST.f0, ST.f1): keyv(o, path, f, v)
 def at(o, path, t, v): keyv(o, path, ST.fr(t), v)
+def shot_light(nm, setk, loc, tgt, e, size=2.0, col=(1, 1, 1)):  # an area light that only burns during the current shot (energy 0 elsewhere)
+    ld = bpy.data.lights.new(nm, "AREA"); ld.size = size; ld.color = col; o = bpy.data.objects.new(nm, ld); S.collection.objects.link(o)
+    o.location = wv(setk, loc); o.rotation_euler = (Vector(wv(setk, tgt)) - o.location).to_track_quat("-Z", "Y").to_euler()
+    for f, v in ((1, 0.0), (ST.f0 - 1, 0.0), (ST.f0, e), (ST.f1, e), (ST.f1 + 1, 0.0)): ld.energy = v; ld.keyframe_insert("energy", frame=max(1, f))
+    for fc in ld.animation_data.action.fcurves:
+        for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
+    return o
+def _face_at(a, t): return [y for t0, y in sorted(a.faces) if t0 <= t][-1] if any(t0 <= t for t0, _ in a.faces) else a.faces[0][1]
+def listen(A, secs, lines, who=None, seed=0, skip=()):
+    """Local listener layer (ep2 only): readable weight shifts, nods and turns toward whoever is talking, each actor on its own clock.
+    lines: the shot's (t, CHAR, text); who: CHAR -> actor overrides. Actors that are walking at a moment are left alone then."""
+    m = dict(VMAP); m.update(who or {}); r0 = random.Random(seed)
+    def moving(a, t): return any(g[0] - 0.3 <= t <= g[1] + 0.5 for g in a.gaits)
+    def busy(a, t): return any(l[0] - 0.3 <= t <= l[1] + 0.3 for l in a.looks)
+    for n, a in A.items():
+        if n in skip or not (n in GIM or n in HUM): continue
+        r = random.Random(hash((seed, n)) & 0xffff); t = r.uniform(0.2, 1.6); sd = r.choice((-1, 1))
+        while t < secs - 0.6:                                    # weight shifts: a slow roll from foot to foot, sometimes with a forward settle
+            if not moving(a, t): a.tilt(t, r.uniform(-0.02, 0.05), sd * r.uniform(0.05, 0.1)); sd = -sd
+            t += r.uniform(1.6, 3.4)
+        a.tilt(secs - 0.4, 0.0, 0.0) if not moving(a, secs - 0.4) else None
+        for t_, ch, tx in lines:                                 # turn the eyes and body to the speaker a beat after the line starts; small nod mid-line
+            sp = m.get(ch)
+            if not sp or sp == n or sp not in A: continue
+            tl = t_ + r.uniform(0.15, 0.55); te = min(secs - 0.1, t_ + dur(tx) + r.uniform(0.0, 0.6))
+            if moving(a, tl) or busy(a, tl) or r.random() < 0.25: continue
+            p, q = a.pos(tl), A[sp].pos(tl); rel = math.atan2(q.y - p.y, q.x - p.x) - _face_at(a, tl); rel = (rel + math.pi) % (2 * math.pi) - math.pi
+            if abs(rel) < 0.12: rel = 0.0
+            a.look(tl, te, max(-1.2, min(1.2, rel)), r.uniform(-0.02, 0.06))
+            if r.random() < 0.45: tn = (tl + te) / 2; a.tilt(tn, 0.09, 0.0).tilt(tn + 0.35, 0.0, 0.0)
 def dof_from(seq, end):                                         # depth of field from a holds() list: focus on the target, shallow at 35 mm and longer
     ks = []
     for t0, h in seq:
@@ -65,6 +95,7 @@ VO = []                                                         # (film seconds,
 VMAP = dict(JACK="JackGim", WILLIAM="WilliamGim", EMMA="EmmaGim", SPROCKET="Sprocket", CHEF="ChefByte", COINZ="Coinz", DOT="Dot", MAMA="Mama", POPS="Pops", MAYOR="MayorPip", NANA="NanaGloop")
 def dur(text): return max(1.0, 0.36 * len(text.split()) + 0.3)
 SHOTS = []
+LISTEN = {"mayor", "gate", "diner"}                            # shots that get the local listener layer (temp-ep2)
 SCHED = {}
 _sp = os.path.join(HERE, "..", "ep2", "audio", "ep2_sched.json")
 if os.path.isfile(_sp):
@@ -81,6 +112,7 @@ def shot(name, secs, setk, cam, acts, look, lines=(), who=None, after=None, who_
         st_, d_ = sc_[i_] if sc_ and len(sc_) == len(lines) else (t, dur(tx)); mm_ = dict(m)
         if who_after and t >= who_after[0]: mm_.update(who_after[1])
         if ch in mm_: voice.append((mm_[ch], st_, d_))
+    if name in LISTEN: listen(acts, secs, lines, who, seed=len(SHOTS))
     import gk_sep; gk_sep.separate(name, acts, GIM, HUM)
     ST.shot(name, secs, [(t, wv(setk, p), wv(setk, q), ln) for t, p, q, ln in cam], acts, look, voice)
     if after: after()
@@ -162,9 +194,11 @@ A.update(trio(0, -8.5, N)); group_go(A, KG, 0.6, 4.6, 5.0, 6.6, "run", 0.9)
 for i, n in enumerate(KG):                                       # each turns to face Sprocket as it arrives, on its own beat
     x_ = 5.0 - 0.5 * i; y_ = 6.6 + (i - 1) * 0.9; A[n].face(4.9 + 0.25 * i, math.atan2(8.3 - y_, 6.6 - x_))
 A["WilliamGim"].look(6.9, 8.2, -0.25, 0.1).hop(7.0, 0.1); A["EmmaGim"].hop(11.9, 0.22).look(12.0, 13.4, 0.2, 0.08); A["JackGim"].look(9.4, 11.0, 0.5).hop(14.6, 0.12)
-for n, t0_, t1_, x_, y_ in (("JackGim", 15.75, 17.7, 1.2, 7.3), ("WilliamGim", 16.25, 18.6, 0.2, 7.0), ("EmmaGim", 15.95, 17.95, -0.7, 7.5)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
+for n, t0_, t1_, x_, y_ in (("JackGim", 15.7, 17.6, 1.5, 7.6), ("WilliamGim", 16.5, 18.9, 0.0, 6.6), ("EmmaGim", 16.0, 18.1, -1.5, 7.4)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
 for n in KG: A[n].face(18, N)
 A["JackGim"].look(19, 23, 1.4).pose(19.5, "peek"); A["EmmaGim"].look(19.5, 23, 1.2).pose(19.7, "peek"); A["WilliamGim"].look(20, 23, 1.6).pose(20, "peek")
+for sc_, lo_ in (((12.3, 11.1, 0.12), (0, 3, 9.1)), ((12.3, 0.15, 4.6), (0, -8.15, 4.5))):        # a ceiling and a south wall: no black void
+    gc.prim("cube", sc_, lo_, gc.mat((0.3, 0.31, 0.37), 0.85), SETS["GATE"][0])
 for nm_, loc_, rot_, e_, sz_, col_ in (("GateWash", (2.5, 7.2, 5.5), (math.radians(35), 0, 0), 900, 9, (1.0, 0.85, 0.65)), ("GateRim", (5.5, 9.2, 2.2), (math.radians(-70), 0, 0), 450, 3, (1.0, 0.9, 0.75)), ("GateFill", (5.0, 1.5, 2.5), (math.radians(65), 0, 0), 150, 4, (0.7, 0.8, 1.0))):
     ld_ = bpy.data.lights.new(nm_, "AREA"); ld_.energy = e_; ld_.size = sz_; ld_.color = col_; lo_ = bpy.data.objects.new(nm_, ld_); S.collection.objects.link(lo_); lo_.location = wv("GATE", loc_); lo_.rotation_euler = rot_
 def a():
@@ -173,10 +207,10 @@ def a():
         for t, dx in ((18.0, 0), (20.5, (-1.45 if i == 0 else 1.45))): keyv(d, "location", ST.fr(t), (x0 + dx, d.location.y, d.location.z))
     glowk(GT["clock_light"], 0, 0.3); glowk(GT["clock_light"], 4.0, 0.3); glowk(GT["clock_light"], 4.2, 8); glowk(GT["clock_light"], 24, 8); glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 18, 3); glowk(GT["door_glow"], 21, 9)
     at(GT["clock_hand"], "rotation_euler", 0, (0, 0, 0)); at(GT["clock_hand"], "rotation_euler", 24, (0, 2.5, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
-shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-0.8, 2.4, 1.5), (4.6, 6.2, 0.5), 28), None, (4.53, (4.6, 2.3, 1.15), (5.9, 7.5, 0.55), 32), (11.6, (4.75, 2.65, 1.1), (5.9, 7.55, 0.55), 32), None,
-                             (11.63, (6.3, 7.65, 0.75), (4.6, 6.6, 0.5), 30), (15.4, (6.28, 7.6, 0.74), (4.6, 6.6, 0.5), 30), None, (15.43, (4.6, 4.2, 0.9), (3.2, 8.0, 0.5), 28), (17.8, (4.2, 4.0, 0.9), (2.4, 8.2, 0.5), 28), None,
+shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-0.8, 2.4, 1.5), (4.6, 6.2, 0.5), 28), None, (4.53, (5.55, 2.6, 1.55), (5.9, 7.6, 0.5), 32), (11.6, (5.7, 2.9, 1.5), (5.95, 7.65, 0.5), 32), None,
+                             (11.63, (6.3, 7.65, 0.75), (4.6, 6.6, 0.5), 30), (15.4, (6.28, 7.6, 0.74), (4.6, 6.6, 0.5), 30), None, (15.43, (5.2, 4.0, 1.0), (2.6, 8.0, 0.5), 28), (17.8, (4.6, 3.8, 1.0), (1.6, 8.3, 0.55), 28), None,
                              (17.83, (2.5, 3.0, 0.9), (0, 10.2, 1.2), 28), (24, (2.0, 4.0, 0.8), (0, 10.2, 1.2), 28)]), A, "backstage",
-     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), dof([(0, 6, 0), (4.53, 5.3, 5.6), (11.63, 2.1, 4.0), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
+     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), shot_light("GateKidRim", "GATE", (7.0, 9.2, 2.1), (4.7, 6.6, 0.5), 320, 1.5, (1.0, 0.85, 0.7)), dof([(0, 6, 0), (4.53, 5.3, 5.6), (11.63, 2.1, 4.0), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
 
 # =================================================================== CHAPTER 4: GIMTOPIA AFTER HOURS
 def town_base(lamp_e=6.0, win=2.5, night=False):
@@ -210,9 +244,9 @@ shot("street_walk", 44, "TOWN", cut([scam(0, 4.6, -1.5, 0.7, 30, -0.8, 0.0), sca
      after=lambda: town_base())
 ST.cam_linear = False
 # 6. the mayor announces the festival from the west rim of the fountain; the town stands in arcs facing him, our four in the middle of the front row
-MPX = -1.05
+MPX = -1.25                                                     # on the stone rim (r 1.1-1.3), not standing in the water
 def ring(r, deg): return (MPX - r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
-A = {"MayorPip": Act(MPX, 0.0, W_, "stand", z=0.46).look(5.6, 8.2, 0.45).look(13.2, 16.5, -0.4).hop(1.0, 0.3).hop(9.5, 0.35).hop(10.3, 0.35).pose(9, "cheer").pose(13, "stand")}
+A = {"MayorPip": Act(MPX, 0.0, W_, "stand", z=0.43).look(5.6, 8.2, 0.45).look(13.2, 16.5, -0.4).hop(1.0, 0.3).hop(9.5, 0.35).hop(10.3, 0.35).pose(9, "cheer").pose(13, "stand")}
 for n, dg in (("EmmaGim", -33), ("JackGim", -11), ("Sprocket", 11), ("WilliamGim", 33)):
     x_, y_ = ring(3.4, dg); A[n] = Act(x_, y_, math.atan2(-y_, MPX - x_))
 SLOTS = [ring(3.4, d) for d in (-56, 56)] + [ring(4.75, d) for d in (-48, -32, -16, 0, 16, 32, 48)] + [ring(6.1, d) for d in (-36, -24, -12, 0, 12, 24, 36)] + [ring(7.45, d) for d in (-19, -9.5, 0, 9.5, 19)] + [ring(8.8, d) for d in (-21, -14, -7, 0, 7, 14, 21)] + [ring(10.15, d) for d in (-12, -6, 0, 6, 12)]
@@ -220,17 +254,18 @@ SLOTS = [p for p in SLOTS if all(math.hypot(p[0] - lx, p[1] - ly) > 0.8 for lx, 
 for i, n in enumerate([n for n in ALLG[:26] if n != "MayorPip"]):
     x_, y_ = SLOTS[i]; r = life.persona(n).rng("mayor"); A[n] = a_ = Act(x_, y_, math.atan2(-y_, MPX - x_))      # each townsgim reacts on its own clock: late, early, once, twice, or turns to a neighbour first
     lag = r.uniform(0.1, 1.7)
-    if r.random() < 0.8: a_.hop(9.6 + lag, r.uniform(0.12, 0.42), r.uniform(0.3, 0.6))
-    if r.random() < 0.6: a_.hop(10.4 + lag + r.uniform(0.1, 0.5), r.uniform(0.12, 0.3), r.uniform(0.3, 0.45))
+    if r.random() < 0.8: a_.hop(9.6 + lag, r.uniform(0.3, 0.6), r.uniform(0.4, 0.62))
+    if r.random() < 0.6: a_.hop(10.5 + lag + r.uniform(0.15, 0.6), r.uniform(0.2, 0.42), r.uniform(0.35, 0.5))
     if r.random() < 0.45: tl = r.uniform(12.5, 16); a_.look(tl, tl + r.uniform(1.0, 2.0), r.choice((-1, 1)) * r.uniform(0.5, 0.9), r.uniform(-0.05, 0.1))
     if r.random() < 0.5: a_.hop(16.6 + r.uniform(0, 1.4), r.uniform(0.1, 0.25), r.uniform(0.3, 0.45))
     if r.random() < 0.35: t_ = r.uniform(1.5, 8); a_.look(t_, t_ + r.uniform(0.8, 1.6), r.choice((-1, 1)) * r.uniform(0.3, 0.6))
 # cameras all on the south side of the mayor-crowd line (no axis jump); the mayor is shot 3/4 from the south-west so the plaza bolt sits clear to his right, never growing out of his hat
-shot("mayor", 30, "TOWN", cut([(0, (-3.05, -2.05, 0.62), (MPX - 0.5, 0.3, 0.98), 30), (4.9, (-2.9, -1.95, 0.64), (MPX - 0.5, 0.3, 1.0), 30), None, (4.93, (-1.55, -1.15, 2.05), (-5.7, 0.2, 0.3), 24), (11.4, (-1.55, -1.05, 1.95), (-5.7, 0.2, 0.3), 24), None,
-                              (11.43, (-2.8, -1.8, 0.78), (MPX - 0.35, 0.2, 0.92), 34), (19.2, (-2.6, -1.68, 0.78), (MPX - 0.35, 0.2, 0.92), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
+shot("mayor", 30, "TOWN", cut([(0, (-2.75, -2.75, 0.62), (-1.45, 0.15, 0.98), 30), (4.9, (-2.65, -2.6, 0.64), (-1.45, 0.15, 1.0), 30), None, (4.93, (-1.55, -1.15, 2.05), (-5.7, 0.2, 0.3), 24), (11.4, (-1.55, -1.05, 1.95), (-5.7, 0.2, 0.3), 24), None,
+                              (11.43, (-2.55, -2.45, 0.76), (-1.5, 0.1, 0.95), 34), (19.2, (-2.45, -2.3, 0.76), (-1.5, 0.1, 0.95), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
                               (26.03, (-2.15, -1.05, 0.66), (-4.39, -0.45, 0.5), 32), (30, (-2.1, -1.05, 0.66), (-4.39, -0.45, 0.5), 32)]), A, "dusk",
      [(1, "MAYOR", "Citizens of Gimtopia! Your attention, please!"), (5, "MAYOR", "Tomorrow is a day off! The Bolt Festival begins at dawn!"), (12, "MAYOR", "There will be games! Which is odd, I know, but these ones are fun!"), (20, "SPROCKET", "Mayor Pip. He would rather throw a festival than fix a pothole."),
-      (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), dof([(0, 2.8, 4.0), (4.93, 4.5, 0), (11.43, 2.4, 2.8), (19.23, 2.6, 4.0), (26.03, 2.3, 2.8)], 30)))
+      (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), shot_light("MayorKey", "TOWN", (-3.6, -3.4, 2.6), (MPX, 0, 0.9), 220, 2.0, (1.0, 0.88, 0.75)), shot_light("MayorRim", "TOWN", (1.2, 1.0, 2.0), (MPX, 0, 0.95), 320, 1.2, (1.0, 0.72, 0.45)),
+                         shot_light("CrowdRim", "TOWN", (-10.5, 1.5, 3.2), (-5.0, 0, 0.5), 900, 4.0, (1.0, 0.68, 0.42)), dof([(0, 2.8, 4.0), (4.93, 4.5, 0), (11.43, 2.4, 2.8), (19.23, 2.6, 4.0), (26.03, 2.3, 2.8)], 30)))
 # 7. Coinz is closing up: he stands out in front of his shop, the kids in an arc on the street facing him
 A = {"Coinz": Act(7.0, 3.3, So * 0.8).hop(1.0, 0.25).pose(8, "cheer").pose(10, "stand").look(14, 17, -0.6), "JackGim": Act(2, 0.5, E).go(0, 4.5, 7.0, 1.0, "run").face(4.6, N).hop(6.5, 0.25).pose(12.5, "scared").pose(16, "stand"),
      "WilliamGim": Act(1, 0.9, E).go(2.5, 8.0, 8.3, 1.4, "walk").face(8.1, N * 1.38), "EmmaGim": Act(0.8, -0.2, E).go(2.2, 7.6, 5.7, 1.4, "walk").face(7.7, N * 0.62), "Sprocket": Act(2.6, -0.7, E).go(6.6, 9.4, 9.9, 0.9, "run").face(9.5, W_ * 0.8)}
@@ -270,7 +305,7 @@ A = {"ChefByte": Act(5.6, 5.3, So, z=0.4).fly(8.7, 9.5, 6.9, 3.5, 0.0).go(9.9, 1
      "Sprocket": Act(1.2, -2.6, N).go(2.8, 8, 3.1, 3.0, "walk").fly(8, 8.7, 3.1, 3.8, 0.42).face(8.8, So * 0.8 + E * 0.2),
      "Pops": Act(1.2, -3.0, N).go(33.3, 36.6, 2.2, 2.4, "walk").face(38.2, E * 0.4).look(46, 50, 0.4)}
 def a():
-    lights(DN["lights"], 220)
+    lights(DN["lights"], 120)
     for i, s_ in enumerate(DN["shakes"]):
         r0 = tuple(s_.location); keyv(s_, "scale", 1, (0, 0, 0)); at(s_, "scale", 11.0, (0, 0, 0)); at(s_, "scale", 11.3, (1, 1, 1)); at(s_, "scale", 13 + i * 2.5, (1, 1, 1)); at(s_, "scale", 18 + i * 2.5, (1, 1, 0.15))
     for t, o in ((0, 0), (0.3, 1.3), (3, 1.3), (4.5, 0), (32.5, 0), (33.2, 1.3), (36, 1.3), (37, 0)): at(DN["door"], "rotation_euler", t, (0, 0, o))
@@ -294,7 +329,7 @@ shot("diner", 80, "DINER", holds(DSEQ, 80), A, "indoor",
       (17, "WILLIAM", "My energy counter went up. I have a counter."), (20, "CHEF", "Energy is money. Energy is dinner. Energy is you. Do not run out."), (25, "EMMA", "There is a machine in a lab at our school. It pulled us in."), (29, "JACK", "I may have pressed a button."),
       (31, "EMMA", "He pressed the button."), (38, "POPS", "Sprocket said players. I said, Sprocket says a lot of things."), (42, "MAMA", "Pops. Look at them."), (44, "POPS", "Huh. No game faces."), (47, "WILLIAM", "Is there a way back out?"),
       (50, "POPS", "A door from the outside. That is only one of Nana Gloop's old stories."), (55, "DOT", "The one with the fog!"), (57, "MAMA", "Not at dinner, Dot."), (60, "SPROCKET", "So where do they sleep? The prop room is locked."),
-      (64, "MAMA", "They are children. They sleep at our house."), (68, "JACK", "Thank you. Really."), (71, "CHEF", "And tomorrow they eat breakfast here. Paying customers."), (75, "WILLIAM", "We have zero energy."), (77, "CHEF", "Then tomorrow you work.")], after=lambda: (a(), dof_from(DSEQ, 80)))
+      (64, "MAMA", "They are children. They sleep at our house."), (68, "JACK", "Thank you. Really."), (71, "CHEF", "And tomorrow they eat breakfast here. Paying customers."), (75, "WILLIAM", "We have zero energy."), (77, "CHEF", "Then tomorrow you work.")], after=lambda: (a(), shot_light("DinerKey", "DINER", (6.2, 0.35, 2.3), (5.2, 1.6, 0.6), 160, 1.6, (1.0, 0.9, 0.78)), shot_light("DinerRim", "DINER", (5.2, 4.3, 1.9), (5.2, 1.0, 0.6), 120, 1.2, (0.85, 0.9, 1.0)), dof_from(DSEQ, 80)))
 # 11. Nana Gloop's bench, on the way home: Dot at her feet, three neighbours and the kids in one wide arc on the street, Mama and Pops strolling on ahead
 def narc(deg): return (10.5 + 3.0 * math.cos(math.radians(deg)), 2.75 + 3.0 * math.sin(math.radians(deg)))
 A = {"NanaGloop": Act(10.5, 2.75, So * 0.55, z=0.31), "Mama": Act(7, -1.3, E).go(0, 20, 21, -1.3, "walk"), "Pops": Act(6.2, -2.0, E).go(0, 20, 20.2, -2.0, "walk"),
