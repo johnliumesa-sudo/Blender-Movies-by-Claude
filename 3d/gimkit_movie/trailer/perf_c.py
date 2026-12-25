@@ -36,6 +36,15 @@ def laugh(t0, dur=1.0, amp=1.0, hz=7.0, back=1.0, rock=1.0, ph=0.0, pre=0.14, fo
     return fn
 
 
+def eyes_track(shut, wide):
+    """Eyes open before the laugh takes them, closed arcs through it, then wide open (the after-laugh look)."""
+    def fn(D, t, k):
+        if t < shut: D["expr"] = "neutral"
+        elif t < wide: D["expr"] = "happy"
+        else: D["expr"] = "wide"
+    return fn
+
+
 def bench_bounce(t0, h=0.06, d=0.22):
     """A seated jump: crouch, pop up off the bench, land with a squash that rings down (adds to the root, no Act.hop needed)."""
     def fn(D, t, k):
@@ -53,7 +62,7 @@ HIT10 = 0.50                                                     # Jack's bounce
 def act_T10_booth(T):
     return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)),
             "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
-            "JackGim": Act(4.30, 1.05, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)),
+            "JackGim": Act(4.30, 1.05, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)).do(clamp_fwd(0.26)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.18))),
             "WilliamGim": Act(6.22, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
 
 
@@ -61,8 +70,8 @@ def act_T10_booth(T):
 # and a bounce that jolts the table at HIT11; Emma's laugh comes back after it, a beat late.
 HIT11 = 0.62
 def act_T11_shakes(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4, blinks=False).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)).do(clamp_fwd(0.02)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.12))),
-            "EmmaGim": Act(5.84, 0.34, N + 0.35, "stand", z=0.25).calm(0.4, blinks=False).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.15)))}   # squash width stays clear of Dot
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4, blinks=False).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)).do(clamp_fwd(0.02)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.12))).do(eyes_track(0.30, 1.0)),
+            "EmmaGim": Act(5.92, 0.34, N + 0.35, "stand", z=0.25).calm(0.4, blinks=False).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.15), side=min(D["side"], 0.04))).do(eyes_track(0.10, 0.92))}   # squash width stays clear of Dot
 
 
 # ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
@@ -108,12 +117,12 @@ def act_T12_arena(T):
          .look(2.08, T, -0.9, 0.05).do(jack_leap))
     Em = (Act(0.05, -0.9, N + 0.2, "stand").calm(0.3).look(0.0, 0.12, -0.3)
           .go(0.12, 1.95, 0.0, 2.7, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(1.95, 0.7)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
-    Wi = (Act(-5.3, -0.2, N - 0.75, "stand").calm(0.3)
-          .go(0.45, 2.26, -2.45, 3.05, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 0.4)).do(lambda D, t, k: D.update(fwd=max(D["fwd"], -0.1))))
+    Wi = (Act(-5.8, 1.0, N - 0.9, "stand").calm(0.3)
+          .go(0.45, 2.26, -2.2, 3.45, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 0.4)).do(lambda D, t, k: D.update(fwd=max(D["fwd"], -0.1))))
     return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
             "QuizmasterQ": Act(1.35, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
             "Astro": Act(3.6, 2.4, N + 0.3, "stand", z=0.24).calm(0.7).look(1.5, T, 0.55, 0.0).hop(1.92, 0.14, 0.3),
-            "Pumpkin": Act(-3.6, 2.5, N - 0.4, "stand", z=0.24).calm(0.7).look(1.62, T, -0.65, 0.0),
+            "Pumpkin": Act(-6.6, 3.4, E, "stand").calm(0.7).go(1.35, 2.25, -3.6, 2.5, "run", z=0.24).face(2.3, N - 0.4).do(arrive_brake(2.25, 0.5)).look(2.3, T, -0.65, 0.0),
             "Rocketeer": Act(3.9, -1.2, N + 0.6).go(0.0, 2.0, 1.4, 1.55, "run").do(arrive_brake(2.0, 0.8))}
 
 
@@ -156,7 +165,7 @@ def _shakes_jump(c, hit, kicks, shift=None):
     ST = c.ST
     for i, o in enumerate(c.H["shakes"]):
         if "_home" not in o: o["_home"] = tuple(o.location); o["_rot"] = tuple(o.rotation_euler)
-        hx, hy, hz = o["_home"]; h, dl, tl = kicks[i]; hx += (shift or {}).get(i, 0.0)
+        hx, hy, hz = o["_home"]; h, dl, tl = kicks[i]; sh = (shift or {}).get(i, 0.0); sh = sh if isinstance(sh, tuple) else (sh, 0.0); hx += sh[0]; hy += sh[1]
         for f in range(ST.f0, ST.f1 + 1):
             t = (f - ST.f0) / 24.0; v = t - hit - dl; z = 0.0; rx = ry = 0.0
             if 0 <= v < 0.26: z = 4 * h * (v / 0.26) * (1 - v / 0.26)
@@ -182,7 +191,7 @@ def _diner_lights(c, tag):
 
 
 def fx_T10_booth(c, T):
-    _blur(c); _shakes_jump(c, HIT10, [(0.12, 0.00, 0.20), (0.10, 0.05, -0.16), (0.14, 0.025, 0.22)]); _diner_lights(c, "T10")
+    _blur(c); _shakes_jump(c, HIT10, [(0.17, 0.00, 0.22), (0.15, 0.05, -0.18), (0.19, 0.025, 0.24)], {0: (-0.12, 0.0), 1: (0.12, 0.0), 2: (0.0, 0.16)}); _diner_lights(c, "T10")
 
 
 def fx_T11_shakes(c, T):
@@ -206,12 +215,25 @@ def _follow_cam(c, cam, f0, f1):
     cd = cam.data; cam.animation_data_clear(); cd.animation_data_clear(); cd.lens = 28; prev = None; aim = None
     for f in range(f0 - 12, f1 + 13):
         ff = max(f0, min(f1, f)); j = at(tau(ff)); j.z = 0.0
-        loc = j - D * 3.6 + R * 0.75 + Vector((0, 0, 0.55)); t = (ff - f0) / 24.0
-        hold = P[f1] + Vector((0, 0, 1.15)); want = (P[ff] + D * 1.2 + Vector((0, 0, 0.85))).lerp(hold, life.ease((t - 0.6) / 0.6))
+        t = (ff - f0) / 24.0; back = 3.6 - 1.0 * life.ease((t - 0.6) / 0.7)
+        loc = j - D * back + R * 0.6 + Vector((0, 0, 0.55))
+        hold = P[f1] + Vector((0, 0, 1.0)); want = (P[ff] + D * 1.2).lerp(hold, life.ease((t - 0.6) / 0.6)); want.z = P[f1].z + 1.0
         aim = want if aim is None else aim.lerp(want, 0.35)
         cam.location = loc; q = (aim - loc).to_track_quat("-Z", "Y"); e = q.to_euler("XYZ", prev) if prev else q.to_euler("XYZ"); prev = e; cam.rotation_euler = e
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
     cd.dof.use_dof = True; cd.dof.focus_object = root; cd.dof.aperture_fstop = 5.6
+
+
+def _push_cam(cam, O, keys, f0, f1):
+    """Forward-only push keyed on every frame: still on the cut, eases in, eases out on the last frame, held on the handles
+    (the stock two keys sit 12 frames outside the cut, so on screen they played as a drift that seemed to back out)."""
+    from mathutils import Vector
+    (p0, q0, l0), (p1, q1, l1) = keys[0], keys[-1]; O = Vector(O); cam.animation_data_clear(); cam.data.animation_data_clear(); prev = None
+    for f in range(f0 - 12, f1 + 13):
+        u = life.ease((min(f1, max(f0, f)) - f0) / max(1, f1 - f0)); p = O + Vector(p0).lerp(Vector(p1), u); q = O + Vector(q0).lerp(Vector(q1), u)
+        cam.location = p; e = (q - p).to_track_quat("-Z", "Y").to_euler("XYZ", prev) if prev else (q - p).to_track_quat("-Z", "Y").to_euler("XYZ"); prev = e; cam.rotation_euler = e
+        cam.data.lens = l0 + (l1 - l0) * u
+        cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f); cam.data.keyframe_insert("lens", frame=f)
 
 
 def _patch_camera(c):
@@ -223,6 +245,7 @@ def _patch_camera(c):
         def wrapped(cc, name, O, keys, f0, f1, focus, fstop, _f=f):
             o = _f(cc, name, O, keys, f0, f1, focus, fstop)
             if name == "T12_arena": _follow_cam(cc, o, f0, f1)
+            elif name in ("T10_booth", "T11_shakes"): _push_cam(o, O, keys, f0, f1)
             return o
         wrapped._c_wrapped = True; m.camera = wrapped
 
