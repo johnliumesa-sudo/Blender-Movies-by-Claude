@@ -114,3 +114,15 @@ Strips: `*_round2.jpg`.
 - top: the OTS is half flat orange pit, with his head a sliver and Dagon a speck (reframe: shoulder bottom-right third, ledges and dragon in the
   rest); "To do it alone" plays in the extreme wide (hold or push in on the medium); the pit has no texture or haze; no reaction beat
   (recoil) on the look-down.
+
+## Round 3 for Nightshade (22:18-22:35): the slip lift reads as carrying
+- Jack now **rides on Dagon's back** from the catch to the ledge. Measured per frame on the evaluated meshes (`movie/ep8_check_ride.py`):
+  the top of Dagon under him is 0.80 m above its root in the fly pose, so he rides 0.92 m above it. The gap during the ride is +2 to +4 cm, with
+  a -3 cm squash on the landing contact (3.9-4.0 s) and no penetration elsewhere. The slab check (`ep8_check_clear.py`) shows no overlap.
+- Beats: the fall ends on contact with a landing squash (a short hop ends exactly at the catch). Dagon **dips 0.3 m under the weight**
+  (3.85-4.15 s), then **flaps up** with a faster, stronger wingbeat (5.6 Hz while carrying, against 3.8 Hz otherwise). Jack **hugs down** onto its back
+  (a forward tilt that rocks with the beats). It carries him over the ledge, Jack **hops off** onto the planks with a squash, and Dagon is pushed
+  down by the jump, then pops up and away.
+- **Hands grip:** gims have no arms by design, so the grip is played as the hug-down tilt. There are no hands to place.
+- The 3.13-6.6 s take was widened (22-24 mm) and follows the lift, so both stay in frame (`lava_slip_lift_detail.jpg`, every 0.25 s).
+- **No new critic pass** was asked for this round. The scores still stand at the round-2 result: climb 6, slip 5, top 6.
