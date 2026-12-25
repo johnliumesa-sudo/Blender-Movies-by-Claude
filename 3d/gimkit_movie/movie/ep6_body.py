@@ -6,6 +6,7 @@ PETS = ["dagon", "axolotl", "finx"]
 S.render.resolution_y = 804                                     # 2.39:1 scope frame (1920 x 804), the film standard; the shared runner still sets 16:9
 # ==== SHOTS
 GT = SETS["GATE"][1]; PP = SETS["PETPARK"][1]; AR = SETS["ARENA"][1]
+for b_ in AR["bolts"]: b_.scale = (0, 0, 0)                     # the collect-mode energy bolts are not part of this quiz and float in front of the close shots
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FG = ["Fogged1", "Fogged2", "Fogged3", "Fogged4"]
 NEST = PP["nests"]
 SET_OF = {}                                                      # shot name -> the one set it is filmed on
@@ -125,11 +126,13 @@ gk_direct.KEEP |= {(n, i) for n in NAMES for i in range(12)} - LET
 HAND = ((0, -6.6, 2.2), (0, 3.0, 1.6), 30)                       # the hand-off 6->7 framing (episode 7 opens on the same)
 def REV(x=0.0, y=-5.2, z=2.6, lens=28): return ((x, y - 0.9, z + 0.4), (0, 4.8, 2.3), lens)                     # over the contestants to Q and the whole question screen (fits the 2.39 frame)
 Q_C1 = ((0.25, 0.2, 0.95), (0, 4.4, 0.52), 55); Q_C2 = ((-0.3, 0.2, 0.95), (0, 4.4, 0.52), 55)      # Q from between the contestants (their eye line), with headroom
-def MED(x, y=1.0, side=0.3, d=4.3, lens=50, push=0.0, two=None):
+def MED(x, y=1.0, side=0.3, d=3.0, lens=35, push=0.0, two=None):
     """Contestant medium shot from in front (the screen side), eye level, 3/4 turned by side (rad), framed with
     headroom for the 2.39 frame. two: x of a second contestant to hold in a two-shot. push: metres of slow push-in."""
     cx = x if two is None else (x + two) / 2; dd = d if two is None else d + 0.25 * abs(two - x)
-    cam = (cx + dd * math.sin(side), y + dd * math.cos(side), 0.72); tgt = (cx, y, 0.46)
+    cam = (cx + dd * math.sin(side), y + dd * math.cos(side), 0.85); tgt = (cx, y, 0.42)
+    if math.hypot(cam[0], cam[1] - 4.4) < 1.3: cam = (cx - dd * math.sin(side), cam[1], cam[2])      # never put the lens in (or right behind) Q
+    if math.hypot(cam[0], cam[1] - 4.4) < 1.3: cam = (cam[0] + (1.3 if cam[0] >= 0 else -1.3), cam[1], cam[2])
     if not push: return cam, tgt, lens
     c1 = tuple(c + (t_ - c) * push / dd for c, t_ in zip(cam, tgt)); c1 = (c1[0], c1[1], 0.7)
     return cam, tgt, lens, c1, tgt
@@ -150,10 +153,13 @@ A["JackGim"].go(4, 11.5, 0, 13.5, "walk"); A["EmmaGim"].go(4.8, 12.5, -0.55, 13.
 def a():
     for i, d in enumerate(GT["door"]): x0 = d.location.x; keyv(d, "location", 1, (x0 + (-1.45 if i == 0 else 1.45), d.location.y, d.location.z))
     glowk(GT["door_glow"], 0, 3.0); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
+    R_ = SETS["GATE"][0]                                         # key + rim where the walk really happens (the set's own lights sit by the turnstiles at y 0-1.4)
+    gs.area(R_, (-2.6, 6.2, 3.6), 3.0, 900, (1.0, 0.95, 0.9), rot=(0.75, 0, -0.6), name="ep6_key")
+    gs.area(R_, (0, 11.4, 2.6), 2.5, 500, (1.0, 0.75, 0.45), rot=(-1.2, 0, 0), name="ep6_rim")
 scene("through", 14, "GATE", "backstage", A, [(2.0, "SPROCKET", "Okay. Stay close. Do not touch the unloaded bits.")],
       keys=K(14, (0, (0, 2, 1.0), (0, 7.4, 0.5), 35, (0, 2.5, 1.0), (0, 7.4, 0.5)),
              (3.2, (-3.5, 9.4, 1.2), (0.3, 7.6, 0.6), 28, (-3.5, 9.4, 1.2), (0.0, 8.8, 0.6)),
-             (7.6, (0.4, 2.0, 1.4), (0, 10, 1.9), 30, (0.2, 4.2, 1.4), (0, 10, 1.9))), after=a)
+             (7.6, (0.4, 2.0, 1.1), (0, 10, 1.2), 30, (0.4, 2.0, 1.7), (0, 10, 1.9))), after=a)     # pedestal up and tilt as they go through (the old dolly drove the lens into a cone prop at y 2.7: white frames)
 # 2. the half-loaded map
 A = trio(0, 0.8, N, dx=1.2); A["Sprocket"] = Act(1.8, 1.4, N)
 A["JackGim"].go(1, 9, 0, 4.5, "walk"); A["WilliamGim"].go(1.15, 9.15, 1.2, 4.1, "walk"); A["EmmaGim"].go(1.3, 9.3, -1.2, 4.1, "walk"); A["Sprocket"].go(1.4, 9, 2.0, 4.8, "walk").face(9.4, W_)
@@ -286,7 +292,9 @@ scene("after_fight", 22, "PETPARK", "day", A, [(1.0, "WILLIAM", "We have a team.
 # 12. on toward the arena (west across the park, into the low sun)
 A = {"JackGim": Act(4.5, 5.2, W_).go(1, 16, -2.5, 5.2, "walk"), "WilliamGim": Act(5.1, 6.3, W_).go(1.15, 16.15, -1.9, 6.3, "walk"), "EmmaGim": Act(4.8, 4.0, W_).go(1.3, 16.3, -2.2, 4.0, "walk"),
      "Sprocket": Act(6.6, 5.7, W_).go(1.2, 16, -0.4, 5.7, "walk")}
-A["Dagon"] = Act(4.3, 5.2, W_, "fly", z=1.3).go(1, 16, -2.7, 5.2, "fly"); A["Finx"] = Act(3.4, 4.5, W_).go(1, 16, -3.6, 4.5, "walk"); A["Axolotl"] = Act(3.4, 5.8, W_).go(1, 16, -3.6, 5.8, "walk")
+A["Dagon"] = Act(4.3, 5.2, W_, "fly", z=1.3).go(1.4, 9.0, 0.6, 5.6, "fly").go(9.0, 16.4, -2.7, 5.0, "fly")         # pets each on their own clock: Dagon drifts,
+A["Finx"] = Act(3.4, 4.5, W_).go(0.6, 4.2, -0.8, 4.3, "run").face(4.6, E).go(6.8, 8.4, 1.6, 4.4, "run").face(8.7, W_).go(9.4, 15.2, -3.6, 4.5, "walk")   # Finx scouts ahead and doubles back,
+A["Axolotl"] = Act(3.4, 5.8, W_).go(2.1, 17.0, -3.2, 5.9, "walk").hop(11.0, 0.12)                                                                    # the axolotl dawdles
 def a(): lights(PP["lights"], 1100)
 scene("onward", 18, "PETPARK", "dusk", A, [(2.0, "WILLIAM", "Trivia. Finally something I am good at."), (6.4, "JACK", "I am good at trivia."), (9.0, "EMMA", "You are good at games, Jack. Not school."),
       (12.6, "JACK", "Trivia is a game.")],
@@ -340,7 +348,7 @@ scene("round1", 24, "ARENA", "game", A, [(2.0, "QUIZ", "Round one. Twelve times 
              (6.5,) + MED(-3.0, side=-0.3, push=0.5),
              (9.8,) + Q_C1,
              (14.2,) + MED(-0.6, side=0.35),
-             (17.3,) + MED(-3.0, side=-0.25, lens=45, two=-1.8),
+             (17.3,) + MED(-3.0, side=-0.25, lens=32, two=-1.8),
              (20.6, (6.5, 5.0, 3.2), (0.4, 1.2, 0.4), 28)), after=a)
 # 17. round 2: the fog answers
 A = contest(lambda A: A["Fogged1"].hop(6.4, 0.2))
@@ -352,7 +360,7 @@ scene("round2", 22, "ARENA", "game", A, [(1.6, "QUIZ", "Round two. The capital o
       (12.0, "WILLIAM", "They remember everything. They just do not care anymore."), (17.0, "QUIZ", "One all.")],
       keys=K(22, (0,) + REV(1.4, -5.0, 2.4),
              (6.2,) + MED(1.0, side=0.3),
-             (9.4,) + MED(-0.6, side=-0.2, lens=45, two=-1.8),
+             (9.4,) + MED(-0.6, side=-0.2, lens=32, two=-1.8),
              (11.8,) + MED(-3.0, side=-0.3, push=0.4),
              (16.8,) + Q_C2,
              (19.2,) + REV(0, -5.4, 2.8, 30)), after=a)
@@ -367,8 +375,8 @@ scene("round3", 22, "ARENA", "game", A, [(1.6, "QUIZ", "H two O is better known 
              (4.7,) + MED(-3.0, side=-0.3),
              (7.2,) + REV(-1.0, -5.0, 2.5),
              (10.8,) + MED(-1.8, side=0.3),
-             (15.2,) + MED(-0.6, side=0.3, lens=45, two=-1.8),
-             (17.2,) + MED(-1.8, side=-0.2, lens=55, push=0.5),
+             (15.2,) + MED(-0.6, side=0.3, lens=32, two=-1.8),
+             (17.2,) + MED(-1.8, side=-0.2, lens=40, push=0.5),
              (19.6, (6.5, 5.0, 3.2), (0.4, 1.2, 0.4), 28)), after=a)
 # 19. Jack freezes
 A = contest(lambda A: (A["JackGim"].look(3, 9, -0.9, 0).look(9, 14, 0, 0).pose(13, "scared"), A["Fogged3"].hop(16.0, 0.2), A["EmmaGim"].face(5, W_ - 0.6)))
@@ -378,8 +386,8 @@ def a():
 scene("freeze", 26, "ARENA", "game", A, [(1.6, "QUIZ", "Round four. How many sides on a triangle?"), (6.4, "EMMA", "Jack. Jack, that is yours."), (9.6, "JACK", "It is... it has... um."),
       (13.6, "QUIZ", "Tick. Tock."), (16.4, "GLITCH", "Three."), (19.4, "QUIZ", "Two all. One question left."), (22.6, "JACK", "I knew that. I knew that!")],
       keys=K(26, (0,) + REV(0.8, -5.2, 2.6),
-             (6.2,) + MED(-0.6, side=0.25, lens=45, two=-1.8),
-             (10.0,) + MED(-1.8, side=-0.15, lens=60, d=4.8, push=1.2),
+             (6.2,) + MED(-0.6, side=0.25, lens=32, two=-1.8),
+             (10.0,) + MED(-1.8, side=-0.15, lens=42, d=3.4, push=0.8),
              (14.0,) + Q_C1,
              (16.3,) + MED(3.6, side=0.3),
              (19.2,) + REV(-0.8, -5.4, 2.8, 30),
@@ -409,7 +417,7 @@ scene("final_q", 24, "ARENA", "game", A, [(1.8, "QUIZ", "Final question. The fas
              (9.3, (-4.6, 4.2, 1.2), (-1.5, 1.0, 0.65), 35),
              (11.8,) + REV(-1.2, -5.2, 2.6),
              (14.8,) + MED(-3.0, side=-0.3),
-             (19.2,) + MED(-1.8, side=0.2, lens=45, two=-0.6)), after=a)
+             (19.2,) + MED(-1.8, side=0.2, lens=32, two=-0.6)), after=a)
 # 22. the win
 A = contest(lambda A: [A[n].hop(0.6 + 0.2 * i, 0.4).pose(1.2, "cheer") for i, n in enumerate(KG)] and [A[n].pose(3 + 0.3 * i, "scared") for i, n in enumerate(FG)])
 A["Dagon"] = Act(-1.2, -0.2, N, "fly", z=1.2); A["Finx"].hop(1.4, 0.3)
@@ -419,7 +427,7 @@ def a():
 scene("win", 18, "ARENA", "game", A, [(0.6, "JACK", "Yes! Three to two!"), (4.4, "EMMA", "We did it!"), (8.4, "QUIZ", "Three... to... two.")],
       keys=K(18, (0, (-3.3, 4.9, 1.1), (-1.8, 0.8, 0.7), 32),
              (4.2,) + MED(-0.6, side=0.3),
-             (6.2,) + MED(3.6, side=0.3, lens=40, two=2.3),
+             (6.2,) + MED(3.6, side=0.3, lens=30, two=2.3),
              (8.2,) + Q_C1,
              (12.0, (0, -6.6, 2.9), (0, 4.8, 1.65), 28, (0, -5.8, 2.8), (0, 4.8, 1.65))), after=a)
 # 23. Q snaps out of it
