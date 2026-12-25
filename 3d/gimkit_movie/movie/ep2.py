@@ -13,7 +13,7 @@ cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collecti
 import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_anim as ga
 from gk_anim import Act
 gs.init_mats(); pi = math.pi; N, E, W_, So = pi / 2, 0.0, pi, -pi / 2
-import gk_direct; gk_direct.KEEP |= {("gate", 1), ("gate", 2), ("gate", 3)} | {(n_, i_) for n_ in ("town_reveal", "mayor", "coinz", "empty", "dot", "diner", "nana", "home", "window", "edge") for i_ in range(40)}      # hand-framed: the director leaves every hold of these shots alone
+import gk_direct; gk_direct.KEEP |= {("gate", 1), ("gate", 2), ("gate", 3), ("gate", 4)} | {(n_, i_) for n_ in ("town_reveal", "mayor", "coinz", "empty", "dot", "diner", "nana", "home", "window", "edge") for i_ in range(40)}      # hand-framed: the director leaves every hold of these shots alone
 
 # ------------------------------------------------------------------ world: every set lives in the same file, far apart
 import gk_sets2 as g2
@@ -262,10 +262,10 @@ for i, n in enumerate([n for n in ALLG[:26] if n != "MayorPip"]):
 # cameras all on the south side of the mayor-crowd line (no axis jump); the mayor is shot 3/4 from the south-west so the plaza bolt sits clear to his right, never growing out of his hat
 shot("mayor", 30, "TOWN", cut([(0, (-2.75, -2.75, 0.62), (-1.45, 0.15, 0.98), 30), (4.9, (-2.65, -2.6, 0.64), (-1.45, 0.15, 1.0), 30), None, (4.93, (-1.55, -1.15, 2.05), (-5.7, 0.2, 0.3), 24), (11.4, (-1.55, -1.05, 1.95), (-5.7, 0.2, 0.3), 24), None,
                               (11.43, (-2.55, -2.45, 0.76), (-1.5, 0.1, 0.95), 34), (19.2, (-2.45, -2.3, 0.76), (-1.5, 0.1, 0.95), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
-                              (26.03, (-2.15, -1.05, 0.66), (-4.39, -0.45, 0.5), 32), (30, (-2.1, -1.05, 0.66), (-4.39, -0.45, 0.5), 32)]), A, "dusk",
+                              (26.03, (-3.05, -2.15, 0.55), (-4.55, -0.7, 0.52), 40), (30, (-3.0, -2.1, 0.55), (-4.55, -0.7, 0.52), 40)]), A, "dusk",
      [(1, "MAYOR", "Citizens of Gimtopia! Your attention, please!"), (5, "MAYOR", "Tomorrow is a day off! The Bolt Festival begins at dawn!"), (12, "MAYOR", "There will be games! Which is odd, I know, but these ones are fun!"), (20, "SPROCKET", "Mayor Pip. He would rather throw a festival than fix a pothole."),
-      (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), shot_light("MayorKey", "TOWN", (-3.6, -3.4, 2.6), (MPX, 0, 0.9), 220, 2.0, (1.0, 0.88, 0.75)), shot_light("MayorRim", "TOWN", (1.2, 1.0, 2.0), (MPX, 0, 0.95), 320, 1.2, (1.0, 0.72, 0.45)),
-                         shot_light("CrowdRim", "TOWN", (-10.5, 1.5, 3.2), (-5.0, 0, 0.5), 900, 4.0, (1.0, 0.68, 0.42)), dof([(0, 2.8, 4.0), (4.93, 4.5, 0), (11.43, 2.4, 2.8), (19.23, 2.6, 4.0), (26.03, 2.3, 2.8)], 30)))
+      (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), shot_light("MayorKey", "TOWN", (-3.6, -3.4, 2.6), (MPX, 0, 0.9), 110, 2.0, (1.0, 0.88, 0.75)), shot_light("MayorRim", "TOWN", (1.2, 1.0, 2.0), (MPX, 0, 0.95), 140, 1.2, (1.0, 0.72, 0.45)),
+                         shot_light("CrowdRim", "TOWN", (-10.5, 1.5, 3.2), (-5.0, 0, 0.5), 900, 4.0, (1.0, 0.68, 0.42)), dof([(0, 2.8, 4.0), (4.93, 4.5, 0), (11.43, 2.4, 2.8), (19.23, 2.6, 4.0), (26.03, 2.1, 2.8)], 30)))
 # 7. Coinz is closing up: he stands out in front of his shop, the kids in an arc on the street facing him
 A = {"Coinz": Act(7.0, 3.3, So * 0.8).hop(1.0, 0.25).pose(8, "cheer").pose(10, "stand").look(14, 17, -0.6), "JackGim": Act(2, 0.5, E).go(0, 4.5, 7.0, 1.0, "run").face(4.6, N).hop(6.5, 0.25).pose(12.5, "scared").pose(16, "stand"),
      "WilliamGim": Act(1, 0.9, E).go(2.5, 8.0, 8.3, 1.4, "walk").face(8.1, N * 1.38), "EmmaGim": Act(0.8, -0.2, E).go(2.2, 7.6, 5.7, 1.4, "walk").face(7.7, N * 0.62), "Sprocket": Act(2.6, -0.7, E).go(6.6, 9.4, 9.9, 0.9, "run").face(9.5, W_ * 0.8)}
