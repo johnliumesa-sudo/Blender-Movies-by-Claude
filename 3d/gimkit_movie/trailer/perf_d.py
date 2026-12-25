@@ -29,16 +29,16 @@ def act_T13_lamp_dies(T): return {}
 # ---------------------------------------------------------------- T14_dot_sees: close on Dot looking up. Eyes first, then the body.
 def act_T14_dot_sees(T):
     def dot(D, t, k):
-        up = smooth(t, 0.30, 0.75)                               # the body follows the eyes, late and slow
-        D["fwd"] += -0.10 * up + 0.025 * spring(t, 0.75, 1, 7, 5)   # weight rocks back onto the heels, a small settle
-        D["sq"] += -0.05 * up + 0.03 * smooth(t, 0.0, 0.25) * (1 - up)   # held breath: a tiny gather, then she draws up tall
-        D["side"] += 0.03 * up
-        D["eye_w"] = {"wide": 0.25 + 0.6 * smooth(t, 0.18, 0.45)}
-        b = smooth(t, 0.82, 1.05)                                # one foot eases back half a step (weight off it first)
-        D["feet"][1].update(fwd=-0.035 * b, lift=0.03 * bell(t, 0.82, 1.05), pitch=-0.12 * bell(t, 0.82, 1.05))
-        D["acc_p"] += -0.12 * up + 0.06 * spring(t, 0.75, 1, 9, 5)  # the cap lags the lean
-    return {"Dot": Act(35.0, -0.1, So - 0.62, "stand").calm(0.15, blinks=False)
-            .eyes(0.05, T + 1, 0.55, 0.45).look(0.28, T + 1, 0.5, 0.42).blink(0.62).do(dot)}
+        e = smooth(t, 0.06, 0.24); up = smooth(t, 0.30, 0.78)     # eyes snap up first; the body follows, late and slow
+        D["eye_x"] = 0.55 * e; D["eye_y"] = 0.95 * e
+        D["fwd"] += -0.24 * up + 0.04 * spring(t, 0.78, 1, 7, 5)   # weight rocks back onto the heels, a small settle
+        D["sq"] += -0.06 * up + 0.04 * bell(t, 0.0, 0.3)          # a tiny gather (breath held), then she draws up tall
+        D["side"] += 0.05 * up; D["twist"] += 0.08 * up
+        D["eye_w"] = {"wide": 0.2 + 0.7 * smooth(t, 0.2, 0.45)}
+        b = smooth(t, 0.82, 1.08)                                # one foot eases back half a step (weight off it first)
+        D["feet"][1].update(fwd=-0.035 * b, lift=0.03 * bell(t, 0.82, 1.08), pitch=-0.12 * bell(t, 0.82, 1.08))
+        D["acc_p"] += -0.18 * up + 0.08 * spring(t, 0.78, 1, 9, 5)  # the cap lags the lean
+    return {"Dot": Act(35.0, -0.1, So - 0.62, "stand").calm(0.1, blinks=False).do(dot)}
 
 
 # ---------------------------------------------------------------- T15_dot_runs: Dot runs at the lens, the fog surging behind
@@ -52,7 +52,7 @@ def act_T15_dot_runs(T):
         D["eye_w"] = {"wide": 0.7}
         D["root"]["roll"] += 0.035 * math.sin(t * 9.0) * smooth(t, 0.4, 0.7)   # a scramble, not a march
     return {"Dot": Act(35.5, 0.12, W - 0.15, "scared").calm(0.0)
-            .go(0.12, T + 0.25, 30.4, -0.38, "run", warp=accel(2.0)).do(dot)}
+            .go(0.12, T + 0.25, 28.6, -0.6, "run", warp=accel(2.0)).do(dot)}
 
 
 # ---------------------------------------------------------------- T16_kids_run: three abreast, flat out, each with their own gait
@@ -64,9 +64,9 @@ def act_T16_kids_run(T):
     def will(D, t, k):                                           # the straggler: upright, wobbling, looks back once
         D["fwd"] -= 0.05; D["side"] += 0.06 * math.sin(t * 13.0 + 0.7)
         g = env(t, 0.45, 0.95, 0.12, 0.2); D["twist"] -= 0.35 * g; D["eye_x"] -= 1.0 * g; D["eye_w"] = {"wide": 0.8}
-    return {"JackGim": Act(31.5, 0.28, W).calm(0).go(0, T + 0.2, 28.3, 0.12, "run").do(jack),
-            "EmmaGim": Act(32.0, 1.2, W - 0.05).calm(0).go(0, T + 0.2, 28.7, 0.95, "run").do(emma),
-            "WilliamGim": Act(32.7, -0.82, W + 0.04).calm(0).go(0, T + 0.2, 29.85, -1.02, "run").do(will)}
+    return {"JackGim": Act(31.3, 0.25, W).calm(0).go(0, T + 0.2, 27.3, 0.12, "run").do(jack),
+            "EmmaGim": Act(32.2, 1.55, W - 0.05).calm(0).go(0, T + 0.2, 28.0, 1.35, "run").do(emma),
+            "WilliamGim": Act(32.4, -1.05, W + 0.04).calm(0).go(0, T + 0.2, 28.6, -1.25, "run").do(will)}
 
 
 # ---------------------------------------------------------------- T17_fogged: purple eyes open inside the smoke
@@ -88,21 +88,23 @@ def act_T17_fogged(T):
 
 # ---------------------------------------------------------------- T18_stand: they skid in, turn, and close ranks
 def act_T18_stand(T):
-    def kid(lean, wide, brace, ex):
+    def kid(lean, brace, ex, inward):
         def h(D, t, k):
-            s = smooth(t, brace - 0.25, brace) * (1 - smooth(t, brace + 0.05, brace + 0.35))   # brake: sit back on the heels
-            D["fwd"] += -0.18 * s; D["sq"] += 0.10 * s
-            set_ = smooth(t, brace + 0.6, brace + 1.0)                                         # then plant wide and lean in
-            D["fwd"] += lean * set_; D["sq"] += 0.04 * set_
-            for i in (0, 1):
-                if not k["gait"]: D["feet"][i]["out"] += wide * set_
+            s = bell(t, brace - 0.3, brace + 0.15)                # brake: sit back on the heels as the run dies
+            D["fwd"] += -0.16 * s; D["sq"] += 0.04 * s
+            set_ = smooth(t, brace + 0.55, brace + 0.95)            # then plant a wide stance and lean in toward the fog
+            st = bell(t, brace + 0.55, brace + 0.95)
+            if not k["gait"] and not k["air"]:
+                D["feet"][0].update(out=D["feet"][0]["out"] + 0.04 * set_, lift=D["feet"][0]["lift"] + 0.04 * st)
+                D["feet"][1].update(out=D["feet"][1]["out"] + 0.04 * set_, lift=D["feet"][1]["lift"] + 0.04 * bell(t, brace + 0.7, brace + 1.05))
+            D["fwd"] += lean * set_; D["sq"] += 0.03 * set_; D["side"] += inward * set_   # close ranks: each leans in toward the middle
             D["eye_w"] = {ex: 0.2 + 0.7 * set_}
             D["acc_p"] += 0.3 * spring(t, brace + 0.05, 1, 10, 4)
         return h
-    # (start, stop) of the run-in, then the hop-turn; each kid lands and turns on their own beat
-    J = Act(30.9, 0.15, W).calm(0.25).go(0, 0.42, 29.85, 0.12, "run", warp=decel(2.2)).hop(0.62, 0.07, 0.24).face(0.6, 0.0).go(1.05, 1.45, 29.95, 0.2, "walk").look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.03, 0.42, "angry"))
-    E_ = Act(30.8, -0.62, W + 0.08).calm(0.25).go(0, 0.56, 29.35, -0.85, "run", warp=decel(2.0)).hop(0.78, 0.08, 0.24).face(0.76, 0.22).go(1.25, 1.75, 29.5, -0.72, "walk").look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.04, 0.56, "angry"))
-    Wl = Act(31.4, 1.2, W - 0.1).calm(0.3).go(0, 0.74, 29.15, 1.45, "run", warp=decel(1.8)).hop(1.0, 0.06, 0.26).face(0.98, -0.2).go(1.45, 1.95, 29.35, 1.28, "walk").look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.02, 0.74, "wide"))
+    # run in away from the lens, brake, hop-turn to face the fog; each kid lands and turns on their own beat
+    J = Act(30.15, 0.1, W).calm(0.25).go(0, 0.40, 29.3, 0.0, "run", warp=decel(2.2)).hop(0.58, 0.07, 0.24).face(0.56, -0.2).look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.40, "angry", 0.0))
+    E_ = Act(30.2, -0.7, W + 0.08).calm(0.25).go(0, 0.55, 29.1, -0.85, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05))
+    Wl = Act(30.1, 1.3, W - 0.1).calm(0.3).go(0, 0.72, 29.0, 1.45, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05))
     return {"JackGim": J, "EmmaGim": E_, "WilliamGim": Wl}
 
 
@@ -112,7 +114,7 @@ def act_T19_quiet(T):
         br = math.sin(pi * min(1.0, t / 1.5)) ** 2                # one slow breath in and out
         D["sq"] += -0.035 * br; D["dz"] += 0.008 * br; D["fwd"] += 0.06 - 0.03 * br - 0.05 * smooth(t, 1.5, 2.2)
         D["acc_p"] += -0.03 * br
-    return {"Dot": Act(0.95, 3.55, N + 0.2, "sad").calm(0, blinks=False)
+    return {"Dot": Act(1.3, 4.0, 2.31, "sad").calm(0, blinks=False)
             .eyes(0.0, 1.3, 0.0, -0.25).blink(0.9).eyes(1.35, T + 1, 0.05, 0.4).look(1.5, T + 1, 0.05, 0.38).do(dot)}
 
 
@@ -148,6 +150,9 @@ def _fog_lights(c, T, n=4):
 
 def fx_T13_lamp_dies(c, T):
     _blur(c); _fog_lights(c, T)
+    b = c.H["edge_lamp"].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"]; c0 = tuple(b.default_value)
+    for t, k in ((0, 1.0), (0.6, 1.0), (0.85, 0.28), (T, 0.28)):       # the dead globe goes grey, not lit-looking
+        b.default_value = (c0[0] * k, c0[1] * k, c0[2] * k, 1); b.keyframe_insert("default_value", frame=c.f0 + int(round(t * FPS)))
 def fx_T14_dot_sees(c, T):
     _blur(c); _fog_lights(c, T)
 def fx_T15_dot_runs(c, T):
