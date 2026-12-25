@@ -109,28 +109,60 @@ def act_T07_backstage(T):
 # Camera (-5.4,-3) looking NE over the fountain; the day board is at (0.3,5.1). Depth layers: right foreground leaving,
 # a mid band in front of / beside the fountain, a back band along the far side of the street. Each gim has its own pace,
 # start time and business; nobody shares a step.
+def antic(t0, dip=0.1, lean=0.12):
+    """Anticipation before the first step at t0: sink (squash) and rock back, then tip forward over the lead foot."""
+    def fn(D, t, k):
+        D["sq"] += dip * bump(t, t0 - 0.32, t0 + 0.06, 0.2, 0.12)
+        D["fwd"] += -lean * bump(t, t0 - 0.32, t0 + 0.02, 0.2, 0.1) + 1.3 * lean * bump(t, t0 - 0.02, t0 + 0.45, 0.1, 0.3)
+        D["acc_p"] += damp(t, t0 - 0.05, 0.25, 8.0, 3.0)
+    return fn
+
+
+def settle(t1, amt=0.13, sq=0.08):
+    """Arrival: the body keeps going over the planted feet (overshoot), squashes onto them and settles back."""
+    def fn(D, t, k):
+        D["fwd"] += damp(t, t1 - 0.06, amt, 7.0, 3.6); D["sq"] += sq * bump(t, t1 - 0.04, t1 + 0.34, 0.06, 0.26)
+        D["acc_p"] += damp(t, t1, 0.35, 8.0, 3.0)
+    return fn
+
+
+def eio(u):                                                   # ease in and out: starts and stops from rest, so no pop
+    return u * u * (3 - 2 * u)
+
+
+def ein(u):                                                   # ease in only: starts from rest, leaves frame at speed
+    return u * u * (2 - u) if u < 1 else 1.0
+
+
 def act_T08_clock_out(T):
     a = {}
-    # hero pair, left third: Chef Byte strolls toward the street exit, Dot skips beside him on the screen-left (far) side, looking
-    # up at him (paths ~0.75 m apart, clear of the fountain rim).
-    a["ChefByte"] = Act(-2.75, 1.5, -0.85).go(0.0, T, -1.9, 0.55, "walk").calm(0.6).look(1.2, 2.0, 0.5, 0.0)
-    a["Dot"] = (Act(-3.45, 2.17, -0.85).go(0.1, T, -2.55, 1.22, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
-                .look(0.2, 1.3, -0.6, 0.25))
-    # Mayor Pip right of the day board, seeing people off: two little bows (squash dips) and a turn toward Sprocket.
+    # Clock-out: everyone leaves on their own beat, nobody on the same foot. Each start has an anticipation (sink and rock back),
+    # each stop an overshoot and settle. Gaits: Chef's heavy stroll, Dot's skip, Pops' old shuffle (sneak), Coinz late and running,
+    # Towngim5's brisk walk, Mama's steady amble already under way.
+    # hero pair, left third: Chef Byte heaves off (big sink, slow, heavy), Dot skips beside him, looking up at him.
+    a["ChefByte"] = (Act(-2.75, 1.5, -0.85, "stand").go(0.35, T, -1.9, 0.55, "walk", warp=ein).calm(0.6).look(1.2, 2.0, 0.5, 0.0)
+                     .do(antic(0.35, 0.14, 0.1)))
+    a["Dot"] = (Act(-3.52, 2.24, -0.85, "stand").go(0.2, T, -2.6, 1.27, "walk", warp=ein).hop(0.62, 0.12, 0.28).hop(1.12, 0.1, 0.26)
+                .hop(1.6, 0.11, 0.27).look(0.2, 1.3, -0.6, 0.25).do(antic(0.2, 0.08, 0.08)))
+    # Mayor Pip stays: seeing people off, two little bows (squash dips) and a turn toward Sprocket.
     a["MayorPip"] = (Act(2.0, 4.05, So - 0.6, "happy").look(0.3, 1.4, -0.4, 0.0).face(1.3, So - 1.0).look(1.5, T, 0.3, 0.0)
                      .do(lambda D, t, k: D.__setitem__("sq", D["sq"] + 0.07 * bump(t, 0.5, 1.0, 0.12, 0.3) + 0.06 * bump(t, 1.75, 2.25, 0.12, 0.3))))
-    # Sprocket clocks off late: a stretch (tall), then sets off past the board.
-    a["Sprocket"] = (Act(-0.45, 2.75, E + 0.1, "stand").go(0.75, T, 0.75, 2.95, "walk")
-                     .do(lambda D, t, k: D.__setitem__("sq", D["sq"] - 0.14 * bump(t, 0.0, 0.7, 0.2, 0.3))))
+    # Sprocket clocks off late: a stretch (tall), a sink, then sets off past the board.
+    a["Sprocket"] = (Act(-0.45, 2.75, E + 0.1, "stand").go(0.9, T, 0.75, 2.95, "walk", warp=ein)
+                     .do(chain(lambda D, t, k: D.__setitem__("sq", D["sq"] - 0.14 * bump(t, 0.0, 0.62, 0.2, 0.25)), antic(0.9, 0.1, 0.1))))
     # back band, along the far side of the street, both directions, different speeds.
-    a["Mama"] = Act(4.2, -0.2, E + 0.1).go(0.0, T, 6.6, 0.1, "walk")
-    a["Pops"] = Act(0.55, 3.0, E - 0.1).go(0.25, T, 2.5, 2.8, "walk").look(0.6, 1.6, -0.5, 0.0)
-    a["Coinz"] = Act(3.6, 3.7, E).go(0.0, T, 6.1, 3.55, "walk")
-    a["Astro"] = Act(-3.05, 5.4, E).go(0.25, T, -2.25, 5.5, "walk")  # clear of the shop stoop (x=-3.7) and the day-counter base
-    a["Pumpkin"] = Act(8.5, 2.2, W + 0.1).go(0.4, T, 6.6, 2.0, "walk")
-    a["Towngim1"] = Act(-0.6, 4.4, E - 0.2, "stand").look(0.0, 0.8, 0.6, 0.1).go(0.6, T, 1.0, 4.15, "walk")
-    a["Towngim5"] = Act(2.6, 1.55, E - 0.1).go(0.15, T, 4.8, 1.3, "walk")
-    a["Towngim9"] = Act(9.5, 0.6, E).go(0.0, T, 11.6, 0.9, "walk")
+    a["Mama"] = Act(4.2, -0.2, E + 0.1).go(0.0, T, 6.4, 0.1, "walk")
+    a["Pops"] = (Act(0.55, 3.0, E - 0.1, "stand").go(0.45, T, 2.1, 2.85, "sneak", warp=ein).look(0.6, 1.6, -0.5, 0.0)
+                 .do(antic(0.45, 0.06, 0.05)))
+    a["Coinz"] = (Act(3.6, 3.05, E, "stand").go(0.55, T, 6.9, 2.95, "run", warp=ein).do(antic(0.55, 0.12, 0.14)))
+    a["Astro"] = (Act(-3.05, 5.4, E).go(0.0, 1.7, -2.25, 5.5, "walk", warp=lambda u: 1 - (1 - u) ** 2).face(1.75, So + 0.6)
+                  .look(1.8, T, -0.7, 0.1).do(settle(1.7)))
+    a["Pumpkin"] = (Act(8.5, 2.2, W + 0.1).go(0.0, 1.8, 6.9, 1.9, "walk", warp=lambda u: 1 - (1 - u) ** 2).look(1.85, T, 0.6, 0.0)
+                    .do(settle(1.8, 0.11, 0.07)))
+    a["Towngim1"] = (Act(-0.6, 4.22, E - 0.2, "stand").look(0.0, 0.8, 0.6, 0.1).go(0.75, T, 0.9, 4.0, "walk", warp=ein)
+                     .do(antic(0.75, 0.09, 0.1)))
+    a["Towngim5"] = Act(2.6, 1.55, E - 0.1).go(0.1, T, 5.0, 1.3, "walk", warp=lambda u: u + 0.04 * math.sin(2 * pi * u))
+    a["Towngim9"] = Act(9.5, 0.6, E).go(0.0, T, 11.3, 0.9, "walk")
     # near the lens, right: one more on the way home crosses close and leaves frame right (foreground layer)
     a["Towngim2"] = Act(-2.15, -1.85, -0.85).go(0.0, 1.3, -1.2, -2.95, "walk").calm(0.3)
     return a
