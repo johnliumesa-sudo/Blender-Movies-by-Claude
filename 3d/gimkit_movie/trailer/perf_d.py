@@ -30,10 +30,10 @@ def act_T13_lamp_dies(T): return {}
 def act_T14_dot_sees(T):
     def dot(D, t, k):
         e = smooth(t, 0.06, 0.24); up = smooth(t, 0.30, 0.78)     # eyes snap up first; the body follows, late and slow
-        D["eye_x"] = 0.55 * e; D["eye_y"] = 0.95 * e
+        D["eye_x"] = 0.85 * e; D["eye_y"] = 1.0 * e
         D["fwd"] += -0.24 * up + 0.04 * spring(t, 0.78, 1, 7, 5)   # weight rocks back onto the heels, a small settle
         D["sq"] += -0.06 * up + 0.04 * bell(t, 0.0, 0.3)          # a tiny gather (breath held), then she draws up tall
-        D["side"] += 0.05 * up; D["twist"] += 0.08 * up
+        D["side"] += 0.09 * up; D["twist"] += 0.28 * up + 0.03 * spring(t, 0.78, 1, 8, 5)
         D["eye_w"] = {"wide": 0.2 + 0.7 * smooth(t, 0.2, 0.45)}
         b = smooth(t, 0.82, 1.08)                                # one foot eases back half a step (weight off it first)
         D["feet"][1].update(fwd=-0.035 * b, lift=0.03 * bell(t, 0.82, 1.08), pitch=-0.12 * bell(t, 0.82, 1.08))
@@ -52,7 +52,7 @@ def act_T15_dot_runs(T):
         D["eye_w"] = {"wide": 0.7}
         D["root"]["roll"] += 0.035 * math.sin(t * 9.0) * smooth(t, 0.4, 0.7)   # a scramble, not a march
     return {"Dot": Act(35.5, 0.12, W - 0.15, "scared").calm(0.0)
-            .go(0.12, T + 0.25, 28.6, -0.6, "run", warp=accel(2.0)).do(dot)}
+            .go(0.12, T + 0.25, 29.0, -0.55, "run", warp=accel(2.0)).do(dot)}
 
 
 # ---------------------------------------------------------------- T16_kids_run: three abreast, flat out, each with their own gait
@@ -88,7 +88,7 @@ def act_T17_fogged(T):
 
 # ---------------------------------------------------------------- T18_stand: they skid in, turn, and close ranks
 def act_T18_stand(T):
-    def kid(lean, brace, ex, inward):
+    def kid(lean, brace, ex, inward, glance=None):
         def h(D, t, k):
             s = bell(t, brace - 0.3, brace + 0.15)                # brake: sit back on the heels as the run dies
             D["fwd"] += -0.16 * s; D["sq"] += 0.04 * s
@@ -100,11 +100,14 @@ def act_T18_stand(T):
             D["fwd"] += lean * set_; D["sq"] += 0.03 * set_; D["side"] += inward * set_   # close ranks: each leans in toward the middle
             D["eye_w"] = {ex: 0.2 + 0.7 * set_}
             D["acc_p"] += 0.3 * spring(t, brace + 0.05, 1, 10, 4)
+            br = math.sin(t * k["per"].breath * 2.2 + k["per"].ph[0])          # held ground is not frozen: hard breathing,
+            D["sq"] += 0.025 * br * set_; D["fwd"] += 0.03 * math.sin(t * 1.7 + k["per"].ph[1]) * set_   # weight rocking
+            if glance: g = env(t, glance[0], glance[1], 0.1, 0.15); D["eye_x"] += glance[2] * g      # a look to a friend for courage
         return h
     # run in away from the lens, brake, hop-turn to face the fog; each kid lands and turns on their own beat
     J = Act(30.15, 0.1, W).calm(0.25).go(0, 0.40, 29.3, 0.0, "run", warp=decel(2.2)).hop(0.58, 0.07, 0.24).face(0.56, -0.2).look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.40, "angry", 0.0))
-    E_ = Act(30.2, -0.7, W + 0.08).calm(0.25).go(0, 0.55, 29.1, -0.85, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05))
-    Wl = Act(30.1, 1.3, W - 0.1).calm(0.3).go(0, 0.72, 29.0, 1.45, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05))
+    E_ = Act(30.2, -1.05, W + 0.08).calm(0.25).go(0, 0.55, 29.1, -1.0, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05, (1.95, 2.5, -0.7)))
+    Wl = Act(30.4, 1.5, W - 0.1).calm(0.3).go(0, 0.72, 29.0, 1.45, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05, (1.75, 2.15, 0.9)))
     return {"JackGim": J, "EmmaGim": E_, "WilliamGim": Wl}
 
 
