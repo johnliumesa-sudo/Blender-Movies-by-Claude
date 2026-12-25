@@ -14,10 +14,21 @@ Built ep2 in full, then rendered stills every 5 s (108 frames, 512 px, 8 samples
 - gate: Sprocket turns to face the kids. Each kid turns to him on its own beat. Dialogue beats added (William's look, Emma's hop, Jack's glance). New cameras are clear of the crates: the opening crane ends on the runners, then a wide two-shot from behind the kids with a slow drift, a frontal 30 mm group single from beside Sprocket, and a 28 mm walk-off. Hold indexes 1-2 added to gk_direct.KEEP. Three area lights added (back-wall wash, rim, cool fill) in the GATE set. The walk to the door is staggered (different start times and paces).
 - diner: KW/KE are now clean 42 mm singles from the aisle, with the near pair out of frame and headroom kept. The Chef is shot from above the counter at 30-35 mm. The Pops camera is raised clear of the table. Every locked-off hold is a slow eased push-in (5%) via `drift()`, so repeated setups are never frozen.
 
-## Critic (one pass, frame strips of the three shots after the first fixes)
-mayor 4/10, gate 3/10, diner 4/10. No shot passes (pass is 8/10 with all 7 checks at 2).
-The fixes listed above for the critic's clear faults were made after that pass (the stagger, the third-rule framing, gate lights,
-diner headroom/drift, Pops occlusion). A re-check is reported below if it finished in time.
+## Critic (one pass + one re-check, frame strips of the three fixed shots)
+| shot | pass 1 | re-check | checks at 2 on re-check |
+|---|---|---|---|
+| mayor | 4/10 | 4/10 | none (all 1) |
+| gate | 3/10 | 3/10 | none (staging 0) |
+| diner | 4/10 | **6/10** | lens, contacts, variety |
+**No shot passes (8/10 with all 7 checks at 2 needed). This is WIP.**
+The fixes that clearly worked were the diner singles (no head blobs, eased drift on every hold), mayor no longer stacked on the bolt, gate camera out of the crate, Sprocket facing the kids.
+Re-check faults still open (from the critic):
+- mayor: pushed too hard to frame right; pillar/bolt makes a tangent; crowd wide → tighter crowd angle reads as a jump cut; crowd hop
+  reactions too small to read at this distance (no anticipation/landing squash); mayor's base reads as sunk in the fountain water; flat light, no rim.
+- gate: in the two-shot Sprocket (the speaker) is half hidden behind the kids' backs; coverage flips in front of / behind the kids
+  (screen direction); black void above the set (no ceiling); kids overlap; walk-off still reads as one cluster; navy kid pops into a lean for one tile (gate_act tile 10).
+- diner: overbright, clipped whites, no motivated key; cap kisses the frame top on Sprocket's single; static listeners/chef in close-ups.
+Check strips: reports/ep2_temp1224_*.jpg (re-check versions).
 
 ## Faults still open (honest list)
 - Lighting is flat and high-key in town and the diner (no rims). That needs the shared look/lighting code (gk_anim LOOKS / set builders): note for Nightshade.
