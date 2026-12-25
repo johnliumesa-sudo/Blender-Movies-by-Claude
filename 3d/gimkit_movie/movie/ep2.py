@@ -5,11 +5,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from mathutils import Vector
 OUT = sys.argv[1]; ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[2] == "--only" else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
-S = bpy.context.scene; S.render.fps = 24; S.render.resolution_x = 1920; S.render.resolution_y = 1080
+S = bpy.context.scene; S.render.fps = 24; S.render.resolution_x = 1920; S.render.resolution_y = 804
 S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.view_settings.view_transform = "Standard"
 S.world = bpy.data.worlds.new("World"); S.world.use_nodes = True
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")); S.collection.objects.link(sun); sun.data.angle = 0.05
-cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collection.objects.link(cam); S.camera = cam; cam.data.clip_end = 600; cam.rotation_mode = "XYZ"
+cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collection.objects.link(cam); S.camera = cam; cam.data.clip_end = 600; cam.rotation_mode = "XYZ"; cam.data.sensor_fit = "HORIZONTAL"   # 2.39:1 scope: keep the horizontal field, crop top and bottom
 import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_anim as ga
 from gk_anim import Act
 gs.init_mats(); pi = math.pi; N, E, W_, So = pi / 2, 0.0, pi, -pi / 2
@@ -44,6 +44,20 @@ def glowk(o, t, e): ekey(own(o), ST.fr(t), e)
 def hold(o, path, v):                                           # constant through the current shot
     for f in (ST.f0, ST.f1): keyv(o, path, f, v)
 def at(o, path, t, v): keyv(o, path, ST.fr(t), v)
+def dof_from(seq, end):                                         # depth of field from a holds() list: focus on the target, shallow at 35 mm and longer
+    ks = []
+    for t0, h in seq:
+        c, g, ln = (h[0][1], h[0][2], h[0][3]) if isinstance(h, list) else h
+        ks.append((t0, (Vector(c) - Vector(g)).length, 2.8 if ln >= 35 else 0))
+    dof(ks, end)
+def dof(keys, end):                                             # (t, focus distance m, f-stop) per hold in shot seconds, held to the next hold; f-stop 0 = all sharp
+    d = cam.data.dof; d.use_dof = True
+    def k(f, fd, fs): d.focus_distance = fd; d.aperture_fstop = fs or 64.0; d.keyframe_insert("focus_distance", frame=f); d.keyframe_insert("aperture_fstop", frame=f)
+    k(ST.f0 - 1, keys[0][1], 0)
+    for i_, (t, fd, fs) in enumerate(keys):
+        t1 = keys[i_ + 1][0] if i_ + 1 < len(keys) else end
+        k(ST.fr(t) + (1 if i_ else 0), fd, fs); k(ST.fr(t1), fd, fs)
+    k(ST.f1 + 1, keys[-1][1], 0)
 SCR = gs.MAT["screen"]
 def screens(e):
     for f in (ST.f0, ST.f1): ekey(SCR, f, e)
@@ -142,9 +156,12 @@ shot("caught", 22, "BACK", cut([(0, (2.6, 10.6, 0.7), (-0.2, 7.8, 0.45), 32), (6
      [(3, "SPROCKET", "Late, late, late, late!"), (7, "SPROCKET", "Hey! New hires? You missed clock out!"), (10, "JACK", "Uh. Yes. New. Very hired."), (13, "SPROCKET", "Where are your game faces?"), (15, "EMMA", "Our what?"),
       (17, "SPROCKET", "Eyebrows! Never mind. Run. The gate closes in two minutes.")], after=lambda: bk_lights(0.6, 0.25))
 # 3. the clock-out gate
-A = {"Sprocket": Act(1.5, -7, N).go(0, 3.2, 6.6, 8.3, "run").face(3.4, E * 0.3 + N * 0.6).hop(4.0, 0.2).face(6, So * 0.4).go(15.5, 17.5, 0.6, 8.6, "walk").face(17.6, So)}
+A = {"Sprocket": Act(1.5, -7, N).go(0, 3.2, 6.6, 8.3, "run").face(3.4, E * 0.3 + N * 0.6).hop(4.0, 0.2).face(5.6, -2.3).look(7.2, 8.6, 0.35).hop(9.3, 0.18).look(12.4, 13.6, -0.3).hop(14.2, 0.12)
+     .go(15.5, 17.5, 0.6, 8.6, "walk").face(17.6, So)}           # he punches out, turns round to the kids (they are south-west of him) and talks to them, not to the wall
 A.update(trio(0, -8.5, N)); group_go(A, KG, 0.6, 4.6, 5.0, 6.6, "run", 0.9)
-for n in KG: A[n].face(5.0, N * 0.7)
+for i, n in enumerate(KG):                                       # each turns to face Sprocket as it arrives, on its own beat
+    x_ = 5.0 - 0.5 * i; y_ = 6.6 + (i - 1) * 0.9; A[n].face(4.9 + 0.25 * i, math.atan2(8.3 - y_, 6.6 - x_))
+A["WilliamGim"].look(6.9, 8.2, -0.25, 0.1).hop(7.0, 0.1); A["EmmaGim"].hop(11.9, 0.22).look(12.0, 13.4, 0.2, 0.08); A["JackGim"].look(9.4, 11.0, 0.5).hop(14.6, 0.12)
 group_go(A, KG, 15.8, 17.8, 0.6, 7.4, "walk", 0.9)
 for n in KG: A[n].face(18, N)
 A["JackGim"].look(19, 23, 1.4).pose(19.5, "peek"); A["EmmaGim"].look(19.5, 23, 1.2).pose(19.7, "peek"); A["WilliamGim"].look(20, 23, 1.6).pose(20, "peek")
@@ -154,9 +171,10 @@ def a():
         for t, dx in ((18.0, 0), (20.5, (-1.45 if i == 0 else 1.45))): keyv(d, "location", ST.fr(t), (x0 + dx, d.location.y, d.location.z))
     glowk(GT["clock_light"], 0, 0.3); glowk(GT["clock_light"], 4.0, 0.3); glowk(GT["clock_light"], 4.2, 8); glowk(GT["clock_light"], 24, 8); glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 18, 3); glowk(GT["door_glow"], 21, 9)
     at(GT["clock_hand"], "rotation_euler", 0, (0, 0, 0)); at(GT["clock_hand"], "rotation_euler", 24, (0, 2.5, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
-shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-1.5, 3, 1.4), (5.5, 7.5, 0.5), 28), None, (4.53, (2.4, 4.0, 0.8), (6.0, 7.8, 0.5), 32), (17.8, (2.2, 3.8, 0.8), (5.6, 7.6, 0.5), 32), None,
+shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-1.5, 3, 1.4), (5.5, 7.5, 0.5), 28), None, (4.53, (7.4, 4.4, 0.85), (5.35, 7.35, 0.5), 30), (11.6, (7.3, 4.6, 0.82), (5.3, 7.4, 0.5), 30), None,
+                             (11.63, (6.9, 6.0, 0.6), (4.4, 6.9, 0.48), 45), (15.4, (6.85, 6.05, 0.6), (4.4, 6.9, 0.48), 45), None, (15.43, (4.6, 4.2, 0.9), (3.2, 8.0, 0.5), 28), (17.8, (4.2, 4.0, 0.9), (2.4, 8.2, 0.5), 28), None,
                              (17.83, (2.5, 3.0, 0.9), (0, 10.2, 1.2), 28), (24, (2.0, 4.0, 0.8), (0, 10.2, 1.2), 28)]), A, "backstage",
-     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=a)
+     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), dof([(0, 6, 0), (4.53, 3.6, 4.0), (11.63, 2.5, 2.8), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
 
 # =================================================================== CHAPTER 4: GIMTOPIA AFTER HOURS
 def town_base(lamp_e=6.0, win=2.5, night=False):
@@ -192,18 +210,24 @@ ST.cam_linear = False
 # 6. the mayor announces the festival from the west rim of the fountain; the town stands in arcs facing him, our four in the middle of the front row
 MPX = -1.05
 def ring(r, deg): return (MPX - r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
-A = {"MayorPip": Act(MPX, 0.0, W_, "stand", z=0.4).hop(1.0, 0.3).hop(9.5, 0.35).hop(10.3, 0.35).pose(9, "cheer").pose(13, "stand")}
+A = {"MayorPip": Act(MPX, 0.0, W_, "stand", z=0.4).look(5.6, 8.2, 0.45).look(13.2, 16.5, -0.4).hop(1.0, 0.3).hop(9.5, 0.35).hop(10.3, 0.35).pose(9, "cheer").pose(13, "stand")}
 for n, dg in (("EmmaGim", -33), ("JackGim", -11), ("Sprocket", 11), ("WilliamGim", 33)):
     x_, y_ = ring(3.4, dg); A[n] = Act(x_, y_, math.atan2(-y_, MPX - x_))
 SLOTS = [ring(3.4, d) for d in (-56, 56)] + [ring(4.75, d) for d in (-48, -32, -16, 0, 16, 32, 48)] + [ring(6.1, d) for d in (-36, -24, -12, 0, 12, 24, 36)] + [ring(7.45, d) for d in (-19, -9.5, 0, 9.5, 19)] + [ring(8.8, d) for d in (-21, -14, -7, 0, 7, 14, 21)] + [ring(10.15, d) for d in (-12, -6, 0, 6, 12)]
 SLOTS = [p for p in SLOTS if all(math.hypot(p[0] - lx, p[1] - ly) > 0.8 for lx, ly in ((-6, 2.9), (-2, -2.9), (-10, -2.9)))]
 for i, n in enumerate([n for n in ALLG[:26] if n != "MayorPip"]):
-    x_, y_ = SLOTS[i]; A[n] = Act(x_, y_, math.atan2(-y_, MPX - x_)).hop(10 + 0.1 * (i % 6), 0.3).hop(11 + 0.1 * (i % 5), 0.3).hop(17 + 0.1 * (i % 4), 0.25)
-shot("mayor", 30, "TOWN", cut([(0, (-3.35, 0.0, 0.8), (MPX, 0, 1.0), 26), (4.9, (-3.2, 0.0, 0.8), (MPX, 0, 1.0), 26), None, (4.93, (-1.6, -0.95, 2.25), (-5.7, 0.0, 0.3), 22), (11.4, (-1.6, -0.9, 2.15), (-5.7, 0.0, 0.3), 22), None,
-                              (11.43, (-3.1, -0.55, 0.85), (MPX, 0, 1.02), 32), (19.2, (-3.0, -0.5, 0.85), (MPX, 0, 1.02), 32), None, (19.23, (-1.9, 1.1, 0.95), (-4.3, 0.35, 0.45), 22), (26.0, (-1.9, 1.0, 0.95), (-4.3, 0.35, 0.45), 22), None,
-                              (26.03, (-2.5, -0.9, 0.62), (-4.39, -0.35, 0.47), 32), (30, (-2.45, -0.9, 0.62), (-4.39, -0.35, 0.47), 32)]), A, "dusk",
+    x_, y_ = SLOTS[i]; r = life.persona(n).rng("mayor"); A[n] = a_ = Act(x_, y_, math.atan2(-y_, MPX - x_))      # each townsgim reacts on its own clock: late, early, once, twice, or turns to a neighbour first
+    lag = r.uniform(0.15, 0.9); a_.hop(9.6 + lag, r.uniform(0.18, 0.38), r.uniform(0.35, 0.5))
+    if r.random() < 0.6: a_.hop(10.4 + lag + r.uniform(0.1, 0.5), r.uniform(0.12, 0.3), r.uniform(0.3, 0.45))
+    if r.random() < 0.45: tl = r.uniform(12.5, 16); a_.look(tl, tl + r.uniform(1.0, 2.0), r.choice((-1, 1)) * r.uniform(0.5, 0.9), r.uniform(-0.05, 0.1))
+    if r.random() < 0.5: a_.hop(16.6 + r.uniform(0, 1.4), r.uniform(0.1, 0.25), r.uniform(0.3, 0.45))
+    if r.random() < 0.35: t_ = r.uniform(1.5, 8); a_.look(t_, t_ + r.uniform(0.8, 1.6), r.choice((-1, 1)) * r.uniform(0.3, 0.6))
+# cameras all on the south side of the mayor-crowd line (no axis jump); the mayor is shot 3/4 from the south-west so the plaza bolt sits clear to his right, never growing out of his hat
+shot("mayor", 30, "TOWN", cut([(0, (-3.05, -2.05, 0.62), (MPX, -0.1, 0.98), 30), (4.9, (-2.9, -1.95, 0.64), (MPX, -0.1, 1.0), 30), None, (4.93, (-1.55, -1.15, 2.05), (-5.7, 0.2, 0.3), 24), (11.4, (-1.55, -1.05, 1.95), (-5.7, 0.2, 0.3), 24), None,
+                              (11.43, (-2.75, -1.75, 0.8), (MPX, -0.05, 1.04), 42), (19.2, (-2.65, -1.7, 0.8), (MPX, -0.05, 1.04), 42), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
+                              (26.03, (-2.5, -0.9, 0.62), (-4.39, -0.35, 0.47), 40), (30, (-2.45, -0.9, 0.62), (-4.39, -0.35, 0.47), 40)]), A, "dusk",
      [(1, "MAYOR", "Citizens of Gimtopia! Your attention, please!"), (5, "MAYOR", "Tomorrow is a day off! The Bolt Festival begins at dawn!"), (12, "MAYOR", "There will be games! Which is odd, I know, but these ones are fun!"), (20, "SPROCKET", "Mayor Pip. He would rather throw a festival than fix a pothole."),
-      (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: town_base(7.0))
+      (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), dof([(0, 2.8, 4.0), (4.93, 4.5, 0), (11.43, 2.3, 2.8), (19.23, 2.6, 4.0), (26.03, 1.95, 2.8)], 30)))
 # 7. Coinz is closing up: he stands out in front of his shop, the kids in an arc on the street facing him
 A = {"Coinz": Act(7.0, 3.3, So * 0.8).hop(1.0, 0.25).pose(8, "cheer").pose(10, "stand").look(14, 17, -0.6), "JackGim": Act(2, 0.5, E).go(0, 4.5, 7.0, 1.0, "run").face(4.6, N).hop(6.5, 0.25).pose(12.5, "scared").pose(16, "stand"),
      "WilliamGim": Act(1, 0.9, E).go(2.5, 8.0, 8.3, 1.4, "walk").face(8.1, N * 1.38), "EmmaGim": Act(0.8, -0.2, E).go(2.2, 7.6, 5.7, 1.4, "walk").face(7.7, N * 0.62), "Sprocket": Act(2.6, -0.7, E).go(6.6, 9.4, 9.9, 0.9, "run").face(9.5, W_ * 0.8)}
@@ -247,17 +271,18 @@ def a():
     for i, s_ in enumerate(DN["shakes"]):
         r0 = tuple(s_.location); keyv(s_, "scale", 1, (0, 0, 0)); at(s_, "scale", 11.0, (0, 0, 0)); at(s_, "scale", 11.3, (1, 1, 1)); at(s_, "scale", 13 + i * 2.5, (1, 1, 1)); at(s_, "scale", 18 + i * 2.5, (1, 1, 0.15))
     for t, o in ((0, 0), (0.3, 1.3), (3, 1.3), (4.5, 0), (32.5, 0), (33.2, 1.3), (36, 1.3), (37, 0)): at(DN["door"], "rotation_euler", t, (0, 0, o))
-CH = ((5.3, 3.0, 0.95), (5.6, 5.3, 1.0), 35); CH2 = ((5.5, 3.2, 0.95), (5.6, 5.3, 1.0), 38); KW = ((7.0, 0.9, 1.5), (4.3, 1.1, 0.5), 45); KE = ((3.4, 0.9, 1.5), (6.1, 1.1, 0.5), 45)
+CH = ((5.25, 2.85, 1.3), (5.6, 5.3, 0.92), 35); CH2 = ((5.5, 3.05, 1.28), (5.6, 5.3, 0.92), 40); KW = ((7.35, 2.05, 1.1), (4.3, 1.0, 0.52), 40); KE = ((3.05, 2.05, 1.1), (6.1, 1.0, 0.52), 40)
 PO = ((3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 35); SP = ((3.6, 2.2, 1.0), (3.1, 3.8, 0.95), 30)
-shot("diner", 80, "DINER", holds([(0, [(0, (7.6, 3.4, 1.3), (2.0, 0.8, 0.5), 26), (6.0, (7.9, 3.25, 1.25), (4.0, 1.2, 0.5), 26)]), (6.0, CH), (8.6, ((5.0, 4.0, 0.75), (4.2, 2.7, 0.45), 26)), (10.3, ((5.3, 1.3, 0.9), (5.45, 2.9, 0.6), 24)),
-                                  (13.0, KW), (16.5, KE), (20.0, CH2), (26.0, ((6.9, 1.0, 1.45), (4.3, 1.1, 0.5), 42)),
+DSEQ = [(0, [(0, (7.6, 3.4, 1.3), (2.0, 0.8, 0.5), 26), (6.0, (7.9, 3.25, 1.25), (4.0, 1.2, 0.5), 26)]), (6.0, CH), (8.6, ((5.0, 4.0, 0.75), (4.2, 2.7, 0.45), 26)), (10.3, ((5.3, 1.3, 0.9), (5.45, 2.9, 0.6), 24)),
+                                  (13.0, KW), (16.5, KE), (20.0, CH2), (26.0, ((7.25, 1.95, 1.05), (4.3, 1.0, 0.52), 45)),
                                   (33.0, ((7.8, 3.3, 1.25), (3.0, 1.0, 0.5), 26)), (35.0, [(35.0, (3.7, 3.3, 0.8), (1.5, 0.9, 0.5), 30), (36.8, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 30), (43.7, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 32)]), (43.7, KE), (46.3, PO), (49.8, KE),
-                                  (51.0, ((3.9, 3.5, 0.9), (2.3, 2.4, 0.5), 30)), (55.6, ((7.0, 1.6, 1.5), (4.2, 2.7, 0.4), 40)), (57.0, KE), (59.2, SP), (66.1, KE), (69.3, KW), (71.8, CH), (76.2, KE), (77.6, CH2)], 80), A, "indoor",
+                                  (51.0, ((3.9, 3.5, 0.9), (2.3, 2.4, 0.5), 30)), (55.6, ((7.0, 1.6, 1.5), (4.2, 2.7, 0.4), 40)), (57.0, KE), (59.2, SP), (66.1, KE), (69.3, KW), (71.8, CH), (76.2, KE), (77.6, CH2)]
+shot("diner", 80, "DINER", holds(DSEQ, 80), A, "indoor",
      [(2, "MAMA", "Chef! Three energy shakes. Fast."), (6, "CHEF", "Kitchen is closed. I am off the clock."), (8, "DOT", "They are players, Chef!"), (10, "CHEF", "...Three shakes. On the house."), (14, "JACK", "This is the best thing I have ever tasted."),
       (17, "WILLIAM", "My energy counter went up. I have a counter."), (20, "CHEF", "Energy is money. Energy is dinner. Energy is you. Do not run out."), (25, "EMMA", "There is a machine in a lab at our school. It pulled us in."), (29, "JACK", "I may have pressed a button."),
       (31, "EMMA", "He pressed the button."), (38, "POPS", "Sprocket said players. I said, Sprocket says a lot of things."), (42, "MAMA", "Pops. Look at them."), (44, "POPS", "Huh. No game faces."), (47, "WILLIAM", "Is there a way back out?"),
       (50, "POPS", "A door from the outside. That is only one of Nana Gloop's old stories."), (55, "DOT", "The one with the fog!"), (57, "MAMA", "Not at dinner, Dot."), (60, "SPROCKET", "So where do they sleep? The prop room is locked."),
-      (64, "MAMA", "They are children. They sleep at our house."), (68, "JACK", "Thank you. Really."), (71, "CHEF", "And tomorrow they eat breakfast here. Paying customers."), (75, "WILLIAM", "We have zero energy."), (77, "CHEF", "Then tomorrow you work.")], after=a)
+      (64, "MAMA", "They are children. They sleep at our house."), (68, "JACK", "Thank you. Really."), (71, "CHEF", "And tomorrow they eat breakfast here. Paying customers."), (75, "WILLIAM", "We have zero energy."), (77, "CHEF", "Then tomorrow you work.")], after=lambda: (a(), dof_from(DSEQ, 80)))
 # 11. Nana Gloop's bench, on the way home: Dot at her feet, three neighbours and the kids in one wide arc on the street, Mama and Pops strolling on ahead
 def narc(deg): return (10.5 + 3.0 * math.cos(math.radians(deg)), 2.75 + 3.0 * math.sin(math.radians(deg)))
 A = {"NanaGloop": Act(10.5, 2.75, So * 0.55, z=0.31), "Mama": Act(7, -1.3, E).go(0, 20, 21, -1.3, "walk"), "Pops": Act(6.2, -2.0, E).go(0, 20, 20.2, -2.0, "walk"),
