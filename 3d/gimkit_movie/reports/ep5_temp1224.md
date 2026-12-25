@@ -155,3 +155,62 @@ All of this is in `ep5_body.py` again; `gk_anim` and the other shared files are 
   - The horizontal field of view is the same as before, so each frame is exactly the old centre band: the same composition, with no new cuts at the top or bottom.
   - The edge cuts already listed are unchanged.
   - Checks: `ep5_temp1224/gate_out_804.jpg` and `drill_804.jpg`.
+
+## Round 3 (Nightshade: gate_out and dinner only, to 10:40 PM)
+All changes are in `ep5_body.py` and marked `temp-ep5 1224 r3`.
+
+### What changed
+**gate_out**
+- **Crates:** the kids start at y -0.8 to -1.15, past the low crate row. The opening camera starts at (-4.4,-2.6,1.6) with a 26 mm lens, so the crates are behind it and the feet are clear.
+- **Kids' walks:** the old `group_go` call strung the kids out along y (Jack 3 m from the final camera). It is replaced by a separate walk for each kid on its own timing, to a loose diagonal group spread across the hold-2 eye-line.
+- **Hold 2:** lens 21 -> 26, aimed at (0.9,8.0,1.0).
+- **Line cross:** the final camera now stays on the x<0 side, the same side as the opening and hold 2. It pushes from (-2.1,1.5,1.05) to (-1.5,2.4,1.0), aimed at (0.15,7.4,0.55), lens 30->32.
+  - **Hand-off frame for ep6 changed again.** The kids' end positions are the same as round 2 (x -1.65 / -0.25 / 1.15) and so is Sprocket's (2.5,7.75), but the camera is new. Each kid turns to face the camera, one after another, at 19.6, 20.3 and 21.2 s.
+- **Line-up hold:** the kids step up to the line late (17.3-20.1 s instead of 15-18.6 s). Staggered hops follow, then a staggered lean toward the light at 22.6-23.2 s, so the static line-up is about 1 s instead of about 6 s.
+- **Contacts:** the minimum centre distance between any two characters over the shot is 0.99 m (Jack and Emma at 6.5 s, mid-walk).
+
+**dinner**
+- **One line of action:** kids on the south half, family on the north half. Every camera stays east of that axis (x > 2.4), so the family reads screen-right and the kids screen-left.
+  - The opening and closing are wides from the east.
+  - Mama and Dot get singles from the south-east, over the kids' shoulders.
+  - Jack and Emma get singles from the north-east, over Pops' shoulder.
+  - Pops' line plays on a slow push back on the wide.
+- **Touching kids:** the seating ring goes from 1.15 m to 1.3 m, so neighbours are 1.3 m apart and no longer touch (minimum centre distance over the shot: 1.30 m).
+- **Hot wall and lamp:**
+  - the corner lamp's point light 150 -> 25, the room light 150 -> 80, and the lamp glow 5 -> 0.7;
+  - the old shotlight 0.2 m from the back wall is replaced by a key from the camera side (110 W) and a low warm rim from the west (70 W).
+
+Check strips: `ep5_temp1224/gate_out_r3.jpg` and `dinner_r3.jpg`. These are the exact versions the critic scored (commit 7ce32b1).
+
+### Fresh critic pass (one blind subagent per shot; strips and standard only)
+I wrote the six 0-2 checks fresh for this pass, and this critic was much harsher than the earlier ones. So **the scores are not comparable to the round-2 numbers** (gate_out 6, dinner 4).
+
+| shot | score | motion | contacts | no unison | camera continuity | composition | lighting |
+|---|---|---|---|---|---|---|---|
+| gate_out | **3** | 0 | 0 | 1 | 1 | 0 | 0 |
+| dinner | **3** | 0 | 1 | 1 | 0 | 0 | 1 |
+
+**Neither shot passes.** What the critic still sees:
+- **gate_out:**
+  - The open doorway is blown to flat white.
+  - Characters overlap in depth from the side angles: they read as touching even though the centres are at least 0.99 m apart.
+  - Frozen holds remain at 1 frame per second, and the final four still read as a static row.
+  - The cut into hold 2 reads as a jump in scale.
+  - The CLOCK OUT sign and the wall-board text are cut by the frame edge.
+  - The lighting is flat and frontal.
+- **dinner:**
+  - The critic reads the over-the-shoulder reverse (from the north-east) as crossing the line, because Emma moves from screen-left to screen-right. By my layout every camera is on one side of the kids-family axis, but Emma sits close to that axis, so she flips.
+  - Singles cut faces at the frame edges, and the foreground heads are large and cropped.
+  - Holds still read as frozen.
+  - The lamp is still a white blob.
+  - Warm-on-warm colours give weak separation from the background.
+
+### Open (honest)
+- **Frozen holds:** still the biggest fault in every shot. The fix is bigger acting poses in `gk_anim`, which is shared code (note to Nightshade).
+- **Hot practicals:** the gate door glow (2.2 at its peak) and the dinner lamp emission need to drop further. The door also needs a falloff card or a cooler fill.
+- **Dinner layout:** for a clean 180 degrees, seat the kids and the family as two facing rows (or move Emma and Mama off the axis), then cut the singles tighter so no faces sit on the edge.
+- **gate_out:**
+  - one more clean angle that holds all four with real gaps between them;
+  - a matching cut into hold 2 instead of the scale jump;
+  - lens or framing changes to keep the signage inside the frame.
+- **No re-check:** this was the one pass allowed, so the faults above are unscored and unfixed.
