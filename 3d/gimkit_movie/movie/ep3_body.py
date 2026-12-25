@@ -178,8 +178,18 @@ def burst(t, x, y, z, col, n=10):
 
 # =================================================================== CHAPTER 5: HOME SIDE
 # 1. hand-off 2->3: the dead lamp at the edge of the map, nobody in frame
-def a(): town_base(6.0, night=True); dark_edge(); pix_on()
-shot("dark_lamp", 5, "TOWN", [(0, (36.4, -1.2, 0.9), (38.5, 0, 1.5), 40), (5, (31.8, -4.6, 1.5), (38.3, 0, 1.55), 30)], {}, "night", after=a)    # ep3 fix 12/24: pull back to reveal
+def pix_drift():                                                 # ep3 fix 12/24: small pixels, each on its own bob and spin (was one rigid magenta cluster)
+    r = random.Random(12)
+    for i, p in enumerate(TW["pix"]):
+        b = p.location.copy(); ph = r.uniform(0, 6.3); sp = r.uniform(0.6, 1.3); k = r.uniform(0.35, 0.55)
+        keyv(p, "scale", 1, (0, 0, 0)); keyv(p, "scale", ST.f0 - 1 if ST.f0 > 1 else 1, (0, 0, 0)); keyv(p, "scale", ST.f1 + 1, (0, 0, 0))
+        for f in range(ST.f0, ST.f1 + 1, 6):
+            t = (f - ST.f0) / 24.0; keyv(p, "scale", f, (k, k, k))
+            keyv(p, "location", f, (b.x + 0.12 * math.sin(t * sp + ph), b.y + 0.12 * math.cos(t * sp * 0.8 + ph), b.z + 0.1 * math.sin(t * sp * 1.4 + ph)))
+            keyv(p, "rotation_euler", f, (t * sp * 0.7 + ph, t * sp * 0.4, ph))
+        keyv(p, "location", ST.f1 + 1, tuple(b))
+def a(): town_base(6.0, night=True); dark_edge(); pix_drift()
+shot("dark_lamp", 5, "TOWN", [(0, (34.2, -1.9, 1.05), (38.5, 0, 1.55), 35), (5, (32.6, -0.9, 1.3), (38.5, 0, 1.5), 30)], {}, "night", after=a)    # ep3 fix 12/24: lamp and pixels readable; slow pull back along the street
 # 2. morning at the Dottersons': Dot wakes the kids
 A = stand({"JackGim": (5.1, 4.9, So, "sit_slump", 0.15), "WilliamGim": (6.2, 4.9, So, "sit_slump", 0.15), "EmmaGim": (7.3, 4.9, So, "sit_slump", 0.15),
            "Dot": (1.0, 0.6, N)})
@@ -234,9 +244,9 @@ A["ChefByte"].look(11.0, 12.0, -0.5).hop(12.2, 0.12).pose(19.0, "cheer").pose(21
 cover("system", 22, "DINER", "indoor", A, [(0.6, "WILLIAM", "Jack takes the left booths. Emma, the right."), (3.6, "WILLIAM", "I stand here and call the orders."),
       (6.4, "JACK", "So you stand still and we run."), (8.6, "WILLIAM", "Yes. That is the elegant part."), (12.0, "CHEF", "Huh. Nobody has dropped anything in a minute."),
       (15.4, "EMMA", "One minute is our record."), (18.6, "CHEF", "Kid. You have a head for kitchens.")], wide=-pi / 2 + 0.3, wh=1.5, wlens=26, wnames=["ChefByte"] + KG, ch=0.9,
-      plan=[(0, "W", dict(ang=-pi / 2 + 0.15, h=1.5, lens=26)), (3.4, "WilliamGim", dict(ang=-pi / 2 - 0.25, d=3.4, lens=45)), (6.2, ("JackGim", "WilliamGim"), dict(ang=-pi / 2 - 0.6, h=1.2, lens=35)),
-            (8.4, "W", dict(ang=-pi / 2 - 0.2, h=1.9, lens=24)), (11.8, "ChefByte", dict(ang=-pi / 2 + 0.55, d=3.3, lens=45, h=0.9)), (15.2, ("EmmaGim", "ChefByte"), dict(ang=-pi / 2 + 0.3, h=1.1, lens=35)),
-            (18.4, ("ChefByte", "WilliamGim"), dict(ang=-pi / 2 + 0.1, h=1.0, lens=38))])
+      plan=[(0, "W", dict(ang=-pi / 2 + 0.15, h=1.3, lens=26, long=1)), (3.4, "WilliamGim", dict(ang=-pi / 2 + 0.1, d=3.4, lens=45)), (6.2, "W", dict(ang=-pi / 2 + 0.15, h=1.3, lens=26, long=1)),
+            (11.8, "ChefByte", dict(ang=-pi / 2 + 0.35, d=3.3, lens=45, h=0.9)), (15.2, "W", dict(ang=-pi / 2 + 0.15, h=1.3, lens=26)),
+            (18.4, ("ChefByte", "WilliamGim"), dict(ang=-pi / 2 + 0.25, h=1.0, lens=38))])      # ep3 fix 12/24: one side of the counter, three setups
 # 9. pay day
 A = stand({"Coinz": (4.2, 2.2, N), "JackGim": (3.6, 3.2, So), "WilliamGim": (4.4, 3.4, So), "EmmaGim": (5.2, 3.2, So), "ChefByte": (6.6, 2.5, W_ + 0.6)})
 A["Coinz"].hop(1.5, 0.2); A["JackGim"].hop(7.5, 0.35).pose(7.8, "cheer").pose(10, "stand"); A["EmmaGim"].hop(8.0, 0.25)
@@ -265,9 +275,11 @@ for i, n in enumerate(FOLK[:18]):
     x = -16 + i * 1.8; tx = x + r_.uniform(-1, 1); tx = tx if abs(tx) > 2.4 else math.copysign(2.6, tx or 1)
     A[n] = Act(x, r_.choice((-3.2, 3.2)), N if i % 2 else So).go(1 + r_.uniform(0, 3), 6 + r_.uniform(0, 4), tx, r_.uniform(-1.5, 1.5), "walk").hop(12 + r_.uniform(0, 4), r_.uniform(0.15, 0.32))
 A["Sprocket"] = Act(-6, 0.3, E).go(0, 6, -2.2, 1.9, "run").go(8, 13, -4, 1, "run").go(14, 19, 6, -1.9, "run")
-A["MayorPip"] = Act(0.3, -2.0, So).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand")    # ep3 fix 12/24: was inside the fountain
+A["MayorPip"] = Act(0.3, -2.0, So).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand").hop(7.6, 0.12).look(7.4, 9.6, -0.5).hop(15.0, 0.15)    # ep3 fix 12/24: was inside the fountain
 cover("setup", 19, "TOWN", "dusk", A, [(2.0, "MAYOR", "Lanterns left! Bunting right! Confetti, wait for it!"), (7.0, "SPROCKET", "Which right? Your right or my right?"),
-      (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: town_base(4.5))
+      (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: town_base(4.5),
+      plan=[(0, "W", dict(ang=-pi / 2 + 0.3, h=1.6, lens=28, long=1)), (1.8, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)), (6.8, ("Sprocket", "MayorPip"), dict(ang=-pi / 2 + 0.3, h=1.3, lens=32)),
+            (10.2, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)), (13.6, "W", dict(ang=-pi / 2 + 0.3, h=1.6, lens=28, long=1))])      # ep3 fix 12/24: no axis reversals
 # 13. Dot and Jack at bedtime
 A = stand({"JackGim": (5.1, 4.9, So, "sit", 0.15), "Dot": (4.4, 4.2, E), "WilliamGim": (6.2, 4.9, So, "sit", 0.15), "EmmaGim": (7.3, 4.6, N)})
 A["Dot"].hop(3, 0.2).hop(15, 0.25); A["EmmaGim"].look(0, 24, 0.0, 0.3)
@@ -320,7 +332,7 @@ cover("race_call", 18, "TOWN", "day", A, [(0.6, "MAYOR", "The Bolt Dash! From th
 A = {}; crowd(A, FOLK[:20], 20, (-14, 6, -3.8, -3.0), face=N, cheer_at=(3, 14, 26))
 racers = ["JackGim", "Astro", "Orbit", "Glorb", "Rocketeer"]
 for i, n in enumerate(racers):
-    st_ = (0.0, 0.32, 0.12, 0.5, 0.22)[i]; A[n] = Act(-25 - 0.25 * (i % 2), -1.6 + i * 0.6, E + 0.1 * (i - 2)).pose(0.6 + 0.15 * i, "startle").pose(1.6 + st_, "stand").go(2.0 + st_, 26 + i * 0.6, -1.6, -1.6 + i * 0.6, "run")    # ep3 fix 12/24: staggered starts
+    st_ = (0.0, 0.32, 0.12, 0.5, 0.22)[i]; A[n] = Act(-25 - 0.25 * (i % 2), -1.6 + i * 0.6, E + 0.1 * (i - 2)).pose(0.6 + 0.15 * i, "startle").pose(1.6 + st_, "stand").go(2.0 + st_, 9.5 + i * 0.8, -9.0 + 0.4 * i, -1.6 + i * 0.6, "run").go(10.2 + i * 0.8, 27.4 + i * 0.5, -1.6, -1.6 + i * 0.6, "run")    # ep3 fix 12/24: staggered starts
 A["JackGim"] = Act(-25, -1.0, E).go(2.0, 8, -15, -1.0, "run").go(8, 13, -12, -1.6, "run").hop(13.2, 0.4).go(14, 27, -1.6, -1.0, "run")
 A["WilliamGim"] = Act(-25, 0.6, E).go(2.0, 6, -23, 0.6, "walk").face(6.2, E - 0.25).go(7, 26, -1.4, 1.4, "run").pose(26.6, "stand")
 A["EmmaGim"] = Act(-1.0, 2.4, So, "cheer")
@@ -328,7 +340,7 @@ A["Pumpkin"].pose(0, "stand")
 cover("race", 32, "TOWN", "day", A, [(0.6, "FLAG", "Ready! Set! Dash!"), (5.0, "JACK", "See you at the finish, slowpoke!"), (9.0, "WILLIAM", "The street curves. I do not."),
       (13.4, "JACK", "Who put a bench there?"), (17.4, "EMMA", "William is cutting across the plaza!"), (21.0, "JACK", "That is cheating!"),
       (23.4, "WILLIAM", "That is a hypotenuse!"), (27.6, "FLAG", "Winner! The one with the glasses!")],
-      plan=[(0, tuple(racers) + ("WilliamGim",), dict(ang=-0.45, h=1.3, lens=30)), (4.8, "JackGim", dict(ang=-0.5, d=3.6)), (8.8, "WilliamGim", dict(ang=0.5, d=3.6)), (13.0, ("JackGim", "Astro"), dict(ang=-0.6, lens=35)),
+      plan=[(0, tuple(racers) + ("WilliamGim",), dict(ang=-0.45, h=1.3, lens=30)), (4.8, "JackGim", dict(ang=-0.5, d=3.6)), (8.8, "WilliamGim", dict(d=3.6, spk="WilliamGim")), (13.0, ("JackGim", "Astro"), dict(ang=-0.6, lens=35)),
             (17.2, "EmmaGim", {}), (20.6, "JackGim", dict(ang=-0.4, d=3.6)), (23.2, "WilliamGim", dict(ang=0.6, d=3.6)), (27.2, ("WilliamGim", "EmmaGim", "JackGim"), dict(ang=-pi / 2 - 0.3, h=1.2, lens=32))], after=lambda: town_base(2.0))
 # 21. after the race
 A = stand({"WilliamGim": (-1.4, 1.4, So), "JackGim": (-1.6, -1.0, N, "scared"), "EmmaGim": (-0.6, 2.0, So), "CaptainFlag": (-2.6, 1.6, E)})
