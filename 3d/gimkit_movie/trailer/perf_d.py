@@ -110,7 +110,7 @@ def act_T18_stand(T):
         return h
     # run in away from the lens, brake, hop-turn to face the fog; each kid lands and turns on their own beat
     J = Act(29.95, 0.05, W).calm(0.25).go(0, 0.40, 29.0, -0.05, "run", warp=decel(2.2)).hop(0.58, 0.07, 0.24).face(0.56, -0.2).look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.40, "angry", 0.0))
-    E_ = Act(29.9, -1.0, W + 0.08).calm(0.25).go(0, 0.55, 28.8, -1.15, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05, (1.95, 2.5, -0.7)))
+    E_ = Act(29.85, -0.82, W + 0.08).calm(0.25).go(0, 0.55, 28.8, -1.15, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05, (1.95, 2.5, -0.7)))
     Wl = Act(30.0, 1.35, W - 0.1).calm(0.3).go(0, 0.72, 28.7, 1.6, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05, (1.75, 2.15, 0.9)))
     return {"JackGim": J, "EmmaGim": E_, "WilliamGim": Wl}
 
@@ -123,8 +123,8 @@ def act_T19_quiet(T):
         D["fwd"] += 0.08 - 0.04 * br - 0.16 * smooth(t, 1.62, 2.1) + 0.02 * spring(t, 2.1, 1, 8, 5)   # then the body follows the eyes up
         D["twist"] -= 0.18 * smooth(t, 1.6, 2.1)
         D["acc_p"] += -0.03 * br
-    return {"Dot": Act(-0.35, 2.45, 2.2, "sad").calm(0, blinks=False)
-            .eyes(0.0, 1.45, 0.0, -0.3).blink(0.35).eyes(1.45, T + 1, -0.75, 0.55).look(1.62, T + 1, -0.3, 0.4).do(dot)}
+    return {"Dot": Act(-0.35, 2.45, 2.85, "sad").calm(0, blinks=False)
+            .eyes(0.0, 1.45, 0.0, -0.3).blink(0.35).eyes(1.45, T + 1, -0.9, 0.6).look(1.62, T + 1, -0.45, 0.4).do(dot)}
 
 
 # ================================================================ fx: real lights for glowing things, motion blur on the frame
@@ -160,10 +160,10 @@ def _fog_lights(c, T, n=4):
 STUTTER = ((0, 120), (0.20, 120), (0.24, 8), (0.29, 8), (0.31, 110), (0.42, 95), (0.45, 0), (0.53, 0), (0.56, 70), (0.64, 140), (0.68, 3), (0.74, 25), (0.78, 0))
 def _rekey(c, owner, path, T, keys, scale=1.0, index=-1):
     """Replace the keys of owner.path inside this shot with keys [(shot s, value)] (constant steps: a dying bulb does not fade)."""
-    f0, f1 = c.f0, c.f0 + int(round(T * FPS)); ad = owner.animation_data
+    f0, f1 = c.f0, c.f0 + int(round(T * FPS)); idb = owner.id_data; fp = owner.path_from_id(path) if owner != idb else path; ad = idb.animation_data
     if ad and ad.action:
         for fc in ad.action.fcurves:
-            if fc.data_path == path:
+            if fc.data_path == fp:
                 for kp in [k for k in fc.keyframe_points if f0 <= k.co.x <= f1][::-1]: fc.keyframe_points.remove(kp)
     pf, pv = None, None                                          # steps, not ramps (Stage.finish makes every key linear, so hold with a twin key)
     for t, v in keys:
