@@ -276,7 +276,7 @@ def _in_corner(c, d, box=(-0.2, 0.3, 0.55, 1.2), near=6.5):
 def fx_T15_dot_runs(c, T):
     _blur(c); _fog_lights(c, T)
     _area(c, "FogRimRun", (34.5, 1.2, 1.2), (30.5, -0.4, 0.4), 160, (0.55, 0.32, 1.0), 2.0, T)        # cool fog rim on her back edge
-    _shadow(c, T, "Dot", 0.3); _fog_fingers(c, T, 29.2, 31.5, (1.15, -1.6), 8, 15)
+    _shadow(c, T, "Dot", 0.3); _fog_fingers(c, T, 29.4, 32.2, (0.7, -1.75), 10, 15)
     rt = c.ST.G["Dot"]["root"]; o = _pt(c, "DotKey", (-1.0, -0.5, 0.9), 0, (1.0, 0.72, 0.45), 0.4, rt); _vis(c, o, T)   # a warm key that runs with her: mint against violet
     o.data.energy = 25
     import sys; SH = sys.modules.get("shots") or sys.modules["__main__"]; d = next(x for x in SH.TRAILER if x["name"] == "T15_dot_runs")
