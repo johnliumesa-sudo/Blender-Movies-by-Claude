@@ -45,3 +45,19 @@ From the critic's re-check, by shot:
 1. **Build speed**: `models/pets/petbase.apply_pose` and `petkit._aim` / `ik_two_bone` / `hold_orientation` call `bpy.context.view_layer.update()` several times per bone per frame. With 4 sets in the scene, a 20 s shot with the 3 pets takes about 10-15 min, and a full ep7 build takes hours. Batching the updates (one per pet per frame) or evaluating only the pet armature would make full-episode stills possible.
 2. **ep7_body.py is still the v2 script.** v3 (`script_v3/voice_script_ep7.md`, ep7_notes.md) cuts `scout`, `crates`, `glitch_watch`, `fog_patch`, `far_side`, `plead`, `slam`, `charge`, `apology`, `collapse`/`landing` as written, adds `boot`, `lamp`, `top_up`, `hatch`, `let_go`, `give` and `floor_drops`, and says "the fight is not won by hitting" (no slam, no charge). The episode needs a v3 re-stage. My `collapse` fix already follows v3's ending (the tiles unload into fog, with no height meter), so it can become `floor_drops`.
 3. The per-shot set hiding could move into `gk_ep.shot` for every episode. The same distant-set leak exists wherever sets are 300 apart with clip_end 600.
+
+## Final pass (asked by Nightshade, 9:10-9:45 PM)
+Changes: the frame is now 1920x804 with horizontal sensor fit (set in ep7_body.py; it should move to the runner). The chasm fog's density now grades with depth (none at the top, so there is no hard lid) and fills the tile pit. The wipe band and the purple-mask falloff are softer. The heal push-in is reframed for 2.39. At the door the kids are spread out, there is a key light plus a stronger door rim, Dagon is moved off the sign, and the kids glance back. In collapse the kids back away with different timings and gaits (run/walk), everyone looks down at the floor in turn, the King breathes in his reaction hold, and Dagon drifts instead of hanging still. Strips: `ep7_temp1224_strips/final_*.jpg`.
+
+| shot | base→pass 1 | re-check | final |
+|---|---|---|---|
+| arena_exit | 4 | 4 | **4** |
+| king_rises | 5 | 5 | **5** |
+| heal | 3 | 5 | **6** |
+| collapse | 4 | 4 | **5** |
+
+**Still no shot passes.** Faults the critic still sees at the final pass:
+- arena_exit: the tracking hold is a low, close view of the backs of heads; at the door the kids sit low in the frame in stiff poses; Dagon still overlaps the sign in one tile; the axolotl is cut at the right edge.
+- king_rises: the King sits on the end of the bridge deck rather than visibly rising out of fog. He has green stripes while fogged (that is the model's paint; v3 wants him all purple, which needs the wipe to cover the stripes too). The fog-pixel cubes are static. The acting is mostly a held pose.
+- heal: the axolotl clips into the kids in tiles 2-3; the reaction cutaway (tile 6) interrupts; the wipe reads as stripes and blotches because only the purple areas change; the last holds are near-identical.
+- collapse: the opening row of kids is static, with a bridge post between them; the axolotl overlaps William; Dagon is cut by the top edge; the pit fog reads as a flat purple block. The critic also reports an orange pet left on the bridge in the King's reaction (unverified; probably a mis-read of the bridge end).
