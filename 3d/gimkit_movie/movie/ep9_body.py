@@ -46,6 +46,29 @@ def shrink(name, t, d=0.6):
     """Shrink a gim into the portal from shot time t (the gim rig keys its scale every frame, so override every frame)."""
     r = GIM[name]["root"]; s0 = r.scale[0]; f0, f1 = ST.fr(t), ST.fr(t + d)
     for f in range(f0, ST.f1 + 1): k = min(1.0, (f - f0) / max(1, f1 - f0)); keyv(r, "scale", f, (max(0.001, s0 * (1 - k)),) * 3)
+COG_COL = (0.95, 0.6, 0.25)                             # Cog's own colour, once the fog lets go of him
+def heal_cracks(name, t, col, d=2.0):
+    """The glowing pixel cracks in a fogged gim's skin take the skin colour and stop glowing (they stay healed afterwards)."""
+    o = GIM[name]["g"].body_obj
+    for sl in list(o.material_slots)[1:]:
+        if not o.get("own_cr"): m_ = sl.material.copy(); sl.link = "OBJECT"; sl.material = m_
+        b_ = next(n for n in sl.material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        for nm, v in (("Base Color", (*[c ** 2.2 for c in col], 1)), ("Emission Strength", 0.0)):
+            s_ = b_.inputs[nm]; s_.keyframe_insert("default_value", frame=ST.fr(t)); s_.default_value = v; s_.keyframe_insert("default_value", frame=ST.fr(t + d))
+    o["own_cr"] = 1
+def bits_off(t=None, d=2.0, name="Glitch"):
+    """The floating pixel bits round a fogged gim shrink away from shot time t (or are gone for the whole shot). The rig keys their
+    scale through every shot, so the keys it wrote are scaled down here; call it in every later shot the gim is in."""
+    o = bpy.data.objects.get(name + "_glitch_bits")
+    if not o or not o.animation_data or not o.animation_data.action: return
+    fa = ST.fr(t) if t is not None else ST.f0 - d * 24
+    for fc in o.animation_data.action.fcurves:
+        if fc.data_path != "scale": continue
+        for kp in fc.keyframe_points:
+            f = kp.co[0]
+            if ST.f0 <= f <= ST.f1 and f >= fa:
+                k = min(1.0, (f - fa) / (d * 24.0)); kp.co[1] = max(0.001, kp.co[1] * (1 - k)); kp.handle_left[1] = kp.handle_right[1] = kp.co[1]
+        fc.update()
 PORTAL_ON = 1.5                                         # open-portal glow (6.0 blew out to a white disc)
 def core(heart="fog", t_clean=None, portal=0.0):
     lights(CR["lights"], 3500)
@@ -115,6 +138,10 @@ def stairs():                                           # "stairs made of loadin
     R = SETS["BACK"][0]
     for k in range(14): g3.prim("cube", (0.8, 0.3, 0.05), (-9, 24.5 + 0.8 * k, 0.25 + 0.7 * k), g3.glow((0.3, 0.95, 0.6), 3), R)
 stairs()
+def apron():                                            # ep9: the core floor carried on south of y 0, so the town runs in over floor and lanes, not over the void
+    R = SETS["CORE"][0]; g3.prim("cube", (14, 7, 0.01), (0, -7, -0.011), g3.mat((0.05, 0.06, 0.1), 0.3), R)
+    for x in (-6, -2, 2, 6): g3.prim("cube", (0.04, 7, 0.005), (x, -7, 0.005), g3.glow((0.2, 0.9, 1.0), 2.0), R)
+apron()
 CR["lights"] += [g3.point(SETS["CORE"][0], (x, -3, 5), 700, (0.8, 0.85, 1.0), 0.5) for x in (-6, 6)]      # fill from the south: the set lights all sit north of y 14, so anyone facing south was a silhouette
 
 # =================================================================== CHAPTER 17: THE GOLEM
@@ -247,8 +274,8 @@ A["Sprocket"].face(1.4, So)
 def a(): core(); heart_fog(); room_fog()
 cscene("town_arrives", 24, "CORE", "void", A, [(1.0, "MAYOR", "Citizens of Gimtopia! Charge! Gently!"), (5.0, "DOT", "Jack! We followed the trail of burnt stuff!"), (9.0, "SLIME", "The loud ones called, and the swamp answers!"),
        (13.6, "EMMA", "Everybody came."), (16.0, "NANA", "Of course we did. Nobody goes alone."), (19.6, "QUIZ", "And I brought questions.")],
-       [(0, 5.0, "MayorPip", (pi / 2 + 0.3, 4.6, 1.3), 40), (5.0, 8.6, "Dot", (pi / 2 + 0.2, 3.6, 0.8), 45, 0.38), (8.6, 12.4, "SlimeKing", ("p", 6.6, -2.8, 1.5), 40, 1.0),
-        (12.4, 13.4, (0, 4.5, 0.6), ("p", 0, -2.0, 4.6), 30), (13.4, 15.8, "EmmaGim", ("p", -1.0, 2.5, 2.3), 50, 0.7), (15.8, 19.3, "NanaGloop", ("p", 4.6, 5.6, 1.0), 45, 0.42),
+       [(0, 5.0, "MayorPip", (pi / 2 + 0.3, 4.6, 1.3), 40), (5.0, 8.6, "Dot", (pi / 2 + 0.2, 3.6, 0.8), 45, 0.38), (8.6, 12.4, "SlimeKing", ("p", 11.5, 5.2, 1.5), 35, 1.0),
+        (12.4, 13.4, (0, 4.5, 0.6), ("p", 0, -2.0, 4.6), 30), (13.4, 15.8, "EmmaGim", ("p", -0.9, 3.75, 1.0), 35, 0.45), (15.8, 19.3, "NanaGloop", ("p", 4.6, 5.6, 1.0), 45, 0.42),
         (19.3, 21.6, "QuizmasterQ", ("p", 6.6, 6.0, 1.0), 45, 0.42), (21.6, 24, (0, 2.6, 0.6), ("p", 3.5, 9.6, 4.2), 24)], after=a)
 # 15. everyone answers at once
 A = team(TY, So); A["Golem"] = golem(GF, "sit"); A["Glitch"] = Act(COG_AT[0], COG_AT[1], -0.6, "scared"); A["Sprocket"] = Act(SPR_AT[0], SPR_AT[1], So).hop(8.1, 0.4).pose(8.4, "cheer"); town(A)
@@ -288,11 +315,7 @@ for i, n in enumerate(("EmmaGim", "JackGim", "WilliamGim")): A[n].hop(13.4 + 0.3
 A["EmmaGim"].face(17.0, 2.9); A["JackGim"].face(17.6, 1.9)
 A["Golem"] = golem(GF); town(A)
 A.update({"Finx": Act(1.0, 5.0, 2.6), "Dagon": Act(1.6, 3.8, 2.6, "fly", z=1.2), "Axolotl": Act(2.2, 4.8, 2.6)})
-def a():
-    core("clean"); recolour("Glitch", 4.0, (0.95, 0.6, 0.25), 2.0)
-    bits = bpy.data.objects.get("Glitch_glitch_bits")                         # the pixel cracks fall away as his colour returns (and stay gone for the rest of the film)
-    if bits:
-        for t_, v in ((0, 1.0), (4.0, 1.0), (5.2, 1.12), (6.2, 0.001)): keyv(bits, "scale", ST.fr(t_), (v,) * 3)
+def a(): core("clean"); recolour("Glitch", 4.0, COG_COL, 2.0); heal_cracks("Glitch", 4.0, COG_COL, 2.0); bits_off(4.0, 2.0)
 cscene("cog_back", 22, "CORE", "void", A, [(1.0, "SPROCKET", "Cog? Are you in there?"), (6.4, "GLITCH", "Sprocket. You are late."), (9.0, "SPROCKET", "I am always late!"),
        (13.6, "GLITCH", "You still hum terribly."), (16.6, "SPROCKET", "That was you! You were the hummer!")],
        [(0, 3.6, "Sprocket", ("p", -6.98, 8.14, 1.1), 40), (3.6, 6.2, "Glitch", ("p", -3.66, 4.82, 1.1), 40), (6.2, 8.8, "Glitch", ("p", -3.85, 5.2, 1.0), 50),
@@ -302,7 +325,7 @@ cscene("cog_back", 22, "CORE", "void", A, [(1.0, "SPROCKET", "Cog? Are you in th
 A = team(); A["Golem"] = golem(GF).go(1, 5, GOLEM_RING[0], GOLEM_RING[1], "walk").face(5.2, W_ + 0.3).pose(6, "point").pose(11, "stand")
 A["Glitch"] = Act(COG_AT[0], COG_AT[1], -0.6); A["Sprocket"] = Act(-4.2, 7.3, N); town(A)
 for n in KG: A[n].look(6, 18, 0, 0.3)
-def a(): core("clean", portal=0.0); glowk(CR["portal"], 6, 0.0); glowk(CR["portal"], 9, PORTAL_ON); burst("CORE", (0, 26, 3), 7.0, (0.5, 0.95, 1.0), 24, 3.0, (0, -1, 0), 0.06, 1.6, 300)
+def a(): bits_off(); core("clean", portal=0.0); glowk(CR["portal"], 6, 0.0); glowk(CR["portal"], 9, PORTAL_ON); burst("CORE", (0, 26, 3), 7.0, (0.5, 0.95, 1.0), 24, 3.0, (0, -1, 0), 0.06, 1.6, 300)
 cscene("ring_opens", 18, "CORE", "void", A, [(6.0, "GOLEM", "The ring opens for those who brought the light back."), (12.0, "WILLIAM", "That is our way home.")],
        [(0, 5.6, "Golem", ("p", -5.5, 13.0, 1.6), 30, 1.8), (5.6, 9.0, (2.5, 25, 3.0), ("p", 5.5, 14.5, 1.4), 26), (9.0, 11.8, (0.6, 26, 3.0), ("p", 0, 21.0, 1.2), 26),
         (11.8, 14) + CU("WilliamGim", -1), (14, 18, (0, 24, 3.0), ("p", -1.5, 3.6, 2.2), 35)], after=a)
@@ -313,7 +336,7 @@ def bye(side=False, face_k=So):
     A["Golem"] = Act(GOLEM_RING[0], GOLEM_RING[1], W_ + 0.3); rest(A); return A
 A = bye(); A.update({"Finx": Act(-3.3, 23.2, E, "sit"), "Dagon": Act(-4.6, 23.6, E, "sit"), "Axolotl": Act(-5.6, 22.6, E, "sit")})
 A["Dot"].go(4, 5.2, -0.85, 22.2, "run").hop(5.4, 0.3).face(5.3, N); A["JackGim"].hop(13, 0.2)
-def a(): core("clean", portal=PORTAL_ON)
+def a(): core("clean", portal=PORTAL_ON); bits_off()
 cscene("goodbyes", 26, "CORE", "void", A, [(1.0, "MAMA", "Look at you. Not one grey speck."), (5.4, "DOT", "Jack! Keep the sticker! You have to keep it now!"), (10.0, "JACK", "I will keep it forever, Dot."),
        (13.6, "NANA", "The founders went alone. You did not. Remember that, outside."), (18.4, "SLIME", "Farewell, loud ones! Be loud in your world too!"), (22.6, "MAYOR", "Is this a speech? Should I make a speech?")],
        [(0, 3.8, "Mama", ("p", -2.9, 24.7, 1.2), 50), (3.8, 5.2, (0, 22.6, 0.6), ("p", 2.8, 19.6, 1.9), 30), (5.2, 9.8, "Dot", ("p", -1.1, 25.0, 1.7), 45, 0.5), (9.8, 13.4, "JackGim", ("p", 0.4, 20.6, 1.5), 45),
@@ -322,7 +345,7 @@ cscene("goodbyes", 26, "CORE", "void", A, [(1.0, "MAMA", "Look at you. Not one g
 # 21. the pets
 A = bye(True); A.update({"Dagon": Act(0, 22.1, N, "sit"), "Axolotl": Act(1.7, 21.9, N, "sit"), "Finx": Act(-1.7, 21.9, N, "sit")})
 A["Finx"].go(9, 10.4, -1.7, 22.6, "walk").pose(10.6, "happy"); A["Dagon"].hop(14, 0.25); A["Axolotl"].pose(17, "happy")
-def a(): core("clean", portal=PORTAL_ON)
+def a(): core("clean", portal=PORTAL_ON); bits_off()
 cscene("pets_bye", 22, "CORE", "void", A, [(1.0, "EMMA", "They cannot come, can they."), (4.6, "WILLIAM", "Pets belong to the server. They would not exist out there."),
        (9.4, "EMMA", "Finx. Best partner ever. Look after Sprocket for me."), (14.0, "JACK", "Dagon. No sneezing on the Mayor."), (17.4, "WILLIAM", "Thank you, small pink doctor.")],
        [(0, 4.4, "EmmaGim", ("p", -0.9, 20.6, 1.0), 50), (4.4, 8.2, "WilliamGim", ("p", 0.9, 20.6, 1.0), 50), (8.2, 14.2, ["EmmaGim", "Finx"], ("p", 0.2, 20.8, 0.9), 45, 0.5),
@@ -331,7 +354,7 @@ cscene("pets_bye", 22, "CORE", "void", A, [(1.0, "EMMA", "They cannot come, can 
 A = bye(True, N); A.update({"Dagon": Act(0, 22.1, N, "sit"), "Axolotl": Act(1.7, 21.9, N, "sit"), "Finx": Act(-1.7, 22.6, N, "sit")})
 for i, n in enumerate(("EmmaGim", "JackGim", "WilliamGim")): A[n].go(3 + 0.6 * i, 8 + 0.6 * i, (-0.5, 0, 0.5)[i], 25.8, "walk")
 def a():
-    core("clean", portal=PORTAL_ON); burst("CORE", (0, 26, 3), 9.0, (0.5, 0.95, 1.0), 30, 3.0, (0, -1, 0.2), 0.06, 2.0, 400)
+    bits_off(); core("clean", portal=PORTAL_ON); burst("CORE", (0, 26, 3), 9.0, (0.5, 0.95, 1.0), 30, 3.0, (0, -1, 0.2), 0.06, 2.0, 400)
     for i, n in enumerate(("EmmaGim", "JackGim", "WilliamGim")): shrink(n, 8 + 0.6 * i)
 cscene("through", 16, "CORE", "void", A, [(1.0, "JACK", "On three. One, two..."), (4.4, "EMMA", "Three!")],
        [(0, 4.2, (0, 23.5, 0.6), ("p", 0.3, 25.7, 1.2), 22), (4.2, 11.5, (0, 25.2, 1.1), ("p", 0.0, 19.9, 2.0), 35), (11.5, 16, ["Dagon", "Finx", "Axolotl"], ("p", 0.3, 24.8, 0.7), 35, 0.4)], after=a)
@@ -380,7 +403,7 @@ A.update({"Dagon": Act(-3.55, 11.18, CF, "fly", z=1.5), "Axolotl": Act(1.29, 7.9
 A["Finx"].pose(9, "happy").pose(16, "sit"); A["Dagon"].go(10, 13, -4.3, 10.2, "fly", z=1.9).go(20, 23, -3.55, 11.18, "fly", z=1.5); A["Axolotl"].hop(6.2, 0.15).hop(14.8, 0.15).hop(24.1, 0.15)
 import gk_direct; gk_direct.KEEP.add(("end_credits", 0))
 def a():
-    core("clean", portal=0.5); glowk(CR["heart"], 0, 1.0)
+    core("clean", portal=0.5); glowk(CR["heart"], 0, 1.0); bits_off()
     for p_ in CR["pillars"]: glowk(p_, 0, 0.6)
     credit([("GIMKIT: THE MOVIE", 2.0)], 1, 7, size=0.075, y=0.13)
     credit([("A Nightshade Entertainment film", 1.0)], 8, 13, size=0.075, y=0.15)
