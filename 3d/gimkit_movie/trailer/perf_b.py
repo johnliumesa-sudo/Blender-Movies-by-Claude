@@ -61,7 +61,7 @@ def act_T07_backstage(T):
             .do(wobble([(0.55, -0.12, 0.08), (1.95, 0.08, -0.05)])))
     # Emma: the steadiest. She looks up to the right first, then turns her body toward the boys and closes the gap.
     emma = (Act(1.3, 8.05, N + 0.15, "stand").look(0.1, 1.0, -0.6, 0.55)
-            .go(1.15, 2.0, 0.98, 8.42, "sneak").look(1.9, T, 0.5, 0.25).calm(0.6)
+            .go(1.15, 2.0, 1.1, 8.42, "sneak").look(1.9, T, 0.5, 0.25).calm(0.6)
             .do(wobble([(0.3, 0.07, 0.0), (2.0, -0.07, -0.06)])))
     return {"JackGim": jack, "WilliamGim": will, "EmmaGim": emma}
 
@@ -75,17 +75,17 @@ def act_T08_clock_out(T):
     # hero pair, left third: Chef Byte strolls toward the street exit, Dot skips beside him on the screen-left (far) side, looking
     # up at him (paths ~0.75 m apart, clear of the fountain rim).
     a["ChefByte"] = Act(-2.25, 2.73, -0.85).go(0.0, T, -1.15, 1.48, "walk").calm(0.6).look(1.2, 2.0, 0.5, 0.0)
-    a["Dot"] = (Act(-2.85, 3.35, -0.85).go(0.1, T, -1.75, 2.1, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
+    a["Dot"] = (Act(-2.95, 3.4, -0.85).go(0.1, T, -1.8, 2.15, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
                 .look(0.2, 1.3, -0.6, 0.25))
     # Mayor Pip right of the day board, seeing people off: two little bows (squash dips) and a turn toward Sprocket.
-    a["MayorPip"] = (Act(1.9, 3.7, So - 0.6, "happy").look(0.3, 1.4, -0.4, 0.0).face(1.3, So - 1.0).look(1.5, T, 0.3, 0.0)
+    a["MayorPip"] = (Act(2.0, 4.05, So - 0.6, "happy").look(0.3, 1.4, -0.4, 0.0).face(1.3, So - 1.0).look(1.5, T, 0.3, 0.0)
                      .do(lambda D, t, k: D.__setitem__("sq", D["sq"] + 0.07 * bump(t, 0.5, 1.0, 0.12, 0.3) + 0.06 * bump(t, 1.75, 2.25, 0.12, 0.3))))
     # Sprocket clocks off late: a stretch (tall), then sets off past the board.
     a["Sprocket"] = (Act(-0.45, 2.75, E + 0.1, "stand").go(0.75, T, 0.75, 2.95, "walk")
                      .do(lambda D, t, k: D.__setitem__("sq", D["sq"] - 0.14 * bump(t, 0.0, 0.7, 0.2, 0.3))))
     # back band, along the far side of the street, both directions, different speeds.
     a["Mama"] = Act(1.6, 2.05, E + 0.2).go(0.0, T, 3.9, 2.6, "walk")
-    a["Pops"] = Act(1.05, 2.55, E + 0.2).go(0.25, T, 3.1, 3.0, "walk").look(0.6, 1.6, -0.5, 0.0)
+    a["Pops"] = Act(0.55, 3.0, E - 0.1).go(0.25, T, 2.5, 2.8, "walk").look(0.6, 1.6, -0.5, 0.0)
     a["Coinz"] = Act(3.6, 3.7, E).go(0.0, T, 6.1, 3.55, "walk")
     a["Astro"] = Act(-3.8, 5.4, E).go(0.0, T, -2.2, 5.5, "walk")
     a["Pumpkin"] = Act(8.5, 2.2, W + 0.1).go(0.4, T, 6.6, 2.0, "walk")
@@ -106,10 +106,12 @@ def bend(a, T, fn, dt=1.0 / 48):
 
 def act_T09_chase(T):
     from mathutils import Vector
-    jack = (Act(1.0, -2.1, W).go(0, T, -5.0, -2.3, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
+    jack = (Act(1.0, -1.95, W).go(0, T, -5.0, -2.3, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
             .do(run_weight(0.13, 0.05)))
-    emma = (Act(1.1, -3.9, W).go(0, T, -4.5, -3.2, "run", warp=lambda u: u - 0.03 * math.sin(pi * u))
-            .look(0.9, 1.5, -0.9, 0.0).do(run_weight(0.11, 0.045)))
+    def eroute(t):                                           # right lane, wide of William, eases in once clear of the house fronts
+        u = max(0.0, min(1.0, t / T)); x = 1.1 - 5.6 * (u - 0.03 * math.sin(pi * u))
+        q = max(0.0, min(1.0, (-1.2 - x) / 1.5)); return Vector((x, -4.15 + 0.5 * q * q * (3 - 2 * q), 0.0))
+    emma = bend(Act(1.1, -4.15, W).go(0, T, -4.5, -3.65, "run").look(0.9, 1.5, -0.9, 0.0).do(run_weight(0.11, 0.045)), T, eroute)
     # William: starts abreast, between Jack and Emma; slower, he drops back, trips, and once past the fountain cuts left behind
     # Jack (more than a metre behind him, so they never touch) and finishes on the left, in the clear. He trips at ~1.05 s (a pitch
     # forward, a short hop), recovers and pushes to catch up.
@@ -118,12 +120,12 @@ def act_T09_chase(T):
         D["acc_p"] += damp(t, 1.0, 0.5, 9.0, 3.0)
     def wroute(t):
         u = max(0.0, min(1.0, t / T)); x = 1.0 - 4.7 * (u - 0.06 * math.sin(pi * u))
-        q = max(0.0, min(1.0, (-0.9 - x) / 1.5)); return Vector((x, -2.98 + 1.78 * q * q * (3 - 2 * q), 0.0))
-    will = bend(Act(1.0, -2.98, W).go(0, T, -3.7, -1.2, "run").hop(1.05, 0.1, 0.22).do(chain(run_weight(0.14, 0.06), trip)), T, wroute)
+        q = max(0.0, min(1.0, (-0.9 - x) / 1.5)); return Vector((x, -3.05 + 1.85 * q * q * (3 - 2 * q), 0.0))
+    will = bend(Act(1.0, -3.05, W).go(0, T, -3.7, -1.2, "run").hop(1.05, 0.1, 0.22).do(chain(run_weight(0.14, 0.06), trip)), T, wroute)
     # bystanders: Chef Byte, down the street, jumps back as they burst past; Pops spins his head after them; Mama, far back, looks.
     chef = (Act(2.3, -4.2, N - 0.3, "stand").hop(0.12, 0.2, 0.32).pose(0.05, "startle").face(0.5, W - 0.5)
             .look(0.55, T, 0.4, 0.0))
-    pops = Act(0.4, 0.75, So - 0.2, "stand").look(0.15, 0.9, 0.6, 0.0).look(0.9, T, -0.8, 0.0).face(1.0, So - 0.9)
+    pops = Act(-0.9, 2.25, So - 0.2, "stand").look(0.15, 0.9, 0.6, 0.0).look(0.9, T, -0.8, 0.0).face(1.0, So - 0.9)
     mama = Act(5.6, 1.1, W + 0.3, "stand").look(0.35, T, -0.4, 0.0)
     return {"JackGim": jack, "EmmaGim": emma, "WilliamGim": will, "ChefByte": chef, "Pops": pops, "Mama": mama}
 
