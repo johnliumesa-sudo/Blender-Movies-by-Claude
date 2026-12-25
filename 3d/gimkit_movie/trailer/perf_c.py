@@ -62,8 +62,8 @@ HIT10 = 0.50                                                     # Jack's bounce
 def act_T10_booth(T):
     return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)).do(bench_bounce(HIT10 - 0.06, 0.07, 0.2)),
             "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
-            "JackGim": Act(4.17, 1.08, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)).do(clamp_fwd(0.26)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.18))),
-            "WilliamGim": Act(6.22, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.76, 0.018, 0.2)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
+            "JackGim": Act(4.27, 1.08, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)).do(clamp_fwd(0.26)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.18))),
+            "WilliamGim": Act(6.12, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.76, 0.018, 0.2)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
 
 
 # ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
@@ -251,6 +251,38 @@ def _patch_camera(c):
         wrapped._c_wrapped = True; m.camera = wrapped
 
 
+def _ground_follow(c, names, f0, f1, probe=0.4):
+    """Raise each gim's root wherever its lowest foot point sits under the surface beneath it (the answer pads stand
+    14 cm proud of the floor). The ray starts just above the foot, so a table overhead is never taken for the ground."""
+    import bpy
+    from mathutils import Vector
+    S = c.S; skip = set(names) | set(c.GIM.keys())
+    feet = {n: [o for o in S.objects if o.name in (n + "_footL", n + "_footR")] for n in names}
+    need = {n: {} for n in names}
+    for f in range(f0, f1 + 1):
+        S.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        for n in names:
+            lift = 0.0
+            for o in feet[n]:
+                oe = o.evaluated_get(dg); me = oe.to_mesh()
+                if me.vertices:
+                    mw = oe.matrix_world; low = min((mw @ v.co for v in me.vertices), key=lambda v: v.z); org = low + Vector((0, 0, probe))
+                    for _ in range(8):
+                        hit, loc, nn, idx, ob, mx = S.ray_cast(dg, org, Vector((0, 0, -1)), distance=probe + 0.5)
+                        if not hit: break
+                        if ob.name.split("_")[0] in skip or "foot" in ob.name or "_body" in ob.name: org = loc - Vector((0, 0, 0.002)); continue
+                        lift = max(lift, loc.z + 0.004 - low.z); break
+                oe.to_mesh_clear()
+            need[n][f] = lift
+    for n in names:                                               # hold the lift a few frames either side, eased, so the step up reads as a step
+        r = c.GIM[n]["root"]; L = need[n]
+        sm = {f: max(L.get(g, 0.0) * (1.0 - abs(g - f) / 4.0) for g in range(f - 3, f + 4)) for f in range(f0, f1 + 1)}
+        if max(sm.values()) <= 0.0: continue
+        for f in range(f0, f1 + 1):
+            if sm[f] <= 0.0: continue
+            S.frame_set(f); r.location.z += sm[f]; r.keyframe_insert("location", index=2, frame=f)
+
+
 def fx_T12_arena(c, T):
     import bpy
     from mathutils import Vector
@@ -263,3 +295,4 @@ def fx_T12_arena(c, T):
     _aimed(c, "T12_HeroRim", "SPOT", (-0.6, 4.4, 1.6), (-1.2, 2.45, 0.5), 900, (1.0, 0.68, 0.38), 0.3, 35)
     if "exit_glow" in c.H:
         w = c.H["exit_glow"].matrix_world.translation; _light(c, "T12_ExitGlow", "AREA", (w.x - 0.1, w.y, w.z), 25, (0.4, 1.0, 0.6), 1.2, True, f0, f1, rot=(0, pi / 2, 0))
+    _ground_follow(c, [n for n in ("JackGim", "EmmaGim", "WilliamGim", "QuizmasterQ", "Astro", "Pumpkin", "Rocketeer") if n in c.GIM], f0, f1)   # feet on the pad tops, not through them
