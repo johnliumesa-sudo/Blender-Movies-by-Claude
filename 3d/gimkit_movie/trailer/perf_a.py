@@ -73,11 +73,15 @@ def act_T02_lab_door(T):
     def keypad(P, t, k):                                          # weight onto the front foot as he reaches; a flinch when it beeps
         r = env(t, 0.35, T + 1, 0.55, 0.3, shaped=True); add(P, "Chest", 0, 0.1 * r, 0); add(P, "Spine", -0.05 * r, 0, -0.04 * r)
         fl = spring(t, 3.25, 1.0, 10, 5); add(P, "Spine", 0.03 * fl, 0, 0); add(P, "Head", 0.06 * fl, 0, 0)
-    J.do(keypad).look(0.2, 2.9, 0.3, 0.25).look(3.2, T, -0.9, 0.1)
-    Em = Act(23.1, 2.62, 0.35, "stand").look(0.0, 1.5, 0.3).look(1.55, 3.1, -1.0, 0.05).look(3.3, T, 0.35, 0.1).calm(1.0)
+    def wait(P, t, k):                                            # after the code: he waits, glances back down the hall, nearly re-taps
+        g = env(t, 2.35, 2.85, 0.15, 0.2, shaped=True); add(P, "Chest", 0, -0.25 * g, 0); add(P, "Spine", 0, -0.1 * g, 0)
+        sh = bell(t, 2.9, 3.4); P["lift"] -= 0.01 * sh; add(P, "Thigh_L", 0.06 * sh, 0, 0)            # a shift of weight from foot to foot
+    J.do(keypad).do(wait).look(0.2, 2.3, 0.3, 0.25).look(2.35, 2.85, -1.1, 0.05).look(2.9, 3.2, 0.3, 0.25).look(3.2, T, -0.9, 0.1)
+    Em = Act(23.1, 2.62, 0.35, "stand").look(0.0, 1.5, 0.3).look(1.55, 2.4, -1.0, 0.05).look(2.45, 2.75, 0.5, 0.15).look(2.8, 3.1, -1.0, 0.05).look(3.3, T, 0.35, 0.1).calm(1.0)
     Wl = Act(25.75, 2.4, W - 0.25, "stand").look(0.2, 0.9, 0.2).look(1.4, 2.9, 1.3, 0.05).look(3.1, T, 0.15).calm(0.7)
     def check(P, t, k):                                           # a quick shoulder check: the chest twists with the head, weight shifts
         e = env(t, 1.35, 3.0, 0.4, 0.5, shaped=True); d = bell(t, 1.15, 1.55); add(P, "Chest", 0.05 * e, 0.7 * e, 0); add(P, "Spine", 0.06 * d, 0.35 * e, 0); P["lift"] -= 0.035 * d
+        h = env(t, 1.2, 3.0, 0.3, 0.55, shaped=True); add(P, "Hips", 0, 0.25 * h, 0); add(P, "Foot_L", 0, 0.2 * h, 0)   # the hips and the feet lead
         k["root"]["dx"] += 0.06 * e; k["root"]["yaw"] += 0.45 * e                     # a real look back: he turns from the hips, half a step
         add(P, "Thigh_R", 0.25 * bell(t, 1.3, 1.75), 0, 0); add(P, "Shin_R", -0.4 * bell(t, 1.3, 1.75), 0, 0)
         add(P, "UpperArm_L", 0.25 * e, 0, 0.2 * e)                 # arm tense
@@ -103,7 +107,8 @@ def kp_path(t):
         if t < tt: return hov.lerp(key, smooth((t - a) / 0.15))
         if t < tt + 0.1: return key.lerp(hov, smooth((t - tt) / 0.1))
         prev = hov
-    u = smooth((t - 2.15) / 0.7); p = prev.lerp(rest, u); p.y -= 0.06 * math.sin(pi * u); return p
+    u = smooth((t - 2.15) / 0.7); p = prev.lerp(rest, u); p.y -= 0.06 * math.sin(pi * u)
+    hz = bell(t, 2.95, 3.45); p = p.lerp(KP(4) + out * 3.0, 0.5 * hz); return p        # half a reach back to the pad: did it take?
 
 
 def fx_T02_lab_door(c, T):
@@ -135,11 +140,11 @@ def act_T03_button_face(T):
         b = max(lids((t - tb) * FPS) for tb in BL)
         if b > 0:                                                 # full, two-sided blinks: the wide-eyed shape gives way to the lids
             k["blink"] = b; w = (0.55 if t < 1.15 else 0.35) * (1 - b); k["face"].update(wide_L=w, wide_R=w)
-        tm = env(t, 1.15, 1.95, 0.3, 0.25, shaped=True); add(P, "Neck", -0.05 * tm, 0, 0); add(P, "Head", -0.06 * tm, 0, 0)   # the tempted lean: chin dips toward the button and holds
+        tm = env(t, 1.0, 1.95, 0.6, 0.35, shaped=True); add(P, "Neck", -0.035 * tm, 0, 0); add(P, "Head", -0.045 * tm, 0, 0)   # the tempted lean: chin dips toward the button and holds
         sw = bell(t, 0.35, 0.6); add(P, "Head", -0.04 * sw, 0, 0); add(P, "Neck", 0.03 * sw, 0, 0)
         ib = env(t, 1.85, T + 1, 0.35, 0.2, shaped=True); add(P, "Chest", 0.05 * ib, 0, 0); add(P, "Head", -0.07 * ib, 0, 0); P["lift"] += 0.008 * ib
         tr = 0.006 * math.sin(t * 31) * env(t, 0, 1.8, 0.2, 0.3); add(P, "Head", tr, 0, 0.6 * tr)  # a small tremor while scared
-        li = env(t, 1.1, T + 1, 0.6, 0.2, shaped=True); add(P, "Spine", -0.1 * li, 0, 0); add(P, "Head", 0, 0, -0.06 * bell(t, 1.1, 2.1))  # leaning in, a tilt of the head
+        li = env(t, 0.9, T + 1, 1.0, 0.2, shaped=True); add(P, "Spine", -0.07 * li, 0, 0); add(P, "Head", 0, 0, -0.06 * bell(t, 1.1, 2.1))  # leaning in, a tilt of the head
         tl = bell(t, 0.0, 1.1); add(P, "Head", 0, 0.03 * tl, 0.05 * tl)                                    # fear: head tucks and tilts away
         br = math.sin(t * 2.6) * env(t, 2.0, T + 1, 0.2, 0.1); add(P, "Chest", 0.02 * br, 0, 0); P["lift"] += 0.004 * br
     J.do(breathe)
@@ -197,13 +202,15 @@ def tip_path(t):
     if t < 0.95:
         u = smooth((t - 0.04) / 0.91); p = start.lerp(hover, u); p.z += 0.05 * math.sin(pi * u); return p
     if t < 1.45:                                                  # hover: a doubtful pull back and a tremor
-        back = bell(t, 1.0, 1.42); tr = 0.004 * math.sin(t * 37) + 0.003 * math.sin(t * 23 + 1)
-        return hover + NRM * (0.035 * back + tr) + Vector((0, -0.012 * back, 0)) + NRM * 0.004 * spring(t, 0.95, 1, 10, 6)
+        back = bell(t, 1.0, 1.42); tr = 0.009 * math.sin(t * 37) + 0.006 * math.sin(t * 23 + 1)
+        br = 0.012 * math.sin((t - 0.95) * 4.4)                                             # his breath moves the whole hand
+        side = Vector((0.007 * math.sin(t * 29 + 2), 0, 0))                                 # a visible, uneven tremble
+        return hover + NRM * (0.04 * back + tr + br) + side + Vector((0, -0.015 * back, 0)) + NRM * 0.006 * spring(t, 0.95, 1, 10, 6)
     if t < 1.58:                                                  # anticipation: a little lift
         u = smooth((t - 1.45) / 0.13); return hover + NRM * 0.018 * u
     if t < 1.68:                                                  # the press: fast
-        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.028); return a.lerp(b, u)
-    return btn_top(0.028) + NRM * (0.004 * max(0.0, spring(t, 1.68, 1, 18, 7)))   # bottoms out, a small rebound, stays down   # held down, a tiny bounce of the push
+        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.043); return a.lerp(b, u)
+    return btn_top(0.043) + NRM * (0.004 * max(0.0, spring(t, 1.68, 1, 18, 7)))   # bottoms out, a small rebound, stays down   # held down, a tiny bounce of the push
 
 
 def act_T04_press(T):
@@ -309,17 +316,19 @@ def fx_T04_press(c, T):
                     if (q - h * nrm).length < 0.035: low = min(low, h + cen.dot(nrm))
                 m.evaluated_get(dg).to_mesh_clear()
             d = max(0.0, top - low + 0.0005)
-            if d > 0.03: worst = max(worst, d - 0.03); d = 0.03
+            if d > 0.045: worst = max(worst, d - 0.045); d = 0.045
             if d > 0.004 and pressed is None: pressed = t
             dmax = max(dmax, d)
         btn.location.z = z0 - d / L; btn.keyframe_insert("location", index=2, frame=f)
         tp = pressed if pressed is not None else 99
-        ei.default_value = 0.55 + 0.6 * smooth((t - tp) / 0.2) if t > tp else 0.55; ei.keyframe_insert("default_value", frame=f)
+        fl = 3.5 * math.exp(-(t - tp - 0.08) / 0.12) if t > tp + 0.08 else 0.0              # a bright flash as it bottoms out
+        ei.default_value = (0.55 + 0.6 * smooth((t - tp) / 0.2) if t > tp else 0.55) + fl; ei.keyframe_insert("default_value", frame=f)
     gl = bpy.data.objects.get("A_ButtonGlow")
     if gl:
         tp = pressed if pressed is not None else 99
-        for f in range(f0, f1 + 1, 2):
-            t = (f - f0) / FPS; gl.data.energy = 1.2 + 2.5 * smooth((t - tp) / 0.2); gl.data.keyframe_insert("energy", frame=f)
+        for f in range(f0, f1 + 1):
+            t = (f - f0) / FPS; fl = 14.0 * math.exp(-(t - tp - 0.08) / 0.12) if t > tp + 0.08 else 0.0
+            gl.data.energy = 1.2 + 2.5 * smooth((t - tp) / 0.2) + fl; gl.data.keyframe_insert("energy", frame=f)
     print("T04 cap: press at t=%s, finger past full travel %.1f mm, max travel %.1f mm" % (pressed, worst * 1000, dmax * 1000), flush=True)
 
 
@@ -387,14 +396,14 @@ def hair_pull(c, T, who):
         mods = []
         for ch in arm.children:
             if ch.type == "MESH" and ch.name.split(".")[0].endswith(("_Hair", "_Accessories")):
-                m = ch.modifiers.new("A_HairPull", "WARP"); m.object_from = a; m.object_to = b; m.falloff_type = "SMOOTH"; m.falloff_radius = 0.32; m.use_volume_preserve = False; mods.append(m)
+                m = ch.modifiers.new("A_HairPull", "WARP"); m.object_from = a; m.object_to = b; m.falloff_type = "SMOOTH"; m.falloff_radius = 0.36; m.use_volume_preserve = False; mods.append(m)
         out.append((n, arm, hb, t0, ph, a, b, mods))
     for f in range(f0, f1 + 1):
         S.frame_set(f); t = (f - f0) / FPS
         for n, arm, hb, t0, ph, a, b, mods in out:
             top = arm.matrix_world @ hb.tail; g = smooth((t - t0 + 0.25) / 1.0)                   # the hair goes a beat before the body
             fl = 0.012 * math.sin(t * 23 + ph) * g + 0.008 * math.sin(t * 37 + 2 * ph) * g + 0.01 * bell(t, 0.9, 1.3)   # first stir as the light grows
-            a.location = top; b.location = top + Vector((0.0, 0.14 * g + 2 * fl, 0.03 * g + fl))
+            a.location = top; b.location = top + Vector((0.0, 0.24 * g + 3 * fl, 0.05 * g + 1.5 * fl))
             a.keyframe_insert("location", frame=f); b.keyframe_insert("location", frame=f)
     for n, arm, hb, t0, ph, a, b, mods in out:
         for m in mods:
@@ -410,11 +419,11 @@ TERROR = {"wide_L": 1.0, "wide_R": 1.0, "brow_sad_L": 0.9, "brow_sad_R": 0.9, "b
 
 
 def act_T06_faces(T):
-    J = Act(5.15, 2.9, N, "stand").calm(0.25).look(0.0, T, 0.0, 0.3).expr(0, AWE, 1.0, 0.05).expr(1.25, TERROR, 1.0, 0.25).blink(0.4)
+    J = Act(5.15, 2.9, N, "stand").calm(0.25).look(0.0, T, 0.0, 0.3).expr(0, dict(TERROR, mouth_open=0.4), 0.85, 0.05).expr(1.25, TERROR, 1.0, 0.25).blink(0.4)
     J.do(recoil(-1.0, 0.6, 0.0, 0.0)).do(pulled(PULL_T0["Jack"], 0.8, 0.10, 0.0))
     Wl = Act(4.3, 2.0, N - 0.2, "stand").calm(0.25).look(0.0, 0.55, -0.1, 0.3).look(0.5, 1.15, 0.45, 0.05).look(1.1, T, 0.2, 0.25).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
     Wl.do(recoil(-1.0, 0.9, 0.0, -0.05)).do(pulled(PULL_T0["William"], 0.55, 0.04, 2.0))
-    Em = Act(5.78, 2.5, N + 0.2, "stand").calm(0.25).look(0.0, 1.2, 0.25, 0.12).look(1.2, T, 0.1, 0.22).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
+    Em = Act(5.78, 2.5, N + 0.2, "stand").calm(0.25).look(0.0, 1.2, 0.25, 0.12).look(1.2, T, 0.1, 0.22).expr(0, dict(TERROR, mouth_open=0.3), 0.8, 0.05).expr(1.1, TERROR, 1.0, 0.3).blink(0.2)
     Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(PULL_T0["Emma"], 0.65, 0.16, 4.0))
     def will_early(P, t, k):                                        # William is never still: he staggers back, the arm pulled in tight,
         u = smooth(t / 0.55); k["root"]["dy"] -= 0.07 * u                # then he turns to the others before the pull takes him
