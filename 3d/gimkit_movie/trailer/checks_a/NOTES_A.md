@@ -48,15 +48,23 @@ First pass: T01 6, T02 4, T03 7, T04 4, T05 6, T06 5. Re-check: T01 7, T02 5, T0
   with 29 mm of travel, and the camera keys are linear over the shot. In a 320 px strip, the fingertip overlapping the cap from above
   reads as sinking, and the cap going down (with its glow flaring) reads as a framing change. I didn't change these further.
 
+## Third round: readability (no critic run on this round)
+- T04: cap travel 45 mm (measured 44.8 mm, gap 0.5 mm, no penetration), so the cap sinks visibly into its rim. A short flash
+  on the cap and its light when it bottoms out. The hover has a visible tremble and breath. The end lens is 62 mm.
+  Camera checked per frame at 321-339: position and lens change smoothly (lens 56.8 to 60.3 mm, no jump). The earlier "pop" was
+  the cap's colour change. T04_press_end.jpg is the press at every 2nd frame.
+- T06: new 3/4 camera from the right (30 to 28 mm), so the pull crosses the frame toward the portal (frame right) instead of
+  toward the lens. Fear expressions from frame 1, and a bigger hair stream (warp target 0.24 m, radius 0.36 m).
+- T03: the tempted dip is slower (0.6 s ease in) and smaller, and the lean starts earlier. The end of the push is at 74 mm with
+  a higher target, so the top of the head stays in frame.
+- T02: after the code, Jack glances back down the hall (2.35-2.85 s), shifts his weight and makes half a reach back to the
+  pad (2.95-3.45 s). Emma's looks are staggered against his. William's check starts in the hips and the planted foot.
+
 ## Open faults (WIP)
-- T04: the cap travel doesn't read in small strips (the rim hides it from this angle). The hover hold (305-325) looks frozen at strip
-  size, and the hand pose at entry (301) is awkward.
-- T06: the pull still reads as a slide toward the lens. The hair stream isn't visible at strip size. Faces stay neutral until
-  about 440. The foreground button covers Emma's body.
-- T02: no action after the taps (182-230). William's check reads as an arm swing more than a turn of the shoulders.
-- T03: the head drops and pushes forward suddenly at 263-267, and the top of the head is cropped from 267 on.
-- T05: the left boy holds a stiff backward lean from 375 with no settle.
-- T01: the kids are small, and two of them walk close together in matching stride (65-81).
+- No critic score for round three. Second-round scores are above.
+- T06: William is partly hidden behind Jack at the start. The faces are lit flat, with no strong portal-side key.
+- T04: the hand pose on entry (301) is still awkward.
+- T05 and T01: unchanged since round two (stiff lean in T05 with no settle; small kids in T01).
 
 ## Older notes (first pass)
 - T04: from about frame 329 the hand rotates into a palm-like press. Ring and pinky splay during the hover. The aim offset should follow the approach. The arm entry path changes direction at 304-307.

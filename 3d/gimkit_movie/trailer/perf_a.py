@@ -321,13 +321,13 @@ def fx_T04_press(c, T):
             dmax = max(dmax, d)
         btn.location.z = z0 - d / L; btn.keyframe_insert("location", index=2, frame=f)
         tp = pressed if pressed is not None else 99
-        fl = 3.5 * math.exp(-(t - tp - 0.08) / 0.12) if t > tp + 0.08 else 0.0              # a bright flash as it bottoms out
+        fl = 1.4 * math.exp(-(t - tp - 0.08) / 0.12) if t > tp + 0.08 else 0.0              # a bright flash as it bottoms out
         ei.default_value = (0.55 + 0.6 * smooth((t - tp) / 0.2) if t > tp else 0.55) + fl; ei.keyframe_insert("default_value", frame=f)
     gl = bpy.data.objects.get("A_ButtonGlow")
     if gl:
         tp = pressed if pressed is not None else 99
         for f in range(f0, f1 + 1):
-            t = (f - f0) / FPS; fl = 14.0 * math.exp(-(t - tp - 0.08) / 0.12) if t > tp + 0.08 else 0.0
+            t = (f - f0) / FPS; fl = 6.0 * math.exp(-(t - tp - 0.08) / 0.12) if t > tp + 0.08 else 0.0
             gl.data.energy = 1.2 + 2.5 * smooth((t - tp) / 0.2) + fl; gl.data.keyframe_insert("energy", frame=f)
     print("T04 cap: press at t=%s, finger past full travel %.1f mm, max travel %.1f mm" % (pressed, worst * 1000, dmax * 1000), flush=True)
 
