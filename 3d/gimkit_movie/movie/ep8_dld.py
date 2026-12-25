@@ -63,14 +63,15 @@ def emberwall(O):
     for x, y in ((-2.6, -3.2), (7.8, -2.8), (24.0, -3.4)):
         for k in range(14): prim("torus", (0.09, 0.09, 0.09), (x, y, 12.0 - k * 0.17), iron, R, rot=(0, (k % 2) * math.pi / 2, 0), minor=0.25, segs=5)
     # the ember pit (the Virus's addition): a glowing floor far below, with a few dark rocks crossing it
-    H["pit"] = box(R, (-20, -8, PIT_Z - 0.2), (45, 8, PIT_Z), mat((0.9, 0.26, 0.05), 0.6, emit=1.3), 0)
+    H["pit"] = box(R, (-40, -40, PIT_Z - 0.2), (60, 8, PIT_Z), mat((0.9, 0.26, 0.05), 0.6, emit=1.3), 0)
     for k in range(14):
         x = rng.uniform(-8, 28); y = rng.uniform(-4, 2.5); s = rng.uniform(0.4, 1.2)
         prim("sphere", (s, s, s * 0.4), (x, y, PIT_Z + 0.05), stone_dk, R, segs=7)
     H["lights"].append(point(R, (9, -1.0, PIT_Z + 1.2), 2600, (1.0, 0.4, 0.1), 3.0))       # warm under-light from the pit
     H["lights"].append(area(R, (2, -9, 14), 10, 650, (0.85, 0.85, 1.0), rot=(math.radians(55), 0, math.radians(-15))))  # soft key, cool, high front-left
     for x, z in PF:                                                                                                        # a cool rim light behind every ledge, raking forward over the player
-        H["lights"].append(area(R, (x, 1.7, z + 2.0), 2.2, 420, (0.6, 0.75, 1.0), rot=(math.radians(-50), 0, 0)))
+        H["lights"].append(area(R, (x, 1.7, z + 2.0), 2.2, 900, (0.6, 0.75, 1.0), rot=(math.radians(-50), 0, 0)))
+    H["lights"].append(point(R, (PF[8][0] + 0.3, -0.9, PF[8][1] + 1.1), 60, (1.0, 0.7, 0.4), 0.2))                         # a warm pool on the ledge where Dagon rests
     H["lights"].append(point(R, (PF[9][0] - 1.6, -1.0, PF[9][1] - 1.1), 140, (1.0, 0.45, 0.15), 0.3))                     # warm lava bounce up onto the summit edge
     # ember sparks (positions animated per shot) and purple fog voxels rising from the pit
     for k in range(18): H["embers"].append(prim("sphere", (0.035,) * 3, (rng.uniform(-3, 24), rng.uniform(-1.5, 1.5), PIT_Z), glow((1.0, 0.55, 0.15), 14), R, segs=6))
