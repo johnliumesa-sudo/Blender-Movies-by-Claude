@@ -113,7 +113,7 @@ def act_T12_arena(T):
     J = (Act(-3.4, -1.6, N - 0.35, "stand").calm(0.2).eyes(0.0, 0.2, 0.2, 0.15)
          .go(0.05, 1.02, -2.06, 1.04, "run", warp=jack_dash)
          .fly(1.02, TO, -1.98, 1.16, 0.0)
-         .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.55, LAND - TO)
+         .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.0).hop(TO, 0.55, LAND - TO)          # Classic: no floor pads, he lands on the floor under the screen
          .look(2.08, T, -0.9, 0.05).do(jack_leap))
     Em = (Act(2.9, 0.2, W - 0.4, "stand").calm(0.3)
           .go(0.95, 1.95, 0.15, 1.95, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(1.95, 0.7)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
@@ -121,8 +121,8 @@ def act_T12_arena(T):
           .go(0.45, 2.26, -2.2, 3.9, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 0.4)).do(lambda D, t, k: D.update(fwd=max(D["fwd"], -0.1))))
     return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
             "QuizmasterQ": Act(2.3, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
-            "Astro": Act(6.0, 1.2, W - 0.5, "stand").calm(0.7).go(1.45, 2.3, 0.75, 3.5, "run", z=0.24).face(2.35, N + 0.3).do(arrive_brake(2.3, 0.5)),
-            "Pumpkin": Act(-6.6, 3.4, E, "stand").calm(0.7).go(1.35, 2.25, -2.85, 2.1, "run", z=0.24).face(2.3, N - 0.4).do(arrive_brake(2.25, 0.5)).look(2.3, T, -0.65, 0.0),
+            "Astro": Act(6.0, 1.2, W - 0.5, "stand").calm(0.7).go(1.45, 2.3, 0.75, 3.5, "run", z=0.0).face(2.35, N + 0.3).do(arrive_brake(2.3, 0.5)),
+            "Pumpkin": Act(-6.6, 3.4, E, "stand").calm(0.7).go(1.35, 2.25, -2.85, 2.1, "run", z=0.0).face(2.3, N - 0.4).do(arrive_brake(2.25, 0.5)).look(2.3, T, -0.65, 0.0),
             "Rocketeer": Act(3.9, -1.2, N + 0.6).go(0.0, 2.0, 1.4, 1.55, "run").do(arrive_brake(2.0, 0.8))}
 
 
@@ -218,7 +218,7 @@ def _follow_cam(c, cam, f0, f1):
         ff = max(f0, min(f1, f)); j = at(tau(ff)); j.z = 0.0
         t = (ff - f0) / 24.0; back = 3.2 - 0.8 * life.ease((t - 0.55) / 0.9)
         loc = j - D * back + R * 0.5 + Vector((0, 0, 0.68))
-        hold = P[f1] + Vector((-0.3, 0, 1.12)); w_ = life.ease((t - 0.55) / 0.9); want = (P[ff] + D * 1.2).lerp(hold, w_); want.z = P[f1].z + 0.72 + 0.38 * w_   # tilt rises once with the stop, to take in the board
+        hold = P[f1] + Vector((-0.3, 0, 1.12)); w_ = life.ease((t - 0.55) / 0.9); want = (P[ff] + D * 1.2).lerp(hold, w_); want.z = P[f1].z + 0.72 + 0.62 * w_   # tilt rises once with the stop, to take in the board
         aim = want if aim is None else aim.lerp(want, 0.35)
         cam.location = loc; q = (aim - loc).to_track_quat("-Z", "Y"); e = q.to_euler("XYZ", prev) if prev else q.to_euler("XYZ"); prev = e; cam.rotation_euler = e
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
@@ -287,10 +287,7 @@ def fx_T12_arena(c, T):
     import bpy
     from mathutils import Vector
     _patch_camera(c); _blur(c); ST = c.ST; f0, f1 = ST.f0, ST.f1; bpy.context.view_layer.update()
-    for i, p in enumerate(c.H["pads"]):                          # answer pads glow up on whoever stands on them
-        w = p.matrix_world.translation; _light(c, "T12_PadGlow%d" % i, "POINT", (w.x, w.y, w.z + 0.22), 45, _emis_col(p), 0.6, False, f0, f1)
-    for i, b in enumerate(c.H.get("bolts", [])[:6]):
-        w = b.matrix_world.translation; _light(c, "T12_BoltGlow%d" % i, "POINT", tuple(w), 6, (1.0, 0.85, 0.3), 0.15, False, f0, f1)
+    import classic_t12; classic_t12.dress(c, f0, f1, LAND)       # real Gimkit Classic: question screen, four answer tiles, +$ pop, upgrade shop; pads/bolts hidden
     _light(c, "T12_PadBKey", "SPOT", (PAD_B[0] - 1.2 + ST.O.x, PAD_B[1] - 2.0 + ST.O.y, 3.2 + ST.O.z), 260, (1.0, 0.92, 0.82), 0.3, True, f0, f1, rot=(0.62, 0, -0.54))  # warm key on the hero's landing
     _aimed(c, "T12_HeroRim", "SPOT", (-0.6, 4.4, 1.6), (-1.2, 2.45, 0.5), 900, (1.0, 0.68, 0.38), 0.3, 35)
     if "exit_glow" in c.H:
