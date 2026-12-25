@@ -437,14 +437,14 @@ cover("buy", 26, "SHOP", "indoor", A, [(0.6, "WILLIAM", "Three hundred eighty. C
             (22.9, "K", dict(keys=[(22.93, (-1.2, 6.5, 1.35), (-2.9, 4.6, 0.45), 30), (26, (-1.4, 6.5, 1.3), (-2.9, 4.6, 0.45), 32)]))], after=a)
 # 21. Captain Flag's drill  (temp-ep5 1224: each kid runs it their own way: Jack fast and overshooting, William late and careful, Emma steady)
 A = {"CaptainFlag": Act(0, 2.6, So, "point")}; A.update({"JackGim": Act(0, -1.6, N), "WilliamGim": Act(1.45, -1.75, N + 0.15), "EmmaGim": Act(-1.4, -1.5, N - 0.1)})
-A["JackGim"].go(5.7, 7.9, -1.9, -2.9, "run").go(8.2, 10.0, -1.6, 0.6, "run").hop(11.0, 0.45, 0.45).go(14.6, 16.6, -0.1, -1.7, "run").face(16.9, N).tilt(17.0, -0.15).tilt(17.6, 0.0)
+A["JackGim"].go(5.7, 7.9, -2.6, -2.9, "run").go(8.2, 10.0, -2.5, 0.6, "run").hop(11.0, 0.45, 0.45).go(14.6, 16.6, -0.1, -1.7, "run").face(16.9, N).tilt(17.0, -0.15).tilt(17.6, 0.0)
 A["EmmaGim"].go(6.1, 8.8, -4.0, -2.6, "run").go(9.3, 11.9, -4.0, 0.4, "run").hop(12.9, 0.32, 0.42).go(15.0, 17.8, -1.5, -1.5, "run").face(18.1, N + 0.1)
 A["WilliamGim"].go(6.7, 9.9, 2.1, -2.6, "run").go(10.6, 13.4, 2.1, 0.4, "run").hop(14.1, 0.2, 0.36).tilt(14.8, 0.18).tilt(15.6, 0.0).go(16.0, 19.2, 1.4, -1.8, "run").face(19.5, N - 0.15).tilt(19.6, 0.15, 0.05).tilt(21.0, 0.0)
-A["CaptainFlag"].pose(6, "stand").face(8, W_).face(14, So)
+A["CaptainFlag"].pose(6, "stand").face(8, W_).face(14, So).tilt(0.6, 0.12).tilt(2.0, 0.0).pose(3.8, "point").tilt(4.0, 0.15).tilt(5.4, 0.0).tilt(19.0, 0.14).tilt(20.6, -0.04).pose(23.0, "point").hop(23.2, 0.1, 0.3).tilt(23.6, 0.16).tilt(25.4, 0.0)
 alive(A, 28, 29)
 cover("drill", 28, "TOWN", "day", A, [(0.6, "FLAG", "You want to cross the work maps? Then you move like workers."), (4.0, "FLAG", "Sprint! Turn! Jump! Again!"), (19.0, "FLAG", "The fog does not care if you are tired."),
       (23.0, "FLAG", "It only cares if you are slow.")],
-      plan=[(0, "W", dict(ang=-0.35, h=1.5, lens=28)), (2.6, "CaptainFlag", {}), (5.6, tuple(KG), dict(ang=-pi / 2 + 0.25, h=1.3)), (9.3, tuple(KG), dict(ang=pi / 2 - 0.9, h=1.0)), (12.8, tuple(KG), dict(ang=0.9, h=0.9)),
+      plan=[(0, "W", dict(ang=-0.35, h=1.5, lens=28)), (2.6, "CaptainFlag", {}), (5.6, "K", dict(keys=[(5.63, (0.8, -6.2, 1.7), (-1.0, -1.8, 0.5), 26), (9.3, (0.3, -5.7, 1.55), (-1.4, -1.2, 0.5), 26)])), (9.3, tuple(KG), dict(ang=pi / 2 - 0.9, h=1.0)), (12.8, tuple(KG), dict(ang=0.9, h=0.9)),
             (15.0, tuple(KG), dict(ang=-pi / 2 + 0.4, h=1.0)), (18.6, "CaptainFlag", dict(side=-1)), (22.6, "W", dict(ang=-0.5, h=1.5, lens=28))], after=lambda: (town_base(), fog_show()))
 # 22. Jack showboats and trips
 A = {"CaptainFlag": Act(0, 2.6, So)}; A.update(trio(0, -1.6, N, dx=1.4))
@@ -459,7 +459,7 @@ A["JackGim"].pose(14.2, "sad").tilt(14.4, 0.12).tilt(16.0, 0.0).pose(19.8, "sit"
 A["Dot"].look(8, 10.2, 0.5, -0.2); alive(A, 24, 33)
 cover("dinner", 24, "HOME", "dusk", A, [(1.0, "POPS", "Eat. Heroes run on energy, and energy runs on soup."), (6.0, "MAMA", "When I was champion, I never left without a hot meal."),
       (10.6, "DOT", "Will you come back? After you go home?"), (14.4, "JACK", "Dot..."), (16.2, "EMMA", "We will visit. Somehow."), (19.6, "POPS", "The door is always open. That is how doors should be.")],
-      wide=-0.5, ch=1.4, after=lambda: (lights(HM["lights"], 150), shotlight("HOME", (2.4, 5.4, 2.0), (2.4, 3.4, 0.4), 220, (1.0, 0.8, 0.55), 1.5)),
+      wide=-0.5, ch=0.85, after=lambda: (lights(HM["lights"], 150), shotlight("HOME", (2.4, 5.4, 2.0), (2.4, 3.4, 0.4), 220, (1.0, 0.8, 0.55), 1.5)),
       plan=[(0, "K", dict(keys=[(0, (5.6, 0.9, 2.2), (2.4, 3.4, 0.35), 26), (5.8, (5.2, 1.2, 1.95), (2.4, 3.4, 0.35), 28)]))] + [(t_, n_, {}) for t_, n_ in ((5.8, "Mama"), (10.4, "Dot"), (14.2, "JackGim"), (16.0, "EmmaGim"), (19.4, "Pops"))])
 # 24. Dot's gift
 A = {"Dot": Act(5.4, 4.0, W_).go(0.4, 3, 3.6, 3.0, "walk").face(3.2, W_), "JackGim": Act(2.6, 3.0, E)}
@@ -492,5 +492,5 @@ alive(A, 24, 26)
 cover("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
       (17.2, "WILLIAM", "Statistically, we will be fine."), (19.8, "EMMA", "Did you calculate that?"), (21.6, "WILLIAM", "No.")],
       plan=[(0, "K", dict(keys=[(0, (-3.8, -6.6, 1.6), (0.2, -1.2, 0.6), 28), (8, (-3.4, 1.8, 1.4), (0.0, 9.0, 1.2), 26)])),   # temp-ep5 1224: crane follow toward the gate (was a 180-degree whip over empty floor)
- (8.0, "K", dict(keys=[(8.03, (-4.4, 5.2, 1.3), (0.5, 8.6, 1.1), 24), (14.5, (-4.1, 5.5, 1.25), (0.5, 8.8, 1.1), 24)])),   # same side of the line as the opening (was a ~90-degree jump)
+ (8.0, "K", dict(keys=[(8.03, (-4.6, 4.8, 1.3), (0.6, 8.6, 1.1), 21), (14.5, (-4.3, 5.1, 1.25), (0.6, 8.8, 1.1), 21)])),   # same side of the line as the opening (was a ~90-degree jump)
             (14.5, "K", dict(keys=[(14.53, (0.3, 1.8, 1.0), (0.3, 7.4, 0.5), 32), (24, (0.3, 2.1, 1.0), (0.3, 7.4, 0.5), 32)]))], after=a)   # hand-off: lens 35->32, x +0.3 so all four fit
