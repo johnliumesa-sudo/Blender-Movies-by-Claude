@@ -242,11 +242,12 @@ A = team(); A["Golem"] = golem(GF, "sit"); A["Glitch"] = Act(COG_AT[0], COG_AT[1
 for i, n in enumerate(TOWN_CAST): x, y = tpos(n); A[n] = Act(x * 1.1, -5.5 - (i // 7) * 1.4, N).go(0.5 + 0.15 * i, 8.5 + 0.15 * i, x, y, "run")
 for i, n in enumerate(FOLK): x, y = fpos(i); A[n] = Act(x, -8.5 - (i // 10) * 1.2, N).go(1 + 0.12 * i, 10.5 + 0.12 * i, x, y, "run")
 A["SlimeKing"] = Act(SLIME_AT[0], -6, N).go(2, 11, SLIME_AT[0], SLIME_AT[1], "walk").face(11.2, N + 0.4)
-for n in KG: A[n].face(0, So).hop(10, 0.4)
+for i, n in enumerate(KG): A[n].face(0.6 + 0.35 * i, So).hop(9.6 + 0.25 * i, 0.4)                # ep9 fix: turn one by one to the noise behind them (face at 0 tied with team() and lost)
+A["Sprocket"].face(1.4, So)
 def a(): core(); heart_fog(); room_fog()
 cscene("town_arrives", 24, "CORE", "void", A, [(1.0, "MAYOR", "Citizens of Gimtopia! Charge! Gently!"), (5.0, "DOT", "Jack! We followed the trail of burnt stuff!"), (9.0, "SLIME", "The loud ones called, and the swamp answers!"),
        (13.6, "EMMA", "Everybody came."), (16.0, "NANA", "Of course we did. Nobody goes alone."), (19.6, "QUIZ", "And I brought questions.")],
-       [(0, 5.0, "MayorPip", (pi / 2 + 0.3, 4.6, 1.3), 40), (5.0, 8.6, "Dot", (pi / 2 + 0.2, 3.6, 1.0), 45), (8.6, 12.4, "SlimeKing", (pi / 2 + 0.5, 6.5, 1.6), 40, 1.0),
+       [(0, 5.0, "MayorPip", (pi / 2 + 0.3, 4.6, 1.3), 40), (5.0, 8.6, "Dot", (pi / 2 + 0.2, 3.6, 1.0), 45), (8.6, 12.4, "SlimeKing", ("p", 6.6, -2.8, 1.5), 40, 1.0),
         (12.4, 13.4, (0, 4.5, 0.6), ("p", 0, -2.0, 4.6), 30), (13.4, 15.8, "EmmaGim", ("p", -1.0, 2.5, 2.3), 50, 0.7), (15.8, 19.3, "NanaGloop", ("p", 4.6, 5.6, 1.2), 50),
         (19.3, 21.6, "QuizmasterQ", ("p", 6.6, 6.0, 1.3), 50), (21.6, 24, (0, 2.6, 0.6), ("p", 3.5, 9.6, 4.2), 24)], after=a)
 # 15. everyone answers at once
@@ -279,14 +280,20 @@ cscene("colour_back", 20, "CORE", "void", A, [(1.0, "DOT", "The lights! Everythi
        [(0, 4.4, "Dot", ("p", -3.6, 6.3, 1.3), 50), (4.4, 9.0, (0, GF, 1.8), ("p", -6.5, 5.0, 1.4), 28), (9.0, 12.7, (0, GF, 1.8), ("p", 6.0, 5.2, 1.2), 28), (12.7, 15.4, (0, GF, 1.8), ("p", -5.0, 4.6, 1.6), 32),
         (15.4, 20, (0, 7, 1.2), ("p", -10.0, -2.0, 5.2), 26)], after=a)
 # 18. Cog
-A = {"Sprocket": Act(SPR_AT[0], SPR_AT[1], 2.36), "Glitch": Act(COG_AT[0], COG_AT[1], -0.6, "scared").pose(6, "stand").hop(13, 0.3), "JackGim": Act(-2.0, 4.6, 2.4), "EmmaGim": Act(-0.8, 5.5, 2.4), "WilliamGim": Act(-0.5, 4.0, 2.4)}
-A["Sprocket"].go(12, 13, -4.2, 7.3, "run").hop(13, 0.3); A["Golem"] = golem(GF); town(A)
+A = {"Sprocket": Act(SPR_AT[0], SPR_AT[1], 2.36), "Glitch": Act(COG_AT[0], COG_AT[1], -0.79, "scared").pose(6, "stand").tilt(6.4, -0.12).tilt(7.4, 0.0).hop(13.25, 0.3),
+     "JackGim": Act(-2.0, 4.6, 2.4), "EmmaGim": Act(-0.8, 5.5, 2.4), "WilliamGim": Act(-0.5, 4.0, 2.4)}
+A["Sprocket"].tilt(0.4, 0.1).tilt(1.6, 0.0).tilt(11.2, -0.18).go(11.7, 12.9, -4.25, 7.25, "run").tilt(12.9, 0.12).tilt(13.5, 0.0).hop(13.05, 0.3).pose(14, "happy").pose(18, "cheer")
+A["Glitch"].pose(15.2, "happy")
+for i, n in enumerate(("EmmaGim", "JackGim", "WilliamGim")): A[n].hop(13.4 + 0.3 * i, 0.25).pose(13.6 + 0.4 * i, "happy")
+A["EmmaGim"].face(17.0, 2.9); A["JackGim"].face(17.6, 1.9)
+A["Golem"] = golem(GF); town(A)
 A.update({"Finx": Act(1.0, 5.0, 2.6), "Dagon": Act(1.6, 3.8, 2.6, "fly", z=1.2), "Axolotl": Act(2.2, 4.8, 2.6)})
 def a(): core("clean"); recolour("Glitch", 4.0, (0.95, 0.6, 0.25), 2.0)
 cscene("cog_back", 22, "CORE", "void", A, [(1.0, "SPROCKET", "Cog? Are you in there?"), (6.4, "GLITCH", "Sprocket. You are late."), (9.0, "SPROCKET", "I am always late!"),
        (13.6, "GLITCH", "You still hum terribly."), (16.6, "SPROCKET", "That was you! You were the hummer!")],
-       [(0, 3.6, "Sprocket", ("p", -7.2, 6.4, 1.0), 50), (3.6, 6.2, "Glitch", ("p", -1.8, 7.85, 1.0), 50), (6.2, 8.8, "Glitch", ("p", -2.4, 8.2, 0.9), 65), (8.8, 11.6, "Sprocket", ("p", -7.0, 6.0, 1.0), 60),
-        (11.6, 15.6, (-4.5, 7.6, 0.6), ("p", -6.4, 3.9, 1.2), 40), (15.6, 20.4, "Sprocket", ("p", -6.3, 9.5, 1.9), 50, 0.7), (20.4, 22, KG, ("p", -2.8, 7.8, 1.2), 40)], after=a)
+       [(0, 3.6, "Sprocket", ("p", -6.35, 8.55, 1.05), 40), (3.6, 6.2, "Glitch", ("p", -3.25, 5.45, 1.05), 40), (6.2, 8.8, "Glitch", ("p", -3.45, 5.75, 0.95), 50),
+        (8.8, 11.6, "Sprocket", ("p", -6.1, 8.35, 1.0), 50), (11.6, 15.6, (-4.5, 7.6, 0.55), ("p", -6.9, 4.9, 1.35), 32), (15.6, 20.4, (-4.6, 7.65, 0.55), ("p", -6.3, 5.6, 1.1), 42),
+        (20.4, 22, KG, ("p", -2.4, 7.6, 1.15), 35)], after=a)
 # 19. the Golem opens the ring
 A = team(); A["Golem"] = golem(GF).go(1, 5, GOLEM_RING[0], GOLEM_RING[1], "walk").face(5.2, W_ + 0.3).pose(6, "point").pose(11, "stand")
 A["Glitch"] = Act(COG_AT[0], COG_AT[1], -0.6); A["Sprocket"] = Act(-4.2, 7.3, N); town(A)
@@ -358,11 +365,10 @@ A["Golem"] = Act(8.2, 24.0, So - 0.3).pose(3, "cheer").pose(8, "stand").pose(18,
 A.update({"Dagon": Act(-2.6, 20.6, So, "fly", z=1.6), "Axolotl": Act(2.6, 20.4, So, "happy"), "Finx": Act(-2.9, 21.6, So, "sit")})
 def a():
     core("clean", portal=PORTAL_ON)
-    credit([("GIMKIT: THE MOVIE", 2.0)], 1, 7, y=0.3)
-    credit([("A Nightshade Entertainment film", 1.0)], 8, 13, y=0.3)
-    credit([("Directed by", 0.7), ("Aaron Liu", 1.2)], 14, 20, y=0.34)
-    credit([("A fan film  -  not affiliated with Gimkit", 0.8)], 21, 26, y=0.3)
-    credit([("The End", 1.6)], 27, 31.9, y=0.3)
-ST.cam_linear = True
+    credit([("GIMKIT: THE MOVIE", 2.0)], 1, 7, size=0.075, y=0.13)
+    credit([("A Nightshade Entertainment film", 1.0)], 8, 13, size=0.075, y=0.15)
+    credit(size=0.075, lines=[("Directed by", 0.7), ("Aaron Liu", 1.2)], t0=14, t1=20, y=0.17)
+    credit([("A fan film  -  not affiliated with Gimkit", 0.8)], 21, 26, size=0.075, y=0.15)
+    credit([("The End", 1.6)], 27, 31.9, size=0.075, y=0.15)
 shot("end_credits", 32, "CORE", [(0, (0, 7.5, 1.9), (0, 19, 2.8), 30), (32, (0, 9.5, 2.0), (0, 19, 2.8), 30)], A, "void", [], after=a)
-ST.cam_linear = False
+S.render.resolution_y = 804                             # ep9: 2.39:1 (1920x804); cameras fit horizontally, so the frame is the old one cropped top and bottom
