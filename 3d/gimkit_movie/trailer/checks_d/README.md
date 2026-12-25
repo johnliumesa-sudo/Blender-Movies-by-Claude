@@ -26,6 +26,13 @@ Pass 1: T13 5, T14 6, T15 4, T16 6, T17 6, T18 6, T19 3.
 Re-check: T13 4, T14 4, T15 3, T16 5, T17 4, T18 5, T19 4.
 Final pass after the second round: T13 5, T14 6, T15 4, T16 4, T17 5, T18 5, T19 4.
 
+## Fourth round (after trailer-joined)
+- T15: a soft contact-shadow disc follows Dot, and low fog fingers creep in at both lower corners to fill the foreground.
+- T16: contact-shadow discs under all three. The fog fingers made it worse (they covered navy and the feet; the critic went 5 -> 4), so they are reverted.
+- T17: the lids now animate: shut, crack to slits at 0.30-0.40 s, hold, then open at 0.56-0.76 s while the eye lights ramp up. The wisps clear by 0.3 s so the opening is seen, not revealed.
+- Fresh critic run (every-2nd-frame strips): T15 5 (no change), T16 4 (worse, so the fingers were reverted), T17 5 (no change). Still FAIL.
+  Its notes: T15 ground still takes the bottom half, and the feet hide behind the ground line early. T17 slit hold too short (about 4 frames), the shell reads as glass, debris passes through the eye zone, and the brows float.
+
 ## Third round (Nightshade's second list)
 - T16 "camera pop" at 880-883: checked frame by frame (camera transform per frame, plus renders of 879-884). The camera is continuous and there is no pop; the critic misread the strip layout.
 - T15: the camera now backs away less (36 mm) and Dot starts further off, so she closes from about 4.2 m to 2.2 m.

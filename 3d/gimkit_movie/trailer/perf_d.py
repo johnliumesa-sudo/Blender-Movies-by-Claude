@@ -285,7 +285,6 @@ def fx_T16_kids_run(c, T):
     _blur(c); _fog_lights(c, T)
     _area(c, "TownRim", (25.0, 0.2, 1.6), (29.5, 0.2, 0.4), 120, (1.0, 0.6, 0.3), 3.0, T)             # warm town light on their fronts
     for n_ in ("JackGim", "EmmaGim", "WilliamGim"): _shadow(c, T, n_, 0.36)
-    _fog_fingers(c, T, 26.4, 28.4, (1.35, -1.55), 8, 16)
     _area(c, "FogRimKids", (33.0, 0.2, 1.3), (29.0, 0.2, 0.4), 220, (0.55, 0.32, 1.0), 3.0, T)          # cool fog rim separates them from the fog
 def fx_T17_fogged(c, T):
     _blur(c); _fog_lights(c, T)
