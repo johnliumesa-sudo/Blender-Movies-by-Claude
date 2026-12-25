@@ -177,6 +177,7 @@ def cover(name, secs, setk, look, A, lines=(), wide=None, plan=None, after=None,
     try: return shot(name, secs, setk, cut(keys_), A, look, lines, who=who, after=after)
     finally: ST.no_direct = False
 TW = SETS["TOWN"][1]; HM = SETS["HOME"][1]; DN = SETS["DINER"][1]
+if hasattr(g2, "set_day") and "day_text" in TW: g2.set_day(TW, "FRIDAY", work=False)      # ep3 = Friday, the Day Off (NOTES day plan, script v3); text is not keyable, one value per episode
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FOLK = EXN[:30]
 def town_base(lamp_e=6.0, night=False):
     for g in TW["lamps"]: glowk(g, 0, lamp_e); ekey(own(g), ST.f1, lamp_e)
@@ -202,6 +203,10 @@ def burst(t, x, y, z, col, n=10):
         for f, v in ((1, (0, 0, 0)), (f0 - 1, (0, 0, 0)), (f0, (1, 1, 1)), (f1, (0.4, 0.4, 0.4)), (f1 + 1, (0, 0, 0))): keyv(s, "scale", f, v)
         keyv(s, "location", f0, (x, y, z)); keyv(s, "location", f1, (x + 2.2 * math.cos(a), y + 0.6 * r.uniform(-1, 1), z + 2.2 * math.sin(a) - 0.5))
 
+def podium(secs, x=0.3, y=-2.0):
+    """ep3 fix 12/24: a low wooden crate stage in front of the fountain, so the Mayor stands above the crowd (only during this shot)."""
+    R0 = SETS["TOWN"][0]; wd = gc.mat((0.55, 0.36, 0.2), 0.8); trim = gc.mat((0.8, 0.25, 0.22), 0.6)
+    for o in (gc.prim("cube", (0.62, 0.5, 0.15), (x, y, 0.15), wd, R0), gc.prim("cube", (0.64, 0.02, 0.06), (x, y - 0.51, 0.22), trim, R0)): appear(o, 0, secs)
 # =================================================================== CHAPTER 5: HOME SIDE
 # 1. hand-off 2->3: the dead lamp at the edge of the map, nobody in frame
 def pix_drift():                                                 # ep3 fix 12/24: small pixels, each on its own bob and spin (was one rigid magenta cluster)
@@ -301,9 +306,9 @@ for i, n in enumerate(FOLK[:18]):
     x = -16 + i * 1.8; tx = x + r_.uniform(-1, 1); tx = tx if abs(tx) > 2.4 else math.copysign(2.6, tx or 1)
     y0 = 3.2 if abs(x) < 4.5 else r_.choice((-3.2, 3.2)); A[n] = Act(x, y0, N if i % 2 else So).go(1 + r_.uniform(0, 3), 6 + r_.uniform(0, 4), tx, r_.uniform(-1.5, 1.5), "walk").hop(12 + r_.uniform(0, 4), r_.uniform(0.15, 0.32))
 A["Sprocket"] = Act(-6, 0.3, E).go(0, 6, -2.2, 1.9, "run").go(8, 13, -4, 1, "run").go(14, 19, 6, -1.9, "run")
-A["MayorPip"] = Act(0.3, -2.0, So).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand").hop(7.6, 0.12).look(7.4, 9.6, -0.5).hop(15.0, 0.15)    # ep3 fix 12/24: was inside the fountain
+A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.3).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand").hop(7.6, 0.12).look(7.4, 9.6, -0.5).hop(15.0, 0.15)    # ep3 fix 12/24: was inside the fountain
 cover("setup", 19, "TOWN", "dusk", A, [(2.0, "MAYOR", "Lanterns left! Bunting right! Confetti, wait for it!"), (7.0, "SPROCKET", "Which right? Your right or my right?"),
-      (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: town_base(4.5), wnames=["MayorPip", "Sprocket"],
+      (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: (town_base(4.5), podium(19)), wnames=["MayorPip", "Sprocket"],
       plan=[(0, "K", dict(keys=[(0, (2.5, -4.8, 1.95), (-0.9, 0.3, 0.7), 22), (1.8, (2.35, -4.75, 1.95), (-1.0, 0.3, 0.7), 22)])), (1.8, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)),
             (6.8, "K", dict(keys=[(6.8, (2.4, -4.8, 1.9), (-1.2, 0.4, 0.7), 22), (10.2, (2.1, -4.7, 1.9), (-1.6, 0.5, 0.7), 22)])), (10.2, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)),
             (13.6, "K", dict(keys=[(13.6, (2.0, -4.8, 1.85), (0.0, 0.2, 0.7), 24), (19.0, (2.7, -4.6, 1.85), (2.2, 0.0, 0.7), 24)]))])      # ep3 fix 12/24: keyed wides, Mayor lower foreground, one side      # ep3 fix 12/24: no axis reversals
@@ -322,20 +327,20 @@ cover("window", 20, "HOME", "night", A, [(0.8, "WILLIAM", "You are counting some
 
 # =================================================================== CHAPTER 6: DAY OFF
 # 15. Bolt Day opens
-A = {}; crowd(A, FOLK[:26], 15, (-8, 8, -4.0, -2.2), face=N, cheer_at=(4, 15))
-A.update(trio(-2.4, -1.6, N + 0.3)); A["Dot"] = Act(-3.4, -1.4, N); A["MayorPip"] = Act(0.3, -1.95, So); A["Sprocket"] = Act(3.0, -1.4, N)
+A = {}; crowd(A, FOLK[:26], 15, (-8, 8, -4.7, -2.9), face=N, cheer_at=(4, 15))
+A.update(trio(-2.4, -1.6, N + 0.3)); A["Dot"] = Act(-3.4, -1.4, N); A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.3); A["Sprocket"] = Act(3.0, -1.4, N)
 A["MayorPip"].pose(3, "cheer").pose(6, "stand")
-def a(): town_base(2.0); burst(4, -4, 3, 6, (1.0, 0.8, 0.3)); burst(4.6, 4, 3, 6.5, (0.4, 0.9, 1.0))
+def a(): town_base(2.0); podium(26); burst(4, -4, 3, 6, (1.0, 0.8, 0.3)); burst(4.6, 4, 3, 6.5, (0.4, 0.9, 1.0))
 scene("bolt_day", 26, "TOWN", "day", A, [(1.0, "MAYOR", "Citizens of Gimtopia! Happy Bolt Day!"), (5.6, "SPROCKET", "Confetti! Now! Was that now?"),
       (9.0, "JACK", "There is a whole festival. For a day off."), (12.2, "DOT", "Every week! Every single week!"), (16.0, "WILLIAM", "This is a very well-run server."),
       (19.4, "EMMA", "Look at them. Nobody is wearing a game face."), (23.0, "JACK", "No eyebrows. Just vibes.")], view=-pi / 2 - 0.2, dist=8, after=a)
 # 16. the Mayor's speech
-A = {}; crowd(A, FOLK[:26], 16, (-8, 8, -4.0, -2.2), face=N)
-A.update(trio(-2.4, -1.6, N + 0.3)); A["MayorPip"] = Act(0.3, -1.95, So); A["NanaGloop"] = Act(4.4, -2.6, N)
+A = {}; crowd(A, FOLK[:26], 16, (-8, 8, -4.7, -2.9), face=N)
+A.update(trio(-2.4, -1.6, N + 0.3)); A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.3); A["NanaGloop"] = Act(4.4, -2.6, N)
 A["MayorPip"].pose(6, "point").pose(9, "stand").hop(17, 0.2).pose(17.2, "cheer").pose(20, "stand")
 cover("speech", 22, "TOWN", "day", A, [(0.6, "MAYOR", "One year ago, the server crashed for an hour."), (4.0, "MAYOR", "And we survived! Mostly! Ahem."),
       (7.2, "MAYOR", "Today, we celebrate not crashing!"), (10.0, "NANA", "He gives this speech every week."), (12.6, "EMMA", "Does it ever change?"),
-      (14.2, "NANA", "The number of years."), (16.4, "MAYOR", "Let the games, that are not games, begin!")], wide=-pi / 2 + 0.45, wh=1.7, wlens=28, wnames=["MayorPip", "EmmaGim", "NanaGloop", "JackGim"], after=lambda: town_base(2.0))
+      (14.2, "NANA", "The number of years."), (16.4, "MAYOR", "Let the games, that are not games, begin!")], wide=-pi / 2 + 0.45, wh=1.7, wlens=28, wnames=["MayorPip", "EmmaGim", "NanaGloop", "JackGim"], after=lambda: (town_base(2.0), podium(22)))
 # 17. DJ Loop
 A = {}; crowd(A, FOLK[:24], 17, (-5, 5, -1.5, 1.5), face=None, cheer_at=(1, 5, 9, 13, 17)); A["DJLoop"] = Act(0, 2.5, So, "cheer")
 A.update(trio(5.6, -0.6, W_ + 0.4, "cheer")); A["JackGim"].hop(3, 0.3).hop(7, 0.3); A["WilliamGim"].pose(0, "stand").pose(12, "cheer")
@@ -359,8 +364,10 @@ cover("race_call", 18, "TOWN", "day", A, [(0.6, "MAYOR", "The Bolt Dash! From th
 A = {}; crowd(A, FOLK[:20], 20, (-14, 6, -3.8, -3.0), face=N, cheer_at=(3, 14, 26))
 racers = ["JackGim", "Astro", "Orbit", "Glorb", "Rocketeer"]
 for i, n in enumerate(racers):
-    st_ = (0.0, 0.32, 0.12, 0.5, 0.22)[i]; A[n] = Act(-25 - 0.25 * (i % 2), -1.6 + i * 0.6, E + 0.1 * (i - 2)).pose(0.6 + 0.15 * i, "startle").pose(1.6 + st_, "stand").go(2.0 + st_, 9.5 + i * 0.8, -9.0 + 0.4 * i, -1.6 + i * 0.6, "run").go(10.2 + i * 0.8, 27.4 + i * 0.5, -1.6, -1.6 + i * 0.6, "run")    # ep3 fix 12/24: staggered starts
-A["JackGim"] = Act(-25, -1.0, E).go(2.0, 8, -15, -1.0, "run").go(8, 13, -12, -1.6, "run").hop(13.2, 0.4).go(14, 27, -1.6, -1.0, "run")
+    st_ = (0.0, 0.55, 0.2, 0.95, 0.4)[i]; sp_ = (0.0, 0.9, -0.5, 1.6, 0.4)[i]      # ep3 fix 12/24: launch beats 0-0.95 s apart, uneven paces, crouch-and-spring starts
+    A[n] = Act(-25 - (0.0, 0.35, -0.15, 0.5, 0.1)[i], -1.6 + i * 0.6 + (0.0, 0.08, -0.06, 0.1, -0.04)[i], E + (-0.15, 0.1, 0.0, 0.2, -0.08)[i]).look(0.4 + 0.1 * i, 1.2 + st_, 0.25 * (-1) ** i)
+    A[n].hop(1.75 + st_, 0.16 + 0.04 * (i % 3), 0.45).go(2.0 + st_, 9.0 + sp_ + i * 0.3, -9.0 + 0.5 * i - 0.6 * (i % 2), -1.6 + i * 0.6, "run").go(9.6 + sp_ + i * 0.3, 27.4 + i * 0.5, -1.6, -1.6 + i * 0.6, "run")
+A["JackGim"] = Act(-25.2, -1.6, E).hop(1.55, 0.22, 0.45).go(1.8, 7.6, -15, -1.6, "run").go(8, 13, -12, -2.0, "run").hop(13.2, 0.4).go(14, 27, -1.6, -1.6, "run")    # ep3 fix 12/24: own lane (shared Astro's)
 A["WilliamGim"] = Act(-25, 0.6, E).go(2.0, 6, -23, 0.6, "walk").face(6.2, E - 0.25).go(7, 26, -1.4, 1.4, "run").pose(26.6, "stand")
 A["EmmaGim"] = Act(-1.0, 2.4, So, "cheer")
 A["Pumpkin"].pose(0, "stand")
