@@ -144,3 +144,14 @@ All of this is in `ep5_body.py` again; `gk_anim` and the other shared files are 
   - the line-up holds for 6 s.
 - **Lighting:** the shotlights help, but the critic still calls every interior flat. Rims need to be stronger, with more contrast.
 - **v2 vs v3 script:** see above. Logged by Nightshade for a later rebuild.
+
+## Format change (Nightshade, after round 2): true 1920x804, horizontal sensor fit
+- `ep5_body.py` pre-section:
+  - The 1080 render border is gone.
+  - It now sets `resolution 1920x804` and `use_border False`.
+  - The scene camera is set to `sensor_fit HORIZONTAL` with a 36 mm sensor width.
+  - The runner has a single camera (made in `gk_ep.py`), so one setting covers every shot.
+- **Framing re-check:** all 6 worked shots were rebuilt and re-stripped.
+  - The horizontal field of view is the same as before, so each frame is exactly the old centre band: the same composition, with no new cuts at the top or bottom.
+  - The edge cuts already listed are unchanged.
+  - Checks: `ep5_temp1224/gate_out_804.jpg` and `drill_804.jpg`.

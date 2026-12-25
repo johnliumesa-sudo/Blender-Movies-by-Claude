@@ -2,9 +2,9 @@
 import gk_sets3 as g3
 SET_LIST = [("TOWN", g2.town, (0, 0, 0)), ("COUNCIL", g3.council, (300, 0, 0)), ("SHOP", g3.shop, (600, 0, 0)), ("HOME", g2.home, (900, 0, 0)), ("GATE", g2.gate, (1200, 0, 0))]
 EXN = [e[0] for e in gc.EXTRAS]
-# 2.39:1 inside the 1920x1080 master: render only the centre band (letterbox bars stay black), any lens, any camera.
-S.render.use_border = True; S.render.use_crop_to_border = False; S.render.border_min_x, S.render.border_max_x = 0.0, 1.0
-S.render.border_min_y, S.render.border_max_y = 0.5 - 0.5 * (1920 / 2.39) / 1080, 0.5 + 0.5 * (1920 / 2.39) / 1080
+# 2.39:1 (temp-ep5 1224, per Nightshade): true 1920x804 output, horizontal sensor fit, so the lens keeps the same horizontal field of view as the old 1080 band.
+S.render.resolution_x, S.render.resolution_y = 1920, 804; S.render.use_border = False; S.render.use_crop_to_border = False
+S.camera.data.sensor_fit = "HORIZONTAL"; S.camera.data.sensor_width = 36.0
 GIMS = [gc.JACK_GIM, gc.WILL_GIM, gc.EMMA_GIM] + gc.NAMED + [g for g in gc.NAMED2 if g[0] in ("ElderKilo", "JudgeRam", "CouncilorMeg", "OfficerPing", "PostgimZip", "BakerCrumb")] + gc.EXTRAS[:24] + gc.EXTRAS2[:4]
 # ==== SHOTS
 import gk_fx as fx
