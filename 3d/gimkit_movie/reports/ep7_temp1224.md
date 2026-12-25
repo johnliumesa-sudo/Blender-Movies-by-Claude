@@ -73,3 +73,16 @@ Fresh critic pass: **king_rises 4/10** (was 5), **heal 5/10** (was 6). Both FAIL
 - king_rises: the plume reads as a hard glass sphere and the rise reads as a flat disc on the planks. His mouth never opens for the shout (the King has no open-mouth shape). The rail and posts cut across him, and he is wider than the bridge. The foreground kid is an unlit blob.
 - heal: the axolotl is out of frame during the transformation, so the heal contact is never shown. After the cure his face turns sad, not relieved (a brow and expression rig is needed). The kids' celebration still reads as frozen. A purple streak is left in tile 11. The tile-6 insert is unmotivated.
 Strips: `ep7_temp1224_strips/final2_*.jpg`.
+
+## Extra round (10:18-10:30 PM): heal and king_rises
+Changes:
+- The cured King's brows go to neutral (they were tilted sad) and his frown flips to a smile at 14.6-15.4 s of heal. That expression holds in the later shots.
+- The heal push-in is reframed so the axolotl and its healing glow stay in frame for the whole change, and the glow lasts to the end of the wipe.
+- king_rises: the volume plume is switched off (it rendered as a glass sphere), and the last hold frames the King between the rails.
+Critic: **king_rises 4/10, heal 4/10**. Both FAIL. Strips: `final3_*.jpg`.
+- king_rises: there is no open-mouth shout, so the squash leads to nothing. The foreground kid is an unreadable dark dome. The chasm fog still reads as flat planes. The cut from tile 10 to 11 is close to a jump cut, and the crown touches the top edge.
+- heal: the axolotl's body is cropped below the frame, so the orb floats. Several holds crop characters (the King's eye, the red kid's face). The slime skirt spills past the deck edge and posts cut through it. The wipe starts pale/lavender with streaks. The celebration is static.
+
+Floor fix from `trailer-joined`: I did not check it out onto this branch. This run's rule is that shared code (`gk_sets2.py`) changes only go to Nightshade as a note. Also, `trailer/floorcheck.py` reads scene "Trailer" and frames below 1038, so it cannot measure ep7 as written and I have no feet-under-floor counts for ep7.
+
+Open bug for whoever continues: the volume materials (`ep7_chasm_fog`, `ep7_plume`) render as if their keyed density and falloff nodes had no effect. Check the volume step settings at low samples, or the node-socket keyframes.
