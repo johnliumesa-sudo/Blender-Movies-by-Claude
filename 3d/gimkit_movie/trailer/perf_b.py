@@ -79,11 +79,19 @@ def chain(*fns):
 # ------------------------------------------------------------------ T07_backstage: first moments in gim bodies, tiny in the prop store
 # The camera starts low behind them (the LOADING DOCK sign in the top left) and swings round to their left front as they turn
 # to gape up at the towering stacks on the left, so the look-up reads on their faces. Jack centre, William left, Emma right.
+def lift(t0, amt, dur=0.3):
+    """Root lift that grows with a backward look-up tilt: pitching the body back rolls the heel edge under the floor
+    (measured 2.5 cm by floorcheck), so the root rises by the same amount as the tilt comes in."""
+    def fn(D, t, k):
+        q = max(0.0, min(1.0, (t - t0) / dur)); D["root"]["dz"] += amt * q * q * (3 - 2 * q)
+    return fn
+
+
 def act_T07_backstage(T):
     # Jack: a tentative step, the legs nearly go (a big sway he catches), stops, turns and looks all the way up.
     jack = (Act(0.05, 8.15, N + 0.08, "stand").go(0.12, 0.95, 0.1, 8.7, "sneak").calm(0.4)
             .face(1.0, W + 0.45).look(0.95, T, 0.1, 1.0).tilt(1.05, -0.38).tilt(1.95, -0.3, 0.06)
-            .do(wobble([(0.35, 0.30, 0.10), (0.75, -0.18, 0.0), (0.98, -0.16, -0.2)])))
+            .do(chain(wobble([(0.35, 0.30, 0.10), (0.75, -0.18, 0.0), (0.98, -0.16, -0.2)]), lift(1.0, 0.032))))
     # William: startles at his own new feet (a squash dip, no float), looks down, shuffles in toward Jack, then turns to us,
     # nervous.
     will = (Act(-1.25, 7.95, N - 0.25, "stand").look(0.0, 0.8, 0.0, -0.6)
@@ -93,7 +101,7 @@ def act_T07_backstage(T):
     # Emma: the steadiest. She looks up first, walks in beside the boys, turns, and keeps looking up, a beat after Jack.
     emma = (Act(1.3, 8.05, N + 0.15, "stand").look(0.1, 1.0, -0.6, 0.55)
             .go(0.5, 1.2, 1.0, 7.95, "sneak").face(1.25, W + 0.65).look(1.2, T, 0.25, 0.9).tilt(1.3, -0.32).calm(0.6)
-            .do(wobble([(0.3, 0.12, 0.0), (1.2, -0.14, -0.1)])))
+            .do(chain(wobble([(0.3, 0.12, 0.0), (1.2, -0.14, -0.1)]), lift(1.25, 0.03))))
     return {"JackGim": jack, "WilliamGim": will, "EmmaGim": emma}
 
 
@@ -118,7 +126,7 @@ def act_T08_clock_out(T):
     a["Mama"] = Act(4.2, -0.2, E + 0.1).go(0.0, T, 6.6, 0.1, "walk")
     a["Pops"] = Act(0.55, 3.0, E - 0.1).go(0.25, T, 2.5, 2.8, "walk").look(0.6, 1.6, -0.5, 0.0)
     a["Coinz"] = Act(3.6, 3.7, E).go(0.0, T, 6.1, 3.55, "walk")
-    a["Astro"] = Act(-3.8, 5.4, E).go(0.0, T, -2.2, 5.5, "walk")
+    a["Astro"] = Act(-3.05, 5.4, E).go(0.25, T, -2.25, 5.5, "walk")  # clear of the shop stoop (x=-3.7) and the day-counter base
     a["Pumpkin"] = Act(8.5, 2.2, W + 0.1).go(0.4, T, 6.6, 2.0, "walk")
     a["Towngim1"] = Act(-0.6, 4.4, E - 0.2, "stand").look(0.0, 0.8, 0.6, 0.1).go(0.6, T, 1.0, 4.15, "walk")
     a["Towngim5"] = Act(2.6, 1.55, E - 0.1).go(0.15, T, 4.8, 1.3, "walk")
@@ -262,7 +270,49 @@ def fx_T07_backstage(c, T):
     _shot_light(c, "BACK", T, "SPOT", (-2.6, 6.6, 2.8), 420, (1.0, 0.8, 0.55), 0.4, tgt=(0.0, 8.4, 0.35), name="PracB_WarmKey")
 
 
+_HIDDEN = {}                                                  # object name -> (rest scale, rest energy, [hidden frame ranges])
+
+
+def _hide_for_shot(c, T, pred, tag):
+    """Scale set parts (and zero lights) to nothing for this shot only, keyed CONSTANT. Back-to-back shots share a frame at the
+    cut (T08 ends on the frame T09 starts), so each object's hidden ranges are merged and its keys rebuilt from scratch: one
+    shot's restore key can never land inside the next shot's hide."""
+    f0, f1 = c.ST.fr(0), c.ST.fr(T)
+    for o in c.new:                                          # set parts sit under roots at the set origin: location is set-local
+        if not pred(o): continue
+        e = o.data.energy if o.type == "LIGHT" else None
+        s0, e0, rs = _HIDDEN.setdefault(o.name, (tuple(o.scale), e, []))
+        rs.append((f0, f1)); rs.sort(); m = []
+        for r in rs:
+            if m and r[0] <= m[-1][1] + 1: m[-1] = (m[-1][0], max(m[-1][1], r[1]))
+            else: m.append(r)
+        keys = []
+        for a0, a1 in m: keys += [(a0 - 1, 1.0), (a0, 0.0), (a1, 0.0), (a1 + 1, 1.0)]
+        for idb, path, rest in ((o, "scale", s0), (o.data if o.type == "LIGHT" else None, "energy", e0)):
+            if idb is None: continue
+            if idb.animation_data and idb.animation_data.action:
+                for fc in list(_fcurves(idb.animation_data.action)):
+                    if fc.data_path == path:
+                        while fc.keyframe_points: fc.keyframe_points.remove(fc.keyframe_points[0])
+            for f, w in keys:
+                setattr(idb, path, tuple(v * w for v in rest) if path == "scale" else rest * w)
+                idb.keyframe_insert(path, frame=f)
+            setattr(idb, path, rest)
+            for fc in _fcurves(idb.animation_data.action):
+                for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
+        print(tag, o.name, "off for the shot", flush=True)
+
+
+def _kerb_slab(o, x0, x1):
+    """The low kerb slabs (0.84 x 0.2 x 0.12 m) along the plaza ring at |y| ~ 2.3: runners' and walkers' feet went through them."""
+    d, p = o.dimensions, o.location
+    return o.type == "MESH" and d.z < 0.16 and 0.6 < max(d.x, d.y) < 1.0 and min(d.x, d.y) < 0.3 and 2.1 < abs(p.y) < 2.5 and x0 < p.x < x1
+
+
 def fx_T08_clock_out(c, T):
+    # floor test: Pops and Coinz walk the far pavement through two kerb bushes, and the walkers cross ring slabs. Off for the shot.
+    _hide_for_shot(c, T, lambda o: (o.name.startswith("Bush") and 0.0 < o.location.x < 7.0 and 2.5 < o.location.y < 4.0)
+                   or _kerb_slab(o, -4.5, 9.5), "T08 floor:")
     _dim_emission(c, T, c.H["bolt"].children, 1.2)          # the energy bolt over the fountain read as a blown white blade
     _blur(c); _town_practicals(c, "PLAZA", T, [(-2, -2.9), (2, 2.9), (6, -2.9), (10, 2.9), (-6, 2.9), (-10, -2.9)])
     _shot_light(c, "PLAZA", T, "AREA", (0.3, 4.4, 1.6), 20, (1.0, 0.92, 0.8), 1.6, tgt=(0.3, 5.1, 1.6), name="PracB_Board")
@@ -277,23 +327,13 @@ def fx_T09_chase(c, T):
     # framing fix: the lamp post at (-2, -2.9) crossed the frame as the camera flew back past it, and kerb bushes sat in Emma's
     # lane and over the lens. They go for this shot only:
     # every part of it (pole, foot, globe, cap, its light) is scaled to nothing at the first frame and back after the last.
-    f0, f1 = c.ST.fr(0), c.ST.fr(T)
-    for o in c.new:                                          # set parts sit under roots at the set origin: location is set-local
+    # floor test: the kerb slabs on the runners' line (Jack crosses one at x=-1.7) and under Pops are off too.
+    def gone(o):
         p = o.location
         lamp = abs(p.x + 2.0) < 0.3 and abs(p.y + 2.75) < 0.35 and o.type in ("MESH", "LIGHT")
         shrub = o.name.startswith("Bush") and -7.0 < p.x < 3.5 and p.y < -2.5      # kerb bushes in the runners' lane / over the lens
-        if not (lamp or shrub): continue
-        s0 = o.scale.copy()
-        for f, s in ((f0 - 1, s0), (f0, (0.0, 0.0, 0.0)), (f1, (0.0, 0.0, 0.0)), (f1 + 1, s0)):
-            o.scale = s; o.keyframe_insert("scale", frame=f)
-        if o.type == "LIGHT":
-            e0 = o.data.energy
-            for f, e in ((f0 - 1, e0), (f0, 0.0), (f1, 0.0), (f1 + 1, e0)): o.data.energy = e; o.data.keyframe_insert("energy", frame=f)
-        for idb in (o, o.data if o.type == "LIGHT" else None):
-            if idb is not None and idb.animation_data and idb.animation_data.action:
-                for fc in _fcurves(idb.animation_data.action):
-                    for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
-        print("T09 framing: lamp part", o.name, "off for the shot", flush=True)
+        return lamp or shrub or _kerb_slab(o, -7.0, 4.0)
+    _hide_for_shot(c, T, gone, "T09 framing/floor:")
 
 
 # ------------------------------------------------------------------ T07 camera: one eased arc, keyed on every frame
