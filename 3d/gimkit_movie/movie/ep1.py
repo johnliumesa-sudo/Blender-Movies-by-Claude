@@ -154,7 +154,7 @@ def a():
 # cameras: wide from the front corner (faces of the whole class, Ortiz foreground left) easing in; centred aisle shot for the snack
 # reaction; centred two-shot Jack/William (DOF); reverse on Ortiz from the students' eye line (DOF); wide from the other corner for the start
 shot("class_start", 22, "CLASS", cut([(0, (9.6, 7.5, 2.0), (4.8, 4.0, 0.8), 24), (4.07, (9.4, 7.25, 1.9), (4.8, 3.9, 0.8), 25), None,
-                                    (4.1, (9.6, 5.6, 1.3), (5.0, 4.6, 0.8), 30), (9.47, (9.35, 5.4, 1.24), (5.0, 4.6, 0.8), 32), None,
+                                    (4.1, (9.6, 5.3, 1.5), (5.6, 5.3, 0.85), 28), (9.47, (9.4, 5.15, 1.45), (5.5, 5.3, 0.85), 29), None,
                                     (9.5, (7.0, 4.45, 1.1), (5.3, 3.1, 0.75), 28), (13.47, (6.88, 4.36, 1.08), (5.3, 3.1, 0.75), 28), None,
                                     (13.5, (3.4, 5.6, 1.1), (5.5, 6.95, 1.22), 55), (18.37, (3.5, 5.7, 1.1), (5.5, 6.95, 1.22), 55), None,
                                     (18.4, (0.9, 7.2, 1.95), (4.9, 2.6, 0.6), 24), (22, (1.2, 6.9, 1.8), (4.9, 2.6, 0.62), 25)]), A, "indoor",
@@ -186,7 +186,7 @@ shot("game_cut1", 18, "ARENA", cut([(0, (0, -11, 5.5), (0, 3, 2.2), 28), (10.5, 
      [(1, "QUIZ", "Question one! What gas do plants breathe in?"), (6, "QUIZ", "Correct! Plus one hundred energy!"), (11, "JACK", "Speed upgrade. Buy. Buy. Buy."), (15, "QUIZ", "Finx Queen takes the lead!")], who=dict(QUIZ="QuizmasterQ", JACK="Rocketeer"), after=a)
 
 # 9. the class plays
-A = klass(typing=True); A["MsOrtiz"] = Act(5.3, 6.9, So).go(2, 6, 6.9, 6.1).face(6.2, So).go(13.0, 15.3, 8.55, 4.1).face(15.4, -1.78).pose(15.6, "point").pose(16.6, "stand").pose(17.0, "think").pose(18.3, "cross").look(15.5, 17.5, 0.3, -0.15).look(18.0, 20.5, -0.4)
+A = klass(typing=True); A["MsOrtiz"] = Act(5.3, 6.9, So).go(2, 6, 6.9, 6.1).face(6.2, So).go(12.4, 13.6, 9.1, 5.4).go(13.6, 15.6, 9.1, 2.15).face(15.7, -2.57).pose(15.9, "point").pose(16.6, "stand").pose(17.2, "think").pose(18.3, "cross").look(15.8, 17.8, 0.0, -0.25).look(18.0, 20.5, -0.4)
 A["Jack"].look(0.8, 4, -0.5).pose(19, "sit_cheer").pose(21.5, "type"); A["William"].look(5, 7.5, 0.9).look(23, 26, 0.9); A["Emma"].look(8, 10.5, 0.0, 0.15)
 A["Tyler"] = seat(3, "sit_slump"); A["Tyler"].look(14.5, 17, 0.6)
 A["Jack"].pose(4.3, "sit_back").pose(6.6, "type"); A["William"].pose(5.0, "sit_chin").pose(8.0, "type"); A["Emma"].pose(7.7, "sit_lid").pose(10.8, "type"); A["Tyler"].pose(10.5, "sit_chin").pose(16.2, "sit_slump")
@@ -196,12 +196,12 @@ def a():
     lights(CL["lights"], 40); screens(1.6)
     ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=300, fill=45, rim=170)
     f = lambda t: ST.f0 + int(round(t * 24))
-    ec.dof(cam, ST.f0, ST.f1, [(f(0), f(7.6) - 1, 2.3, 4.0), (f(7.6), f(10.8) - 1, 1.37, 2.8), (f(10.8), f(14.0) - 1, 1.4, 2.8), (f(14.0), f(18.6) - 1, 3.65, 3.2), (f(18.6), f(22.8) - 1, 1.33, 2.8), (f(22.8), ST.f1, 2.3, 4.0)])
+    ec.dof(cam, ST.f0, ST.f1, [(f(0), f(7.6) - 1, 2.3, 4.0), (f(7.6), f(10.8) - 1, 1.56, 2.8), (f(10.8), f(14.0) - 1, 1.4, 2.8), (f(14.0), f(18.6) - 1, 2.3, 4.0), (f(18.6), f(22.8) - 1, 1.33, 2.8), (f(22.8), ST.f1, 2.3, 4.0)])
 # cameras: centred two-shot Jack/William; close on Emma with Jack soft behind her; Tyler close 3/4; over Tyler's shoulder to Ortiz; two-shot easing in
 shot("class_play", 28, "CLASS", cut([(0, (7.0, 4.5, 1.1), (5.3, 3.1, 0.75), 28), (7.57, (6.85, 4.38, 1.08), (5.3, 3.1, 0.75), 28), None,
-                                   (7.6, (4.95, 5.85, 0.86), (4.0, 4.9, 0.8), 50), (10.77, (4.85, 5.75, 0.86), (4.0, 4.9, 0.8), 52), None,
+                                   (7.6, (5.1, 6.0, 0.92), (4.0, 4.9, 0.74), 40), (10.77, (5.0, 5.9, 0.91), (4.0, 4.9, 0.74), 42), None,
                                    (10.8, (6.95, 2.4, 1.02), (8.0, 1.42, 0.8), 42), (13.97, (7.15, 2.25, 1.0), (8.0, 1.42, 0.8), 48), None,
-                                   (14.0, (8.35, 0.55, 1.2), (8.0, 4.5, 1.1), 36), (15.6, (8.35, 0.55, 1.2), (8.55, 4.1, 1.1), 38), (18.57, (8.32, 0.72, 1.2), (8.55, 4.1, 1.1), 42), None,
+                                   (14.0, (7.2, 0.55, 1.25), (8.9, 3.6, 1.0), 30), (15.8, (7.2, 0.55, 1.25), (8.75, 2.2, 0.95), 32), (18.57, (7.3, 0.65, 1.22), (8.7, 2.1, 0.95), 34), None,
                                    (18.6, (4.95, 4.05, 1.05), (4.0, 3.15, 0.78), 45), (22.77, (4.9, 4.0, 1.04), (4.0, 3.15, 0.78), 45), None,
                                    (22.8, (6.95, 4.45, 1.1), (5.3, 3.1, 0.75), 28), (28, (6.8, 4.33, 1.07), (5.3, 3.1, 0.75), 28)]), A, "indoor",
      [(1, "JACK", "Who is Finx Queen? They are destroying me."), (5, "WILLIAM", "Statistically, someone in this room."), (8, "EMMA", "Come on, come on."), (11, "TYLER", "This game is for babies."),
