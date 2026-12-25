@@ -84,6 +84,7 @@ Final open faults:
   shallow (a few cm), but nearly half the mayor samples are under. That is still OPEN: not diagnosed or fixed tonight (suspects: the foot
   roll/pitch keys in the gim rig putting the toe or heel below the root, the yellow line decals in the gate, curbs).
   "above5cm" counts (hops and dangling seated feet included): gate 115, mayor 56, diner 455.
+  After the diner re-stage (final build): diner 131/620 under at the 0.2 m probe (worst -0.194 m), 139/620 at 1.5 m (worst -0.74 m).
 - Diner, re-staged so no bodies overlap (the booth seated two 1.13 m wide gims per 0.9 m bench):
   the middle booth is widened for this shot only (benches out 0.4 m, backrests out 0.62 m; the neighbouring booths' near halves moved out of the room
   and out of gk_resolve's range). Jack and William get one bench each, Emma pulls up at the aisle end, Mama stands at the aisle, and the Chef stops clear of Emma.
