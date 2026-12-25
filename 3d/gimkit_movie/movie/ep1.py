@@ -147,17 +147,17 @@ A["Jack"].pose(4.75, "sit_fist").pose(6.1, SIT).pose(9.9, "sit_double").pose(11.
 A["William"].look(4.9, 6.2, -0.8).look(9.9, 11.6, -0.7).pose(12.0, "sit_point_board").pose(13.3, SIT).pose(15.6, "sit_lean").pose(18.7, "type")
 A["Tyler"].pose(0, "sit_slump").look(5.2, 7.0, 0.5, 0.1).pose(8.6, "sit_arms_folded").pose(18.2, "sit_back").look(19.0, 21.0, -0.5)
 def a():
-    lights(CL["lights"], 85); screens(1.6); glowk(CL["projector"], 0, 1.0); glowk(CL["projector"], 22, 1.0)
-    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=1100, fill=160, rim=500)
+    lights(CL["lights"], 60); screens(1.6); glowk(CL["projector"], 0, 1.0); glowk(CL["projector"], 22, 1.0)
+    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=220, fill=30, rim=90)
     f = lambda t: ST.f0 + int(round(t * 24))
-    ec.dof(cam, ST.f0, ST.f1, [(f(0), f(9.5) - 1, 0, None), (f(9.5), f(13.5) - 1, 2.6, 2.8), (f(13.5), f(18.4) - 1, 2.9, 4.0), (f(18.4), ST.f1, 0, None)])
+    ec.dof(cam, ST.f0, ST.f1, [(f(0), f(9.5) - 1, 0, None), (f(9.5), f(13.5) - 1, 2.3, 4.0), (f(13.5), f(18.4) - 1, 2.3, 2.0), (f(18.4), ST.f1, 0, None)])
 # cameras: wide from the front corner (faces of the whole class, Ortiz foreground left) easing in; centred aisle shot for the snack
 # reaction; centred two-shot Jack/William (DOF); reverse on Ortiz from the students' eye line (DOF); wide from the other corner for the start
-shot("class_start", 22, "CLASS", cut([(0, (9.3, 7.4, 2.05), (4.6, 2.6, 0.75), 24), (6.47, (8.75, 6.95, 1.85), (4.5, 2.6, 0.8), 26), None,
-                                    (6.5, (5.0, 6.45, 1.6), (5.0, 1.6, 0.72), 26), (9.47, (5.25, 6.3, 1.55), (5.0, 1.6, 0.74), 26), None,
-                                    (9.5, (5.0, 5.75, 1.05), (5.0, 3.1, 0.86), 35), (13.47, (5.0, 5.55, 1.03), (5.0, 3.1, 0.86), 35), None,
-                                    (13.5, (4.4, 4.2, 1.2), (5.3, 6.9, 1.38), 40), (18.37, (4.5, 4.4, 1.22), (5.35, 6.9, 1.38), 40), None,
-                                    (18.4, (0.9, 7.2, 1.95), (4.9, 2.6, 0.72), 24), (22, (1.2, 6.9, 1.8), (4.9, 2.6, 0.75), 25)]), A, "indoor",
+shot("class_start", 22, "CLASS", cut([(0, (9.3, 7.4, 2.05), (4.6, 2.6, 0.6), 24), (6.47, (8.75, 6.95, 1.85), (4.5, 2.6, 0.6), 26), None,
+                                    (6.5, (5.0, 6.45, 1.5), (5.0, 1.6, 0.55), 26), (9.47, (5.25, 6.3, 1.45), (5.0, 1.6, 0.56), 26), None,
+                                    (9.5, (7.0, 4.45, 1.1), (5.3, 3.1, 0.75), 28), (13.47, (6.88, 4.36, 1.08), (5.3, 3.1, 0.75), 28), None,
+                                    (13.5, (4.7, 4.65, 1.05), (5.5, 6.95, 1.2), 55), (18.37, (4.75, 4.8, 1.05), (5.5, 6.95, 1.2), 55), None,
+                                    (18.4, (0.9, 7.2, 1.95), (4.9, 2.6, 0.6), 24), (22, (1.2, 6.9, 1.8), (4.9, 2.6, 0.62), 25)]), A, "indoor",
      [(1, "ORTIZ", "Laptops open, everyone. Today's review is a Gimkit game."), (7, "ORTIZ", "Winner picks the Friday snack."), (10, "JACK", "It's snack time."), (12, "WILLIAM", "You say that every week."),
       (14, "ORTIZ", "The join code is on the board. Three, two, one, go!")], after=a)
 
@@ -186,23 +186,24 @@ shot("game_cut1", 18, "ARENA", cut([(0, (0, -11, 5.5), (0, 3, 2.2), 28), (10.5, 
      [(1, "QUIZ", "Question one! What gas do plants breathe in?"), (6, "QUIZ", "Correct! Plus one hundred energy!"), (11, "JACK", "Speed upgrade. Buy. Buy. Buy."), (15, "QUIZ", "Finx Queen takes the lead!")], who=dict(QUIZ="QuizmasterQ", JACK="Rocketeer"), after=a)
 
 # 9. the class plays
-A = klass(typing=True); A["MsOrtiz"] = Act(5.3, 6.9, So).go(2, 9, 8.6, 4.2).face(9.2, W_).pose(14, "point").pose(15.7, "think").pose(17.4, "cross").look(15.0, 17.0, 0.5, -0.1).look(18.0, 20.5, -0.4)
+A = klass(typing=True); A["MsOrtiz"] = Act(5.3, 6.9, So).go(2, 9, 8.6, 4.2).face(9.2, -1.78).pose(14, "point").pose(15.7, "think").pose(17.4, "cross").look(15.0, 17.0, 0.5, -0.1).look(18.0, 20.5, -0.4)
 A["Jack"].look(0.8, 4, -0.5).pose(19, "sit_cheer").pose(21.5, "type"); A["William"].look(5, 7.5, 0.9).look(23, 26, 0.9); A["Emma"].look(8, 10.5, 0.0, 0.15)
 A["Tyler"] = seat(3, "sit_slump"); A["Tyler"].look(14.5, 17, 0.6)
 A["Jack"].pose(4.3, "sit_back").pose(6.6, "type"); A["William"].pose(5.0, "sit_chin").pose(8.0, "type"); A["Emma"].pose(7.7, "sit_lid").pose(10.8, "type"); A["Tyler"].pose(11.0, "sit_arms_folded").pose(16.2, "sit_slump")
 A["William"].pose(23.0, "sit_point_board").pose(24.6, "sit_arms_folded").pose(26.6, "type"); A["Emma"].pose(19.8, "sit_lean").pose(21.5, "type")
 ec.class_play(A, BOARD)      # each student plays their own game: Gus falls asleep, Noor fights for the lead, the chatty one keeps turning round
 def a():
-    lights(CL["lights"], 85); screens(1.6)
-    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=1100, fill=160, rim=500)
+    lights(CL["lights"], 60); screens(1.6)
+    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=220, fill=30, rim=90)
     f = lambda t: ST.f0 + int(round(t * 24))
-    ec.dof(cam, ST.f0, ST.f1, [(f(0), f(7.6) - 1, 2.55, 3.2), (f(7.6), f(10.8) - 1, 1.42, 2.4), (f(10.8), f(14.0) - 1, 1.45, 2.8), (f(14.0), f(18.6) - 1, 3.6, 4.0), (f(18.6), ST.f1, 2.6, 3.2)])
+    ec.dof(cam, ST.f0, ST.f1, [(f(0), f(7.6) - 1, 2.3, 4.0), (f(7.6), f(10.8) - 1, 1.37, 2.8), (f(10.8), f(14.0) - 1, 1.32, 2.8), (f(14.0), f(18.6) - 1, 3.6, 4.0), (f(18.6), f(22.8) - 1, 1.33, 2.8), (f(22.8), ST.f1, 2.3, 4.0)])
 # cameras: centred two-shot Jack/William; close on Emma with Jack soft behind her; Tyler close 3/4; over Tyler's shoulder to Ortiz; two-shot easing in
-shot("class_play", 28, "CLASS", cut([(0, (5.0, 5.65, 1.02), (5.0, 3.1, 0.86), 35), (7.57, (5.0, 5.45, 1.0), (5.0, 3.1, 0.86), 35), None,
-                                   (7.6, (4.35, 6.25, 1.06), (4.0, 4.9, 0.98), 55), (10.77, (4.3, 6.2, 1.05), (4.0, 4.9, 0.98), 55), None,
-                                   (10.8, (7.1, 2.45, 1.22), (8.05, 1.4, 0.95), 40), (13.97, (7.15, 2.5, 1.22), (8.05, 1.4, 0.95), 40), None,
-                                   (14.0, (7.5, 0.7, 1.38), (8.6, 4.2, 1.42), 35), (18.57, (7.45, 0.75, 1.38), (8.6, 4.2, 1.42), 35), None,
-                                   (18.6, (5.6, 5.55, 1.1), (5.0, 3.1, 0.88), 35), (28, (5.5, 5.15, 1.06), (5.0, 3.1, 0.88), 35)]), A, "indoor",
+shot("class_play", 28, "CLASS", cut([(0, (7.0, 4.5, 1.1), (5.3, 3.1, 0.75), 28), (7.57, (6.85, 4.38, 1.08), (5.3, 3.1, 0.75), 28), None,
+                                   (7.6, (4.95, 5.85, 1.05), (4.0, 4.9, 0.78), 50), (10.77, (4.9, 5.8, 1.04), (4.0, 4.9, 0.78), 50), None,
+                                   (10.8, (7.05, 2.3, 1.08), (8.0, 1.42, 0.8), 45), (13.97, (7.1, 2.32, 1.07), (8.0, 1.42, 0.8), 45), None,
+                                   (14.0, (7.55, 0.75, 1.25), (8.6, 4.2, 1.1), 40), (18.57, (7.5, 0.8, 1.25), (8.6, 4.2, 1.1), 40), None,
+                                   (18.6, (4.95, 4.05, 1.05), (4.0, 3.15, 0.78), 45), (22.77, (4.9, 4.0, 1.04), (4.0, 3.15, 0.78), 45), None,
+                                   (22.8, (6.95, 4.45, 1.1), (5.3, 3.1, 0.75), 28), (28, (6.8, 4.33, 1.07), (5.3, 3.1, 0.75), 28)]), A, "indoor",
      [(1, "JACK", "Who is Finx Queen? They are destroying me."), (5, "WILLIAM", "Statistically, someone in this room."), (8, "EMMA", "Come on, come on."), (11, "TYLER", "This game is for babies."),
       (14, "ORTIZ", "Tyler, you are in last place."), (19, "JACK", "Okay. Double energy. All in."), (23, "WILLIAM", "That is a terrible investment.")], after=a)
 

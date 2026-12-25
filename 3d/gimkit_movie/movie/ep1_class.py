@@ -49,9 +49,9 @@ def pose(name, t, ph=0.0, ty=1.0):
         p["ForeArm_L"] = (0, -2.0, 0); p["ForeArm_R"] = (0, 2.0, 0); p["Spine"] = (0.08, 0.06 * k, 0); p["Head"] = (0.16, 0.04 * k, 0); p["lift"] = -0.40 + 0.015 * abs(k); return p
     if name == "sit_point_board":                # points at the board / a screen, other hand on the desk
         p = _sit(t); p["UpperArm_R"] = (1.35, 0, 0.25); p["ForeArm_R"] = (0, 0.15, 0); p["Spine"] = (-0.08, 0, 0); p["Head"] = (0.12, 0, 0); return p
-    if name == "sit_arms_folded":                # skeptical, arms folded high, leaned back
-        p = _sit(t); p["UpperArm_L"] = (0.75, 0, -1.05); p["UpperArm_R"] = (0.75, 0, 1.05); p["ForeArm_L"] = (0, -2.2, 0); p["ForeArm_R"] = (0, 2.2, 0)
-        p["Spine"] = (0.12, 0, 0); p["Head"] = (-0.04, 0, 0.08); return p
+    if name == "sit_arms_folded":                # skeptical: forearms folded across the belly, leaned back, chin tucked
+        p = _sit(t); p["UpperArm_L"] = (0.45, 0, -1.22); p["UpperArm_R"] = (0.45, 0, 1.22); p["ForeArm_L"] = (0, -1.95, 0); p["ForeArm_R"] = (0, 1.95, 0)
+        p["Spine"] = (0.12, 0, 0); p["Chest"] = (0.03, 0, 0); p["Head"] = (-0.06, 0, 0.08); return p
     return _base_pose(name, t, ph, ty)
 
 _done = False
