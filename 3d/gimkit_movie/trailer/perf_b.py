@@ -72,13 +72,13 @@ def act_T07_backstage(T):
 # start time and business; nobody shares a step.
 def act_T08_clock_out(T):
     a = {}
-    # hero pair, left third: Chef Byte strolls toward the street exit, Dot skips a step behind him, on the far side, and looks up
-    # at him (paths ~0.7 m apart, clear of the fountain rim and of Pip).
+    # hero pair, left third: Chef Byte strolls toward the street exit, Dot skips beside him on the screen-left (far) side, looking
+    # up at him (paths ~0.75 m apart, clear of the fountain rim).
     a["ChefByte"] = Act(-2.25, 2.73, -0.85).go(0.0, T, -1.15, 1.48, "walk").calm(0.6).look(1.2, 2.0, 0.5, 0.0)
-    a["Dot"] = (Act(-2.0, 3.35, -0.85).go(0.1, T, -0.9, 2.1, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
-                .look(0.2, 1.3, 0.6, 0.25))
-    # Mayor Pip by the day board, seeing people off: two little bows (squash dips) and a turn toward Sprocket.
-    a["MayorPip"] = (Act(-2.7, 4.1, So - 0.4, "happy").look(0.3, 1.4, -0.3, 0.0).face(1.3, So + 0.3).look(1.5, T, 0.3, 0.0)
+    a["Dot"] = (Act(-2.85, 3.35, -0.85).go(0.1, T, -1.75, 2.1, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
+                .look(0.2, 1.3, -0.6, 0.25))
+    # Mayor Pip right of the day board, seeing people off: two little bows (squash dips) and a turn toward Sprocket.
+    a["MayorPip"] = (Act(1.9, 3.7, So - 0.6, "happy").look(0.3, 1.4, -0.4, 0.0).face(1.3, So - 1.0).look(1.5, T, 0.3, 0.0)
                      .do(lambda D, t, k: D.__setitem__("sq", D["sq"] + 0.07 * bump(t, 0.5, 1.0, 0.12, 0.3) + 0.06 * bump(t, 1.75, 2.25, 0.12, 0.3))))
     # Sprocket clocks off late: a stretch (tall), then sets off past the board.
     a["Sprocket"] = (Act(-0.45, 2.75, E + 0.1, "stand").go(0.75, T, 0.75, 2.95, "walk")
