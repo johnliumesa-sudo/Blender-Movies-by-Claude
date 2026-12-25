@@ -176,11 +176,11 @@ KCW = dict(KC); KCW["W"] = fixed_cam(KG, (3.9, 4.6, 1.2), 34)
 KCL = dict(KC); KCL["WilliamGim"] = fixed_cam("WilliamGim", (-3.6, 4.9, 1.1), 50)
 KS = {"JackGim": fixed_cam("JackGim", (-3.6, 7.9, 1.9), 50), "EmmaGim": fixed_cam("EmmaGim", (-3.8, 7.8, 1.8), 50), "WilliamGim": fixed_cam("WilliamGim", (5.3, 7.0, 1.5), 50)}
 _room("COUNCIL", -7, 7, 12, 4.5, (0.55, 0.45, 0.65)); _room("SHOP", -6, 6, 9, 3.4, (0.42, 0.3, 0.62)); bpy.context.view_layer.update()
-def _shop_dress():                                              # temp-ep5 1224: purple walls (the upgrade-shop reference is a purple panel), so yellow Coinz reads; a step he stands on; tags face the counter-side lenses
+def _shop_dress():                                              # temp-ep5 1224 (r4: step top 0.69 -> 0.5 = Coinz z, feet were inside it): purple walls (the upgrade-shop reference is a purple panel), so yellow Coinz reads; a step he stands on; tags face the counter-side lenses
     R0 = SETS["SHOP"][0]; wm_ = gs.noise_mat((0.42, 0.3, 0.62), (0.36, 0.25, 0.55), 5, 0.75, 0.05)
     for o in R0.children:
         if o.type == "MESH" and o.dimensions.z > 3.3 and min(o.dimensions.x, o.dimensions.y) < 0.2: o.data.materials[0] = wm_
-    gs.box(R0, (-0.45, 6.95, 0), (1.05, 7.9, 0.69), gc.mat((0.35, 0.22, 0.15), 0.6), 0.03)
+    gs.box(R0, (-0.45, 6.95, 0), (1.05, 7.9, 0.5), gc.mat((0.35, 0.22, 0.15), 0.6), 0.03)
     for o in SH_["prices"].values(): o.rotation_euler.z += math.pi
 SH_ = SETS["SHOP"][1]; _shop_dress()
 TW = SETS["TOWN"][1]; CO = SETS["COUNCIL"][1]; SH = SETS["SHOP"][1]; HM = SETS["HOME"][1]; GT = SETS["GATE"][1]; TR = SETS["TOWN"][0]
@@ -225,7 +225,7 @@ def alive(A, secs, seed):
         t = r.uniform(0.2, 1.4)
         while t < secs - 0.8:
             if not a.gait(t)[0] and not a.gait(t + 1.2)[0] and all(abs(t - x) > 1.1 for x in tl) and all(abs(t - x) > 0.7 for x in hp):
-                sd = r.choice((-1, 1)); a.tilt(t, r.uniform(-0.02, 0.05), sd * r.uniform(0.045, 0.085)); a.tilt(t + r.uniform(0.9, 1.5), r.uniform(-0.01, 0.02), sd * r.uniform(0.0, 0.02))
+                sd = r.choice((-1, 1)); a.tilt(t, r.uniform(-0.02, 0.045), sd * r.uniform(0.02, 0.035)); a.tilt(t + r.uniform(0.9, 1.5), r.uniform(-0.01, 0.015), sd * r.uniform(0.0, 0.01))   # r4: roll <= 0.035 (0.085 dipped a foot ~2 cm under the floor)
             t += r.uniform(1.7, 2.9)
         t = r.uniform(0.8, 2.5)
         while t < secs - 0.8:
@@ -452,16 +452,12 @@ A["JackGim"].go(1, 3, 2.6, 0.4, "run").hop(3, 0.6).tilt(3.8, 0.7).tilt((3.8) + 0
 cover("trip", 18, "TOWN", "day", A, [(0.4, "JACK", "Watch this. Speed boots plus a flip."), (6.0, "FLAG", "Showing off is a good way to fall off."), (10.4, "EMMA", "Are you okay?"),
       (12.2, "JACK", "Totally planned. Totally.")], wide=-0.5, wh=1.2, wlens=30, after=lambda: (town_base(), fog_show()))
 # 23. the last dinner  (temp-ep5 1224: six round the table on a 1.15 m circle, each facing in; was crowded, Emma inside Mama)
-DR = 1.3   # temp-ep5 1224 r3: ring 1.15 -> 1.3 so neighbours (60 deg apart) no longer touch
-def _ring(a_): return (2.4 + DR * math.cos(a_), 3.4 + DR * math.sin(a_), a_ + pi, "sit")
-A = {n: Act(*_ring(math.radians(d))) for n, d in (("Dot", 90), ("Pops", 30), ("WilliamGim", -30), ("JackGim", -90), ("EmmaGim", -150), ("Mama", 150))}
-_DIN = {"Dot": 90, "Pops": 30, "WilliamGim": -30, "JackGim": -90, "EmmaGim": -150, "Mama": 150}
-def _ots(n, ang, r, z, t0, t1, l0=40, l1=43):
-    """temp-ep5 1224 r3: one line of action. Kids sit on the south half, the family on the north half; every camera stays EAST of the
-    kids-family axis (x > 2.4), so the family always reads screen-right and the kids screen-left. Camera on bearing ang (deg) from the table."""
-    a_ = math.radians(_DIN[n]); hx, hy = 2.4 + DR * math.cos(a_), 3.4 + DR * math.sin(a_); b_ = math.radians(ang)
-    p0 = (2.4 + (r + 0.25) * math.cos(b_), 3.4 + (r + 0.25) * math.sin(b_), z + 0.05); p1 = (2.4 + r * math.cos(b_), 3.4 + r * math.sin(b_), z)
-    return dict(keys=[(t0 + 0.03, p0, (hx, hy, 0.42), l0), (t1, p1, (hx, hy, 0.42), l1)])
+# temp-ep5 1224 r4: two facing rows (Nightshade): family on the north side facing south, kids on the south side facing north, 1.15 m apart.
+# Line of action = the N-S axis between the rows; every camera stays EAST of the table, so the family always looks screen-left and the kids screen-right.
+_DP = {"Mama": (1.25, 4.7), "Dot": (2.4, 4.7), "Pops": (3.55, 4.7), "EmmaGim": (1.25, 2.1), "JackGim": (2.4, 2.1), "WilliamGim": (3.55, 2.1)}
+A = {n: Act(x_, y_, (So if y_ > 3.4 else N), "sit", z=(0.03 if n in ("JackGim", "WilliamGim") else 0.0)) for n, (x_, y_) in _DP.items()}   # these two sit on the 3 cm rug
+def _ots(n, p0, p1, t0, t1, l0=40, l1=43):
+    hx, hy = _DP[n]; return dict(keys=[(t0 + 0.03, p0, (hx, hy, 0.42), l0), (t1, p1, (hx, hy, 0.42), l1)])
 A["Pops"].tilt(0.8, 0.15).tilt(2.2, 0.0).tilt(19.4, 0.12).tilt(21.0, 0.0); A["Mama"].tilt(5.8, -0.1, 0.06).tilt(7.4, 0.0); A["Dot"].tilt(10.4, 0.18).tilt(13.0, 0.06)
 A["JackGim"].pose(14.2, "sad").tilt(14.4, 0.12).tilt(16.0, 0.0).pose(19.8, "sit"); A["EmmaGim"].tilt(16.0, 0.1, -0.06).tilt(17.6, 0.0)
 A["Dot"].look(8, 10.2, 0.5, -0.2); alive(A, 24, 33)
@@ -472,10 +468,10 @@ def _din_light():
 cover("dinner", 24, "HOME", "dusk", A, [(1.0, "POPS", "Eat. Heroes run on energy, and energy runs on soup."), (6.0, "MAMA", "When I was champion, I never left without a hot meal."),
       (10.6, "DOT", "Will you come back? After you go home?"), (14.4, "JACK", "Dot..."), (16.2, "EMMA", "We will visit. Somehow."), (19.6, "POPS", "The door is always open. That is how doors should be.")],
       wide=-0.5, ch=0.85, after=_din_light,
-      plan=[(0, "K", dict(keys=[(0, (6.3, 2.3, 2.15), (2.2, 3.5, 0.35), 26), (5.8, (5.9, 2.6, 1.95), (2.2, 3.5, 0.35), 28)])),   # establishing from the east
-            (5.8, "K", _ots("Mama", -40, 2.6, 1.3, 5.8, 10.4)), (10.4, "K", _ots("Dot", -62, 2.55, 1.28, 10.4, 14.2)),        # family singles over the kids' shoulders (from the south-east)
-            (14.2, "K", _ots("JackGim", 52, 2.6, 1.3, 14.2, 16.0)), (16.0, "K", _ots("EmmaGim", 24, 2.7, 1.3, 16.0, 19.4)),   # kid singles over Pops' shoulder (from the north-east)
-            (19.4, "K", dict(keys=[(19.43, (6.1, 2.5, 2.0), (2.3, 3.45, 0.4), 30), (24, (5.6, 2.75, 1.85), (2.3, 3.45, 0.4), 34)]))])   # back to the wide, slow push: one table, one family
+      plan=[(0, "K", dict(keys=[(0, (6.5, 3.4, 2.1), (2.2, 3.4, 0.35), 26), (5.8, (6.05, 3.4, 1.9), (2.2, 3.4, 0.35), 28)])),   # r4: master straight down the middle, from the east
+            (5.8, "K", _ots("Mama", (4.1, 0.85, 1.35), (3.9, 1.0, 1.3), 5.8, 10.4)), (10.4, "K", _ots("Dot", (4.5, 1.25, 1.33), (4.3, 1.4, 1.28), 10.4, 14.2)),   # family singles from the south-east
+            (14.2, "K", _ots("JackGim", (4.6, 5.45, 1.35), (4.4, 5.3, 1.3), 14.2, 16.0)), (16.0, "K", _ots("EmmaGim", (4.5, 5.4, 1.35), (4.3, 5.2, 1.3), 16.0, 19.4)),   # kid singles from the north-east
+            (19.4, "K", dict(keys=[(19.43, (6.3, 3.4, 2.0), (2.3, 3.4, 0.4), 30), (24, (5.75, 3.4, 1.85), (2.3, 3.4, 0.4), 34)]))])   # back to the master, slow push
 # 24. Dot's gift
 A = {"Dot": Act(5.4, 4.0, W_).go(0.4, 3, 3.6, 3.0, "walk").face(3.2, W_), "JackGim": Act(2.6, 3.0, E)}
 A["Dot"].hop(12.8, 0.2); A["JackGim"].hop(14, 0.15)
