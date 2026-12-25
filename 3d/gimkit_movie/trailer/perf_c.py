@@ -62,11 +62,11 @@ def act_T10_booth(T):
 HIT11 = 0.62
 def act_T11_shakes(T):
     return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)),
-            "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4))}
+            "EmmaGim": Act(5.84, 0.34, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4))}
 
 
 # ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
-PAD_B = (-1.2, 2.6); TO, LAND = 1.10, 1.62                       # take-off and touch-down (shot seconds)
+PAD_B = (-1.2, 2.6); TO, LAND = 1.20, 1.72                       # take-off and touch-down (shot seconds)
 def jack_leap(D, t, k):
     if 0.80 <= t < TO:                                           # plant: the last stride brakes into a deep crouch, weight forward
         u = ease((t - 0.80) / (TO - 0.80)); D["sq"] += 0.03 * u; D["dz"] -= 0.07 * u; D["fwd"] += 0.12 * u; D["acc_p"] += 0.2 * u
@@ -79,7 +79,7 @@ def jack_leap(D, t, k):
         D["side"] += 0.05 * spring(t, LAND + 0.1, 1.0, 7, 4)
         for i, ft in enumerate(D["feet"]): ft.update(out=0.06 + 0.03 * math.exp(-v * 5), yaw=0.35)
     if 0.7 <= t < LAND + 0.7: D["sq"] = max(-0.10, min(0.15, D["sq"]))   # the stock hop squash stacks with the crouch: keep the volume readable
-    if t >= 1.95: D["expr"] = "happy"
+    if t >= 2.0: D["expr"] = "happy"
 
 
 def arrive_brake(t1, amt=1.0):
@@ -96,7 +96,7 @@ def act_T12_arena(T):
          .go(0.05, 0.92, -2.08, 1.0, "run", warp=jack_dash)
          .fly(0.92, TO, -1.98, 1.16, 0.0)
          .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.62, LAND - TO)
-         .look(2.0, T, -0.9, 0.05).do(jack_leap))
+         .look(2.08, T, -0.9, 0.05).do(jack_leap))
     Em = (Act(0.35, -2.0, N + 0.35, "stand").calm(0.3).look(0.0, 0.3, -0.3)
           .go(0.32, 2.12, 0.15, 1.85, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(2.12, 0.9)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
     Wi = (Act(-4.15, 0.05, N - 0.7, "stand").calm(0.3)
