@@ -316,64 +316,74 @@ def dscene(name, secs, A, lines, keys, after):
 # 17. the climb starts (Emberwall: the first five ledges; the Virus speaks from the fog)
 A = {"JackGim": Act(DPF[0][0], 0, E, z=DPF[0][1]), "Dagon": Act(DPF[0][0] - 1.3, 0.35, E, "fly", z=DPF[0][1] + 1.3)}
 J = A["JackGim"]
-J.look(1.0, 2.6, 0, -0.45).look(2.8, 4.2, 0, 0.35)              # looks down at the pit, then up the wall: "Rising lava. Sure."
+J.look(1.0, 2.6, 0, -0.45).tilt(1.1, 0.12).tilt(2.6, -0.1).look(2.8, 4.4, 0, 0.4).tilt(4.5, 0.0)   # leans over to look down at the pit, rocks back to look up the wall
 djump(J, 5.0, *DPF[1]); djump(J, 6.9, *DPF[2]); djump(J, 8.6, *DPF[3]); djump(J, 10.2, *DPF[4], h=0.9, d=0.75, dbl=True)
-J.pose(12.4, "startle").face(12.75, So + 0.5).look(13.0, 14.3, -0.5, 0.15).look(14.5, 15.9, 0.55, 0.25).face(15.6, So).pose(16.6, "angry").pose(19.2, "stand").face(21.8, E)
+J.pose(12.4, "startle").hop(12.42, 0.08, 0.25).tilt(12.5, -0.16).face(12.75, So + 0.5).look(13.0, 14.3, -0.5, 0.15).tilt(13.6, 0.0)
+J.look(14.5, 15.9, 0.55, 0.25).face(15.6, So).tilt(16.3, 0.1, 0.05)                                   # searches the fog, then squares up to it
+J.go(16.4, 16.85, DPF[4][0] + 0.18, -0.12, "walk").pose(16.6, "angry").tilt(17.6, 0.0).look(18.0, 19.0, 0.3, -0.2).pose(19.2, "stand").face(21.8, E)
 djump(J, 23.4, *DPF[5])
 D = A["Dagon"]                                                  # Dagon trails him up the wall with its own timing, never in his silhouette
 for t, k in ((5.3, 1), (7.3, 2), (9.0, 3), (10.8, 4)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25 + 0.15 * (k % 2))
-D.face(12.6, 0.4).face(15.6, -0.3).go(23.8, 24.8, DPF[5][0] - 1.3, 0.35, "fly", z=DPF[5][1] + 1.2)
+D.face(12.6, 0.4).go(13.2, 14.6, DPF[4][0] - 1.0, 0.5, "fly", z=DPF[4][1] + 0.9).face(15.6, -0.3).pose(16.7, "scared").go(17.0, 18.2, DPF[4][0] - 1.3, 0.45, "fly", z=DPF[4][1] + 1.15).pose(19.5, "fly")
+D.go(23.8, 24.8, DPF[5][0] - 1.3, 0.35, "fly", z=DPF[5][1] + 1.2)
 def a():
     dlife(17, END(), 0.0, 0.35); energy_tag(A, "JackGim", [(0, 12), (5.0, 11), (6.9, 10), (8.6, 9), (10.2, 7), (23.4, 6)], END())
     fogpix("DLD", (DPF[4][0], 2.2, DPF[4][1] + 1.0), 12.2, 22.0, 14, 0.9, 7)
-    dfocus([(0, 4.6, 10, None), (4.63, 11.4, 7.5, None), (11.43, 19.0, 3.9, 2.8), (19.03, 26, 6, None)])
+    dfocus([(0, 4.6, 6, None), (4.63, 11.4, 7.5, None), (11.43, 19.0, 3.6, 2.8), (19.03, 26, 6, None)])
 X0, Z0 = DPF[0]; X4, Z4 = DPF[4]; X5, Z5 = DPF[5]
 dscene("lava_climb", 26, A, [(1.0, "JACK", "Rising lava. Sure. Why not."), (6.6, "JACK", "One platform. Two. Easy."), (12.4, "VIRUS", "Alone at last."),
        (17.0, "JACK", "Go away."), (20.6, "VIRUS", "You are the only one who is not afraid of me. You let me in.")],
-       cut([(0, (4.6, -10.5, -1.0), (4.6, 0, 2.6), 24), (4.6, (4.4, -9.8, -0.8), (4.4, 0, 2.7), 24), None,
-            (4.63, (1.6, -7.6, 1.7), (1.4, 0, 1.0), 35), (11.4, (8.2, -7.6, 4.7), (8.8, 0, 4.0), 35), None,
-            (11.43, (X4 - 1.5, -3.7, Z4 + 0.85), (X4, 0, Z4 + 0.55), 50), (19.0, (X4 - 1.3, -3.25, Z4 + 0.8), (X4, 0, Z4 + 0.55), 52), None,
-            (19.03, (X4 + 0.3, -4.6, Z4 + 3.6), (X4 + 0.3, 0.6, Z4 - 2.4), 26), (26, (X5 - 0.2, -4.8, Z5 + 3.4), (X5 - 0.2, 0.6, Z5 - 2.4), 26)]), a)
+       cut([(0, (X0 + 0.3, -5.2, 0.75), (X0 + 0.3, 0, 0.75), 32), (2.6, (X0 + 0.5, -5.6, 0.55), (X0 + 0.5, 0, 0.6), 32),      # on him; follows his look up and cranes up the wall
+            (4.6, (X0 + 1.6, -7.4, 1.6), (X0 + 1.8, 0, 1.6), 30), None,
+            (4.63, (1.8, -7.4, 1.4), (1.8, 0, 1.25), 35), (11.4, (8.4, -7.4, 4.2), (8.4, 0, 4.05), 35), None,
+            (11.43, (X4 - 1.3, -3.9, Z4 + 0.7), (X4 - 0.1, 0, Z4 + 0.5), 45), (19.0, (X4 - 1.1, -3.45, Z4 + 0.66), (X4 - 0.05, 0, Z4 + 0.5), 47), None,
+            (19.03, (X4 + 0.4, -4.4, Z4 + 2.9), (X4 + 0.4, 0.4, Z4 - 0.4), 26), (26, (X5 - 0.1, -4.6, Z5 + 2.8), (X5 - 0.1, 0.4, Z5 - 0.4), 26)]), a)
 
 # 18. the slip: a short jump, he hangs on the lip, drops, Dagon dives under him and lifts him onto the ledge
 X6, Z6 = DPF[6]
 A = {"JackGim": Act(X5, 0, E, z=Z5), "Dagon": Act(X5 - 1.3, 0.35, E, "fly", z=Z5 + 1.2)}
 J = A["JackGim"]; D = A["Dagon"]
-J.fly(0.6, 1.15, X6 - 1.2, 0, Z6 - 0.55).hop(0.6, 0.45, 0.55).pose(1.15, "scared").tilt(1.15, 0.5)      # too short: chest hits the lip, he clings
-J.tilt(1.7, 0.35, 0.15).tilt(2.2, 0.45, -0.15).tilt(2.7, 0.4, 0.12)                                       # scrabbling, weight swinging
+J.fly(0.6, 1.05, X6 - 1.2, 0, Z6 - 0.55).hop(0.6, 0.4, 0.45).pose(1.05, "scared").tilt(1.05, 0.5)      # too short: chest hits the lip, he clings
+J.tilt(1.6, 0.32, 0.18).tilt(2.1, 0.48, -0.16).tilt(2.6, 0.36, 0.14).tilt(2.95, 0.5, -0.05)              # scrabbling, weight swinging
 J.fly(3.15, 3.85, X6 - 1.25, 0, Z6 - 2.35).tilt(3.2, -0.3, 0.3)                                         # loses the grip and drops
-J.fly(3.85, 4.15, X6 - 1.25, 0, Z6 - 2.45).fly(4.15, 5.3, X6 - 1.25, 0, Z6 + 0.35).fly(5.3, 6.1, X6, 0, Z6).tilt(4.3, 0.0).pose(6.2, "stand").face(6.6, W_)   # carried up and set down
+J.fly(3.85, 4.15, X6 - 1.25, 0, Z6 - 2.45).fly(4.15, 5.3, X6 - 1.25, 0, Z6 + 0.35).fly(5.3, 6.1, X6 - 0.1, 0, Z6).tilt(4.3, 0.0).pose(6.2, "stand")   # carried up and set down
+J.face(6.9, W_ + 0.55).tilt(6.4, -0.12).tilt(7.2, 0.0)                                                    # settles, breath, turns to the dragon
 D.go(1.2, 2.4, X6 - 2.4, 0.4, "fly", z=Z6 + 0.9).go(3.2, 3.9, X6 - 1.25, 0.05, "fly", z=Z6 - 3.0)       # dives under him
-D.go(4.15, 5.3, X6 - 1.25, 0.05, "fly", z=Z6 - 0.2).go(5.3, 6.1, X6 - 0.3, 0.05, "fly", z=Z6 + 0.1).go(6.2, 7.2, X6 - 1.35, 0.3, "fly", z=Z6 + 0.45).face(7.3, E)
-J.look(8.4, 12.2, 0, -0.1).pose(12.4, "sad").pose(15.0, "stand").hop(16.6, 0.18, 0.35)                  # small, grateful bounce on "Thanks, buddy"
+D.go(4.15, 5.3, X6 - 1.25, 0.05, "fly", z=Z6 - 0.2).go(5.3, 6.1, X6 - 0.35, 0.05, "fly", z=Z6 + 0.1).go(6.2, 7.2, X6 - 1.25, -0.15, "fly", z=Z6 + 0.35).face(7.3, E - 0.3)
+D.go(9.6, 10.8, X6 - 1.15, -0.2, "fly", z=Z6 + 0.5).pose(12.0, "happy").go(12.6, 13.8, X6 - 1.2, -0.25, "fly", z=Z6 + 0.3).pose(14.6, "fly").go(15.0, 16.2, X6 - 1.05, -0.2, "fly", z=Z6 + 0.42)
+J.look(8.4, 10.4, 0.1, 0.15).tilt(9.0, 0.08).pose(10.6, "sad").tilt(10.8, 0.16).look(11.0, 12.4, 0.4, -0.3)   # "Even after all that": head drops, shame
+J.tilt(12.6, 0.05).look(12.8, 15.6, 0, 0.1).pose(14.6, "happy").tilt(15.6, -0.06).hop(16.6, 0.18, 0.35)     # lifts, small grateful bounce on "Thanks, buddy"
 D.look(12.5, 15.5, 0, 0.2).hop(16.9, 0.12, 0.3)
 def a():
     dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
-    dfocus([(0, 3.1, 6.5, None), (3.13, 6.6, 4.5, None), (6.63, 12.4, 3.9, 3.2), (12.43, 16.2, 3.0, 2.8), (16.23, 20, 7, None)])
+    dfocus([(0, 6.6, 5.2, None), (6.63, 12.4, 3.9, 3.2), (12.43, 16.2, 3.0, 2.8), (16.23, 20, 7, None)])
 dscene("lava_slip", 20, A, [(1.4, "JACK", "Whoa! Whoa!"), (4.0, "JACK", "Dagon!"), (8.6, "JACK", "You came. Even after all that."), (12.6, "JACK", "Pets pick you. Not the other way round."),
        (16.4, "JACK", "Thanks, buddy.")],
-       cut([(0, (X6 - 1.6, -6.6, Z6 - 0.2), (X6 - 1.0, 0, Z6 - 0.3), 40), (3.1, (X6 - 1.4, -6.4, Z6 - 0.5), (X6 - 0.9, 0, Z6 - 0.8), 40), None,
-            (3.13, (X6 - 0.9, -5.2, Z6 - 3.6), (X6 - 0.9, 0, Z6 - 1.9), 30), (6.6, (X6 - 0.6, -5.0, Z6 - 2.9), (X6 - 0.6, 0, Z6 + 0.2), 30), None,
-            (6.63, (X6 - 1.9, -3.7, Z6 + 1.1), (X6 - 0.65, 0.15, Z6 + 0.5), 45), (12.4, (X6 - 1.8, -3.4, Z6 + 1.05), (X6 - 0.65, 0.15, Z6 + 0.5), 46), None,
-            (12.43, (X6 + 1.5, -3.7, Z6 + 1.1), (X6 - 0.8, 0.3, Z6 + 0.7), 42), (16.2, (X6 + 1.4, -3.5, Z6 + 1.1), (X6 - 0.8, 0.3, Z6 + 0.7), 43), None,
-            (16.23, (X6 - 0.2, -6.0, Z6 + 0.8), (X6 + 0.6, 0, Z6 + 1.0), 32), (20, (X6 + 0.8, -9.0, Z6 + 2.2), (X6 + 2.2, 0, Z6 + 1.6), 30)]), a)
+       cut([(0, (X6 - 1.9, -5.0, Z6 + 0.1), (X6 - 1.9, 0, Z6 + 0.0), 40), (2.9, (X6 - 1.4, -4.8, Z6 - 0.2), (X6 - 1.4, 0, Z6 - 0.3), 40),   # one medium side-on take: jump, cling, drop, catch, lift
+            (4.1, (X6 - 1.3, -5.2, Z6 - 1.6), (X6 - 1.3, 0, Z6 - 1.6), 36), (6.6, (X6 - 0.7, -5.0, Z6 + 0.2), (X6 - 0.7, 0, Z6 + 0.3), 38), None,
+            (6.63, (X6 + 0.5, -3.9, Z6 + 0.95), (X6 - 0.65, 0.0, Z6 + 0.62), 38), (12.4, (X6 + 0.4, -3.6, Z6 + 0.92), (X6 - 0.65, 0.0, Z6 + 0.62), 39), None,
+            (12.43, (X6 - 1.9, -3.0, Z6 + 0.8), (X6 - 0.2, 0, Z6 + 0.52), 45), (16.2, (X6 - 1.8, -2.8, Z6 + 0.78), (X6 - 0.2, 0, Z6 + 0.52), 46), None,
+            (16.23, (X6 - 0.4, -5.2, Z6 + 0.9), (X6 - 0.4, 0, Z6 + 0.7), 34), (20, (X6 + 0.4, -8.0, Z6 + 1.8), (X6 + 0.4, 0, Z6 + 1.4), 30)]), a)
 
-# 19. the top of summit 1: two jumps and a double jump onto the landing, the checkpoint lights, and nobody to tell
+# 19. the top of summit 1: two jumps and a double jump onto the landing, the checkpoint lights, and nobody to tell (Dagon rests a ledge below, unseen by him)
 X7, Z7 = DPF[7]; X8, Z8 = DPF[8]; X9, Z9 = DPF[9]
 A = {"JackGim": Act(X6, 0, E, z=Z6), "Dagon": Act(X6 - 1.35, 0.3, E, "fly", z=Z6 + 0.45)}
 J = A["JackGim"]; D = A["Dagon"]
 J.face(0.3, E); djump(J, 1.0, X7, Z7); djump(J, 2.6, X8, Z8); djump(J, 4.3, X9 - 0.6, Z9, h=1.0, d=0.8, dbl=True)
-J.go(5.6, 6.4, X9, -0.1, "walk").face(6.6, So + 0.35).look(7.0, 12.6, -0.9, -0.45).pose(12.8, "sad").look(13.0, 18, 0, -0.3)
+J.go(5.6, 6.3, X9 - 0.1, -0.1, "walk").pose(6.3, "cheer").pose(6.9, "stand").tilt(6.4, -0.1).tilt(7.0, 0.0)   # a half-second of triumph ...
+J.face(7.3, W_ - 0.35).look(7.6, 11.8, 0, -0.55).tilt(7.8, 0.14)                                            # ... then turns and looks back down the drop
+J.face(12.0, So + 0.3).tilt(12.2, 0.0).pose(12.8, "sad").look(13.0, 15.2, -0.2, -0.3).tilt(14.0, 0.1, -0.04).look(15.6, 18, 0.25, -0.15).tilt(16.4, 0.05, 0.04)
 for t, k in ((1.3, 7), (2.9, 8)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25)
-D.go(4.7, 6.6, X9 - 1.15, 0.25, "fly", z=Z9 + 0.02).pose(6.7, "sit").face(6.8, So + 0.6)
+D.go(4.4, 5.6, X8 + 0.1, 0.1, "fly", z=Z8 + 0.02).pose(5.7, "sit").face(5.8, So + 0.4).look(12.0, 18, 0.6, 0.5)   # perched on the ledge below, looking up at him
 def a():
     dlife(19, END(), 0.6, 0.8); energy_tag(A, "JackGim", [(0, 5), (1.0, 4), (2.6, 3), (4.3, 1)], END())
     glowk(DH["gate"], 0, 0.2); glowk(DH["gate"], 5.0, 0.2); glowk(DH["gate"], 5.25, 6.0); glowk(DH["gate"], 6.2, 2.5)
-    dfocus([(0, 5.6, 8, None), (5.63, 12.8, 3.8, 3.2), (12.83, 18, 12, None)])
+    dfocus([(0, 5.6, 8, None), (5.63, 7.3, 4.6, None), (7.33, 12.8, 3.9, 3.2), (12.83, 18, 12, None)])
 dscene("lava_top", 18, A, [(8.6, "JACK", "Lava Climb, clear. Nobody to tell."), (13.0, "JACK", "That is what I wanted, right? To do it alone.")],
-       cut([(0, (X6 + 0.6, -8.2, Z6 + 0.9), (X6 + 1.4, 0, Z6 + 0.8), 32), (5.6, (X9 - 1.6, -8.6, Z9 + 0.9), (X9 - 0.8, 0, Z9 + 0.7), 32), None,
-            (5.63, (X9 - 0.7, -4.3, Z9 + 0.55), (X9, 0, Z9 + 0.62), 45), (12.8, (X9 - 0.6, -3.75, Z9 + 0.6), (X9, 0, Z9 + 0.62), 47), None,
-            (12.83, (X9 - 3.0, -12.5, Z9 + 3.6), (X9 - 3.0, 0, Z9 - 1.6), 28), (18, (X9 - 3.4, -14.5, Z9 + 4.4), (X9 - 3.4, 0, Z9 - 1.8), 28)]), a)
+       cut([(0, (X6 + 1.0, -7.8, Z6 + 0.9), (X6 + 1.0, 0, Z6 + 0.8), 32), (5.6, (X9 - 1.2, -8.2, Z9 + 0.9), (X9 - 1.2, 0, Z9 + 0.8), 32), None,
+            (5.63, (X9 - 0.5, -4.6, Z9 + 0.75), (X9 - 0.2, 0, Z9 + 0.75), 40), (7.3, (X9 - 0.6, -4.4, Z9 + 0.78), (X9 - 0.25, 0, Z9 + 0.75), 40), None,
+            (7.33, (X9 - 2.5, -3.3, Z9 + 1.05), (X9 - 0.2, 0, Z9 + 0.55), 40), (12.8, (X9 - 2.3, -3.0, Z9 + 1.0), (X9 - 0.2, 0, Z9 + 0.55), 42), None,
+            (12.83, (X9 - 1.4, -9.0, Z9 + 1.2), (X9 - 1.4, 0, Z9 - 0.2), 30), (18, (X9 - 1.6, -12.5, Z9 + 1.6), (X9 - 1.6, 0, Z9 - 0.3), 30)]), a)
 # 20. Snow Scrap
 def snow_team(pose="stand"):
     A = stand({"WilliamGim": (91.2, 2.6, N), "EmmaGim": (89.2, 2.8, N), "Sprocket": (93, 2.8, N)}); A.update({"Finx": Act(88.0, 2.0, N, pose), "Axolotl": Act(91.9, 1.7, N, pose)}); return A
