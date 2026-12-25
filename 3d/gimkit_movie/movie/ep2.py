@@ -205,7 +205,7 @@ for i, (n, x0_) in enumerate((("JackGim", 6.2), ("WilliamGim", 4.85), ("EmmaGim"
 for i, n in enumerate(KG):                                       # each turns to face Sprocket as it arrives, on its own beat
     x_, y_ = GK_END[n]; A[n].face(4.9 + 0.25 * i, math.atan2(8.3 - y_, 6.6 - x_))
 A["WilliamGim"].look(6.9, 8.2, -0.25, 0.1).hop(7.0, 0.1); A["EmmaGim"].hop(11.9, 0.22).look(12.0, 13.4, 0.2, 0.08); A["JackGim"].look(9.4, 11.0, 0.5).hop(14.6, 0.12)
-for n, t0_, t1_, x_, y_ in (("EmmaGim", 15.75, 17.9, -1.5, 7.9), ("WilliamGim", 16.2, 18.7, 0.0, 6.5), ("JackGim", 16.6, 18.6, 1.5, 5.25)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
+for n, t0_, t1_, x_, y_ in (("EmmaGim", 15.75, 17.9, -1.5, 7.9), ("WilliamGim", 16.2, 18.7, 0.0, 6.5), ("JackGim", 16.6, 18.6, 2.9, 5.9)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
 for n in KG: A[n].face(18, N)
 A["JackGim"].look(19, 23, 1.4).pose(19.5, "peek"); A["EmmaGim"].look(19.5, 23, 1.2).pose(19.7, "peek"); A["WilliamGim"].look(20, 23, 1.6).pose(20, "peek")
 for sc_, lo_ in (((12.3, 11.1, 0.12), (0, 3, 9.1)), ((12.3, 0.15, 4.6), (0, -8.15, 4.5))):        # a ceiling and a south wall: no black void
@@ -219,7 +219,7 @@ def a():
     glowk(GT["clock_light"], 0, 0.3); glowk(GT["clock_light"], 4.0, 0.3); glowk(GT["clock_light"], 4.2, 8); glowk(GT["clock_light"], 24, 8); glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 18, 3); glowk(GT["door_glow"], 21, 9)
     at(GT["clock_hand"], "rotation_euler", 0, (0, 0, 0)); at(GT["clock_hand"], "rotation_euler", 24, (0, 2.5, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
 shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-0.8, 2.4, 1.5), (4.6, 6.2, 0.5), 28), None, (4.53, (5.55, 2.6, 1.55), (5.9, 7.6, 0.5), 32), (11.6, (5.7, 2.9, 1.5), (5.95, 7.65, 0.5), 32), None,
-                             (11.63, (7.4, 7.2, 0.8), (4.64, 6.03, 0.5), 24), (15.4, (7.35, 7.15, 0.79), (4.64, 6.03, 0.5), 24), None, (15.43, (5.2, 4.0, 1.0), (2.6, 8.0, 0.5), 28), (17.8, (4.6, 3.8, 1.0), (1.6, 8.3, 0.55), 28), None,
+                             (11.63, (7.4, 7.2, 0.8), (4.64, 6.03, 0.5), 24), (15.4, (7.35, 7.15, 0.79), (4.64, 6.03, 0.5), 24), None, (15.43, (6.8, 3.2, 1.2), (2.4, 7.6, 0.5), 28), (17.8, (6.3, 3.1, 1.2), (1.6, 8.0, 0.55), 28), None,
                              (17.83, (2.5, 3.0, 0.9), (0, 10.2, 1.2), 28), (24, (2.0, 4.0, 0.8), (0, 10.2, 1.2), 28)]), A, "backstage",
      [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), shot_light("GateKidRim", "GATE", (7.0, 9.2, 2.1), (4.7, 6.6, 0.5), 320, 1.5, (1.0, 0.85, 0.7)), dof([(0, 6, 0), (4.53, 5.3, 5.6), (11.63, 2.8, 0), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
 
@@ -273,7 +273,7 @@ for i, n in enumerate([n for n in ALLG[:26] if n != "MayorPip"]):
 # cameras all on the south side of the mayor-crowd line (no axis jump); the mayor is shot 3/4 from the south-west so the plaza bolt sits clear to his right, never growing out of his hat
 shot("mayor", 30, "TOWN", cut([(0, (-2.75, -2.75, 0.62), (-1.45, 0.15, 0.98), 30), (4.9, (-2.65, -2.6, 0.64), (-1.45, 0.15, 1.0), 30), None, (4.93, (-2.0, -2.6, 1.3), (-5.9, 0.4, 0.45), 26), (11.4, (-2.05, -2.5, 1.25), (-5.9, 0.4, 0.45), 26), None,
                               (11.43, (-2.55, -2.45, 0.76), (-1.5, 0.1, 0.95), 34), (19.2, (-2.45, -2.3, 0.76), (-1.5, 0.1, 0.95), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
-                              (26.03, (-3.05, -2.15, 0.55), (-4.55, -0.7, 0.52), 40), (30, (-3.0, -2.1, 0.55), (-4.55, -0.7, 0.52), 40)]), A, "dusk",
+                              (26.03, (-2.7, -1.3, 0.58), (-4.6, -0.6, 0.52), 40), (30, (-2.65, -1.28, 0.58), (-4.6, -0.6, 0.52), 40)]), A, "dusk",
      [(1, "MAYOR", "Citizens of Gimtopia! Your attention, please!"), (5, "MAYOR", "Tomorrow is a day off! The Bolt Festival begins at dawn!"), (12, "MAYOR", "There will be games! Which is odd, I know, but these ones are fun!"), (20, "SPROCKET", "Mayor Pip. He would rather throw a festival than fix a pothole."),
       (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), hide_for_shot(TW["bolt"]), shot_light("MayorKey", "TOWN", (-3.6, -3.4, 2.6), (MPX, 0, 0.9), 110, 2.0, (1.0, 0.88, 0.75)), shot_light("MayorRim", "TOWN", (1.2, 1.0, 2.0), (MPX, 0, 0.95), 140, 1.2, (1.0, 0.72, 0.45)),
                          shot_light("CrowdRim", "TOWN", (-10.5, 1.5, 3.2), (-5.0, 0, 0.5), 900, 4.0, (1.0, 0.68, 0.42)), dof([(0, 2.8, 4.0), (4.93, 5.0, 0), (11.43, 2.4, 2.8), (19.23, 2.6, 4.0), (26.03, 2.1, 2.8)], 30)))
@@ -323,7 +323,7 @@ def a():
 CH = ((5.2, 2.45, 1.45), (5.6, 5.3, 1.15), 28); CH2 = ((5.45, 2.7, 1.42), (5.6, 5.3, 1.15), 32)
 KW = ((6.75, 3.0, 1.1), (4.3, 1.0, 0.64), 42); KE = ((3.65, 3.0, 1.1), (6.1, 1.0, 0.64), 42)   # clean singles from the aisle: the near pair stays out of frame, no head blobs
 PO = ((3.9, 3.4, 1.05), (2.2, 2.4, 0.6), 32); SP = ((3.6, 2.2, 1.0), (3.1, 3.8, 0.95), 30)
-DSEQ = [(0, [(0, (7.6, 3.4, 1.3), (2.0, 0.8, 0.5), 26), (6.0, (7.9, 3.25, 1.25), (4.0, 1.2, 0.5), 26)]), (6.0, CH), (8.6, ((5.0, 4.0, 0.75), (4.2, 2.7, 0.45), 26)), (10.3, ((5.3, 1.3, 0.9), (5.45, 2.9, 0.6), 24)),
+DSEQ = [(0, [(0, (7.6, 3.4, 1.3), (2.0, 0.8, 0.5), 26), (6.0, (7.9, 3.25, 1.25), (4.0, 1.2, 0.5), 26)]), (6.0, CH), (8.6, ((5.0, 4.0, 0.75), (4.2, 2.7, 0.45), 26)), (10.3, ((5.3, 0.85, 1.2), (5.45, 2.9, 0.88), 24)),
                                   (13.0, KW), (16.5, KE), (20.0, CH2), (26.0, ((6.85, 2.75, 1.1), (4.3, 1.0, 0.55), 45)),
                                   (33.0, ((7.8, 3.3, 1.25), (3.0, 1.0, 0.5), 26)), (35.0, [(35.0, (3.7, 3.3, 0.8), (1.5, 0.9, 0.5), 30), (36.8, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 30), (43.7, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 32)]), (43.7, KE), (46.3, PO), (49.8, KE),
                                   (51.0, ((3.9, 3.5, 0.9), (2.3, 2.4, 0.5), 30)), (55.6, ((7.0, 1.6, 1.5), (4.2, 2.7, 0.4), 40)), (57.0, KE), (59.2, SP), (66.1, KE), (69.3, KW), (71.8, CH), (76.2, KE), (77.6, CH2)]
