@@ -36,8 +36,9 @@ def run_weight(lean=0.12, sq=0.05):
     def fn(D, t, k):
         if k["gait"] != "run": return
         g = k["gw"]; ph = k["ph"] % 0.5 * 2                      # 0 at each contact, twice per cycle
-        D["fwd"] += lean * g; D["sq"] += sq * g * math.exp(-ph * 6.0) - 0.025 * g * math.sin(pi * ph)
-        D["acc_p"] -= 0.15 * g
+        D["fwd"] += lean * g; D["sq"] += sq * g * math.exp(-ph * 6.0) - 0.06 * g * math.sin(pi * ph)   # squash on contact, stretch in the air
+        D["dz"] += 0.07 * g * math.sin(pi * ph) ** 1.5                                                 # a real push-off bounce
+        D["twist"] += 0.06 * g * math.sin(2 * pi * k["ph"]); D["acc_p"] -= 0.15 * g
     return fn
 
 
@@ -52,13 +53,14 @@ def chain(*fns):
 def act_T07_backstage(T):
     # Jack: a tentative step, the legs nearly go, he catches it, stops and looks all the way up at the shelves.
     jack = (Act(0.05, 8.15, N + 0.08, "stand").go(0.25, 1.35, 0.1, 8.75, "sneak").calm(0.4)
-            .look(1.25, T, 0.15, 0.75).tilt(1.3, -0.16).tilt(2.05, -0.1, 0.04).do(wobble([(0.55, 0.16, 0.06), (1.35, -0.10, -0.12)])))
+            .face(1.4, N + 1.1).look(1.25, T, -0.5, 0.75).tilt(1.3, -0.16).tilt(2.05, -0.1, 0.04).do(wobble([(0.55, 0.16, 0.06), (1.35, -0.10, -0.12)])))
     # William: startles at his own new feet (a little hop), looks down, then shuffles in closer to Jack, glancing back at us.
-    will = (Act(-1.25, 7.95, N - 0.25, "stand").hop(0.22, 0.07, 0.2).look(0.0, 0.8, 0.0, -0.6)
-            .go(0.95, 1.85, -0.85, 8.3, "sneak").face(1.7, E - 0.75).look(1.75, T, -0.5, 0.05).calm(0.5)
+    will = (Act(-1.25, 7.95, N - 0.25, "stand").look(0.0, 0.8, 0.0, -0.6)
+            .do(lambda D, t, k: D.__setitem__("sq", D["sq"] + 0.16 * bump(t, 0.12, 0.5, 0.06, 0.25)))
+            .go(0.95, 1.75, -0.85, 8.3, "sneak").face(1.8, So + 0.9).look(1.75, T, -0.4, 0.05).calm(0.5)
             .do(wobble([(0.55, -0.12, 0.08), (1.95, 0.08, -0.05)])))
     # Emma: the steadiest. She looks up to the right first, then turns her body toward the boys and closes the gap.
-    emma = (Act(1.3, 8.05, N + 0.15, "stand").look(0.1, 1.0, -0.6, 0.55).face(0.9, N + 0.9)
+    emma = (Act(1.3, 8.05, N + 0.15, "stand").look(0.1, 1.0, -0.6, 0.55)
             .go(1.15, 2.0, 0.98, 8.42, "sneak").look(1.9, T, 0.5, 0.25).calm(0.6)
             .do(wobble([(0.3, 0.07, 0.0), (2.0, -0.07, -0.06)])))
     return {"JackGim": jack, "WilliamGim": will, "EmmaGim": emma}
@@ -70,24 +72,25 @@ def act_T07_backstage(T):
 # start time and business; nobody shares a step.
 def act_T08_clock_out(T):
     a = {}
-    # mid band: Chef Byte strolls home, Dot skips beside him and looks up at him.
-    a["ChefByte"] = Act(2.9, -1.55, W + 0.25).go(0.0, T, 1.05, -0.95, "walk").calm(0.6)
-    a["Dot"] = (Act(3.2, -0.95, W + 0.3).go(0.0, T, 1.35, -0.25, "walk").hop(0.55, 0.12, 0.3).hop(1.35, 0.1, 0.28)
-                .look(0.2, 1.3, -0.5, 0.25))
+    # hero pair, left third: Chef Byte strolls toward the street exit, Dot skips a step behind him, on the far side, and looks up
+    # at him (paths ~0.7 m apart, clear of the fountain rim and of Pip).
+    a["ChefByte"] = Act(-2.25, 2.73, -0.85).go(0.0, T, -1.15, 1.48, "walk").calm(0.6).look(1.2, 2.0, 0.5, 0.0)
+    a["Dot"] = (Act(-2.0, 3.35, -0.85).go(0.1, T, -0.9, 2.1, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
+                .look(0.2, 1.3, 0.6, 0.25))
     # Mayor Pip by the day board, seeing people off: two little bows (squash dips) and a turn toward Sprocket.
-    a["MayorPip"] = (Act(-1.65, 3.55, So + 0.55, "happy").look(0.3, 1.4, 0.45, 0.0).face(1.3, So - 0.1).look(1.5, T, -0.3, 0.0)
+    a["MayorPip"] = (Act(-2.7, 4.1, So - 0.4, "happy").look(0.3, 1.4, -0.3, 0.0).face(1.3, So + 0.3).look(1.5, T, 0.3, 0.0)
                      .do(lambda D, t, k: D.__setitem__("sq", D["sq"] + 0.07 * bump(t, 0.5, 1.0, 0.12, 0.3) + 0.06 * bump(t, 1.75, 2.25, 0.12, 0.3))))
     # Sprocket clocks off late: a stretch (tall), then sets off past the board.
-    a["Sprocket"] = (Act(-0.55, 2.55, W + 0.5, "stand").go(0.75, T, -1.75, 3.35, "walk")
+    a["Sprocket"] = (Act(-0.45, 2.75, E + 0.1, "stand").go(0.75, T, 0.75, 2.95, "walk")
                      .do(lambda D, t, k: D.__setitem__("sq", D["sq"] - 0.14 * bump(t, 0.0, 0.7, 0.2, 0.3))))
     # back band, along the far side of the street, both directions, different speeds.
     a["Mama"] = Act(1.6, 2.05, E + 0.2).go(0.0, T, 3.9, 2.6, "walk")
     a["Pops"] = Act(1.05, 2.55, E + 0.2).go(0.25, T, 3.1, 3.0, "walk").look(0.6, 1.6, -0.5, 0.0)
-    a["Coinz"] = Act(6.8, 3.6, W).go(0.0, T, 4.0, 3.75, "walk")
-    a["Astro"] = Act(-3.2, 4.4, E).go(0.0, T, -0.9, 4.35, "walk")
+    a["Coinz"] = Act(3.6, 3.7, E).go(0.0, T, 6.1, 3.55, "walk")
+    a["Astro"] = Act(-3.8, 5.4, E).go(0.0, T, -2.2, 5.5, "walk")
     a["Pumpkin"] = Act(8.5, 2.2, W + 0.1).go(0.4, T, 6.6, 2.0, "walk")
-    a["Towngim1"] = Act(-3.0, 2.3, N + 0.5, "stand").look(0.0, 0.8, -0.6, 0.1).go(0.6, T, -4.3, 3.5, "walk")
-    a["Towngim5"] = Act(4.9, 0.95, W - 0.3).go(0.15, T, 3.0, 1.25, "walk")
+    a["Towngim1"] = Act(-0.6, 4.4, E - 0.2, "stand").look(0.0, 0.8, 0.6, 0.1).go(0.6, T, 1.0, 4.15, "walk")
+    a["Towngim5"] = Act(2.6, 1.55, E - 0.1).go(0.15, T, 4.8, 1.3, "walk")
     a["Towngim9"] = Act(9.5, 0.6, E).go(0.0, T, 11.6, 0.9, "walk")
     return a
 
@@ -115,7 +118,7 @@ def act_T09_chase(T):
         D["acc_p"] += damp(t, 1.0, 0.5, 9.0, 3.0)
     def wroute(t):
         u = max(0.0, min(1.0, t / T)); x = 1.0 - 4.7 * (u - 0.06 * math.sin(pi * u))
-        q = max(0.0, min(1.0, (-0.6 - x) / 2.6)); return Vector((x, -2.98 + 1.78 * q * q * (3 - 2 * q), 0.0))
+        q = max(0.0, min(1.0, (-0.9 - x) / 1.5)); return Vector((x, -2.98 + 1.78 * q * q * (3 - 2 * q), 0.0))
     will = bend(Act(1.0, -2.98, W).go(0, T, -3.7, -1.2, "run").hop(1.05, 0.1, 0.22).do(chain(run_weight(0.14, 0.06), trip)), T, wroute)
     # bystanders: Chef Byte, down the street, jumps back as they burst past; Pops spins his head after them; Mama, far back, looks.
     chef = (Act(2.3, -4.2, N - 0.3, "stand").hop(0.12, 0.2, 0.32).pose(0.05, "startle").face(0.5, W - 0.5)
@@ -178,7 +181,9 @@ def fx_T07_backstage(c, T):
     # the "LOADING DOCK" sign and the shelf work lights read as glowing panels; give the cool sign a real spill and lift the
     # three kids with a soft warm pool so their silhouettes separate from the floor.
     _shot_light(c, "BACK", T, "AREA", (0.1, 9.6, 1.6), 18, (1.0, 0.86, 0.66), 2.5, tgt=(0.0, 8.2, 0.3), name="PracB_KidPool")
-    _shot_light(c, "BACK", T, "AREA", (0.0, 5.0, 0.9), 6, (0.55, 0.65, 1.0), 2.0, tgt=(0.0, 8.3, 0.4), name="PracB_BackRim")
+    _shot_light(c, "BACK", T, "AREA", (0.0, 5.0, 0.9), 6, (0.55, 0.65, 1.0), 2.0, tgt=(0.0, 8.3, 0.4), name="PracB_Front")
+    _shot_light(c, "BACK", T, "SPOT", (-0.9, 10.6, 1.4), 220, (0.75, 0.85, 1.0), 0.3, tgt=(-0.9, 8.2, 0.35), name="PracB_RimWill")
+    _shot_light(c, "BACK", T, "SPOT", (0.6, 10.8, 1.5), 160, (1.0, 0.85, 0.7), 0.3, tgt=(0.4, 8.5, 0.35), name="PracB_RimPair")
 
 
 def fx_T08_clock_out(c, T):
@@ -188,12 +193,15 @@ def fx_T08_clock_out(c, T):
 
 def fx_T09_chase(c, T):
     _blur(c); _town_practicals(c, "PLAZA", T, [(6, -2.9), (2, 2.9), (-6, 2.9), (-10, -2.9), (10, 2.9)])
-    # framing fix: the lamp post at (-2, -2.9) crossed the frame as the camera flew back past it. It goes for this shot only:
+    # framing fix: the lamp post at (-2, -2.9) crossed the frame as the camera flew back past it, and kerb bushes sat in Emma's
+    # lane and over the lens. They go for this shot only:
     # every part of it (pole, foot, globe, cap, its light) is scaled to nothing at the first frame and back after the last.
     f0, f1 = c.ST.fr(0), c.ST.fr(T)
     for o in c.new:                                          # set parts sit under roots at the set origin: location is set-local
         p = o.location
-        if not (abs(p.x + 2.0) < 0.3 and abs(p.y + 2.75) < 0.35 and o.type in ("MESH", "LIGHT")): continue
+        lamp = abs(p.x + 2.0) < 0.3 and abs(p.y + 2.75) < 0.35 and o.type in ("MESH", "LIGHT")
+        shrub = o.name.startswith("Bush") and -7.0 < p.x < 3.5 and p.y < -2.5      # kerb bushes in the runners' lane / over the lens
+        if not (lamp or shrub): continue
         s0 = o.scale.copy()
         for f, s in ((f0 - 1, s0), (f0, (0.0, 0.0, 0.0)), (f1, (0.0, 0.0, 0.0)), (f1 + 1, s0)):
             o.scale = s; o.keyframe_insert("scale", frame=f)
