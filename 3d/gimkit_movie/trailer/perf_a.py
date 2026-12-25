@@ -74,10 +74,10 @@ def act_T02_lab_door(T):
         r = env(t, 0.35, T + 1, 0.55, 0.3, shaped=True); add(P, "Chest", 0, 0.1 * r, 0); add(P, "Spine", -0.05 * r, 0, -0.04 * r)
         fl = spring(t, 3.25, 1.0, 10, 5); add(P, "Spine", 0.03 * fl, 0, 0); add(P, "Head", 0.06 * fl, 0, 0)
     J.do(keypad).look(0.2, 2.9, 0.3, 0.25).look(3.2, T, -0.9, 0.1)
-    Em = Act(23.72, 2.74, 0.35, "stand").look(0.0, 1.6, 0.3).look(1.8, T, -1.0, 0.0).calm(0.5)
-    Wl = Act(25.75, 2.4, W - 0.25, "stand").look(0.3, 1.0, 0.2).look(1.25, 2.4, 1.1, 0.05).look(2.55, T, 0.2).calm(0.4)
+    Em = Act(23.4, 2.78, 0.35, "stand").look(0.0, 1.5, 0.3).look(1.55, 3.1, -1.0, 0.05).look(3.3, T, 0.35, 0.1).calm(1.0)
+    Wl = Act(25.75, 2.4, W - 0.25, "stand").look(0.2, 0.9, 0.2).look(1.4, 2.9, 1.3, 0.05).look(3.1, T, 0.15).calm(0.7)
     def check(P, t, k):                                           # a quick shoulder check: the chest twists with the head, weight shifts
-        e = bell(t, 1.2, 2.7); add(P, "Chest", 0, 0.25 * e, 0); add(P, "Spine", 0, 0.12 * e, 0); k["root"]["dx"] += 0.02 * e
+        e = env(t, 1.35, 3.0, 0.45, 0.5, shaped=True); d = bell(t, 1.2, 1.5); add(P, "Chest", 0, 0.4 * e, 0); add(P, "Spine", 0.04 * d, 0.2 * e, 0); P["lift"] -= 0.02 * d; k["root"]["dx"] += 0.03 * e
     Wl.do(check)
     return {"Jack": J, "Emma": Em, "William": Wl}
 
@@ -100,7 +100,11 @@ def kp_path(t):
     u = smooth((t - 2.15) / 0.7); p = prev.lerp(rest, u); p.y -= 0.06 * math.sin(pi * u); return p
 
 
-def fx_T02_lab_door(c, T): blur(c); finger_ik(c, T, kp_path, Vector((-0.12, 0.35, 0.1)), "T02", "L", ((24.55, 3.15, 0.2), 0.0))
+def fx_T02_lab_door(c, T):
+    blur(c)
+    rig_light(c, "POINT", (24.85, 3.45, 1.36), None, 6, (1.0, 0.2, 0.15), 0.05, name="A_KeypadGlow")              # the keypad LED lights his face
+    rig_light(c, "AREA", (22.6, 1.2, 2.4), (24.6, 3.0, 1.1), 18, (0.45, 0.6, 1.0), 1.2, name="A_MoonKey")         # cool key on the three faces
+    finger_ik(c, T, kp_path, Vector((-0.12, 0.35, 0.1)), "T02", "L", ((24.55, 3.15, 0.2), 0.0))
 
 
 # ================================================================== T03_button_face: fear, temptation, decision
@@ -118,12 +122,14 @@ def act_T03_button_face(T):
     J.look(1.12, T + 0.5, -0.5, -0.3)                             # the head follows the eyes to the button: temptation
     J.eyes(1.52, 1.66, 0.7, 0.0)                                  # one last glance at the screen
     J.blink(0.12).blink(0.93).blink(1.74)
-    J.expr(0.0, FEAR, 1.0, 0.05).expr(1.15, TEMPT, 1.0, 0.45).expr(1.8, DECIDE, 1.0, 0.28)
+    J.expr(0.0, FEAR, 1.0, 0.05).expr(1.15, TEMPT, 1.0, 0.45).expr(1.8, DECIDE, 1.0, 0.28).expr(2.1, dict(DECIDE, squint_L=0.55, squint_R=0.5), 1.0, 0.3)
     def breathe(P, t, k):                                          # held breath, a swallow, then the in-breath of the decision
         sw = bell(t, 0.35, 0.6); add(P, "Head", -0.04 * sw, 0, 0); add(P, "Neck", 0.03 * sw, 0, 0)
         ib = env(t, 1.85, T + 1, 0.35, 0.2, shaped=True); add(P, "Chest", 0.05 * ib, 0, 0); add(P, "Head", -0.07 * ib, 0, 0); P["lift"] += 0.008 * ib
         tr = 0.006 * math.sin(t * 31) * env(t, 0, 1.8, 0.2, 0.3); add(P, "Head", tr, 0, 0.6 * tr)  # a small tremor while scared
-        add(P, "Spine", -0.04 * env(t, 1.1, T + 1, 0.6, 0.2), 0, 0)  # leaning toward the button
+        li = env(t, 1.1, T + 1, 0.6, 0.2, shaped=True); add(P, "Spine", -0.1 * li, 0, 0); add(P, "Head", 0, 0, -0.06 * bell(t, 1.1, 2.1))  # leaning in, a tilt of the head
+        tl = bell(t, 0.0, 1.1); add(P, "Head", 0, 0.03 * tl, 0.05 * tl)                                    # fear: head tucks and tilts away
+        br = math.sin(t * 2.6) * env(t, 2.0, T + 1, 0.2, 0.1); add(P, "Chest", 0.02 * br, 0, 0); P["lift"] += 0.004 * br
     J.do(breathe)
     return {"Jack": J}
 
@@ -131,8 +137,8 @@ def act_T03_button_face(T):
 def lab_lights(c, T):
     """EEVEE: real lights for the console screen, the LINK button and the old monitors."""
     H = c.H; f0 = c.f0
-    rig_light(c, "AREA", (4.80, 3.68, 1.02), (4.93, 3.25, 1.18), 3.0, (0.25, 0.95, 0.85), 0.42, name="A_ScreenFill", shadow=False)
-    rig_light(c, "AREA", (5.05, 3.75, 0.82), (4.95, 3.22, 1.15), 1.5, (0.15, 0.75, 1.0), 0.6, name="A_ScreenBounce", shadow=False)
+    rig_light(c, "AREA", (4.80, 3.68, 1.02), (4.93, 3.25, 1.18), 3.2, (0.25, 0.95, 0.85), 0.3, name="A_ScreenFill", shadow=True)
+    rig_light(c, "AREA", (5.05, 3.75, 0.82), (4.95, 3.22, 1.15), 0.4, (0.15, 0.75, 1.0), 0.6, name="A_ScreenBounce", shadow=False)
     b = rig_light(c, "POINT", (5.32, 3.62, 1.08), None, 1.2, (1.0, 0.22, 0.15), 0.06, name="A_ButtonGlow")
     for m in H.get("monitors", []):
         p = m.parent.location; rz = m.parent.rotation_euler.z; fwd = Vector((math.sin(rz), -math.cos(rz), 0))
@@ -144,7 +150,7 @@ def fx_T03_button_face(c, T): blur(c); lab_lights(c, T)
 
 
 # ================================================================== T04_press: the finger comes in, hovers, presses; the button goes down
-JX, JY = 5.04, 3.37                                               # Jack stands closer to the console for the reach
+JX, JY = 4.98, 3.37                                               # Jack stands closer to the console for the reach
 BTN = Vector((5.32, 3.75, 0.93))                                  # console plate centre; the button sits at local (0.32, 0, 0.085)
 CA, SA = math.cos(0.35), math.sin(0.35)
 NRM = Vector((0, -SA, CA))                                        # console plate normal
@@ -161,19 +167,19 @@ def tip_path(t):
     if t < 0.95:
         u = smooth((t - 0.2) / 0.75); p = start.lerp(hover, u); p.z += 0.05 * math.sin(pi * u); return p
     if t < 1.45:                                                  # hover: a doubtful pull back and a tremor
-        back = bell(t, 1.0, 1.42); tr = 0.0025 * math.sin(t * 37) + 0.0018 * math.sin(t * 23 + 1)
-        return hover + NRM * (0.025 * back + tr) + Vector((0, -0.012 * back, 0)) + NRM * 0.004 * spring(t, 0.95, 1, 10, 6)
+        back = bell(t, 1.0, 1.42); tr = 0.004 * math.sin(t * 37) + 0.003 * math.sin(t * 23 + 1)
+        return hover + NRM * (0.035 * back + tr) + Vector((0, -0.012 * back, 0)) + NRM * 0.004 * spring(t, 0.95, 1, 10, 6)
     if t < 1.58:                                                  # anticipation: a little lift
         u = smooth((t - 1.45) / 0.13); return hover + NRM * 0.018 * u
     if t < 1.68:                                                  # the press: fast
-        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.022); return a.lerp(b, u)
-    return btn_top(0.022) + NRM * (0.002 * spring(t, 1.68, 1, 22, 9))   # held down, a tiny bounce of the push
+        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.03); return a.lerp(b, u)
+    return btn_top(0.03) + NRM * (0.004 * max(0.0, spring(t, 1.68, 1, 18, 7)))   # bottoms out, a small rebound, stays down   # held down, a tiny bounce of the push
 
 
 def act_T04_press(T):
     J = Act(JX, JY, N, "stand").calm(0.2)
     def lean(P, t, k):                                             # the body leans in behind the arm, the free hand rests on the console edge
-        r = env(t, 0.1, T + 1, 0.8, 0.2, shaped=True); add(P, "Spine", -0.3 * r, 0, 0); add(P, "Chest", -0.08 * r, 0.12 * r, 0); add(P, "Head", -0.06 * r, 0.12 * r, 0.05 * r)
+        r = env(t, 0.1, T + 1, 0.8, 0.2, shaped=True); add(P, "Spine", -0.3 * r, 0, 0); add(P, "Chest", -0.08 * r, 0.12 * r, 0); add(P, "Head", -0.04 * r, 0.3 * r, 0.12 * r); k["root"]["dx"] -= 0.04 * r
         add(P, "UpperArm_R", -0.35 * r, 1.0 * r, 0); add(P, "UpperArm_L", 0.45 * r, 0, 0.1 * r); add(P, "ForeArm_L", 0, -0.7 * r, 0)
         add(P, "Hand_R", -0.35, 0, 0)                              # wrist bent so the finger points down at the button
         pr = bell(t, 1.55, 2.0); add(P, "Spine", -0.05 * pr, 0, 0)  # the weight goes into the push
@@ -237,11 +243,13 @@ def finger_ik(c, T, path, AIM, tag, side="R", pole=None):
 
 def fx_T04_press(c, T):
     blur(c); lab_lights(c, T)
+    sc = emis_input(c.H["console_screen"]); sc.default_value = 1.0; sc.keyframe_insert("default_value", frame=c.f0 - 1)
+    sc.default_value = 0.4; sc.keyframe_insert("default_value", frame=c.f0)                      # the screen down ~1.5 stops for the insert
     S = c.S; H = c.H; R = set_root(c); jack = c.HUM["Jack"]["root"]; f0 = c.f0; f1 = f0 + int(round(T * FPS)) - 1
     # the button: rest, then pushed down 22 mm as the finger arrives; its light flares
     btn = H["button"]; ei = emis_input(btn); z0 = btn.location.z
     for f in range(f0, f1 + 1):
-        t = (f - f0) / FPS; tip = tip_path(t); d = max(0.0, min(0.022, (btn_top() - tip).dot(NRM)))
+        t = (f - f0) / FPS; tip = tip_path(t); d = max(0.0, min(0.03, (btn_top() - tip).dot(NRM)))
         btn.location.z = z0 - d; btn.keyframe_insert("location", index=2, frame=f)
         ei.default_value = 0.55 + 0.6 * smooth((t - 1.66) / 0.2) if t > 1.66 else 0.55; ei.keyframe_insert("default_value", frame=f)
     gl = bpy.data.objects.get("A_ButtonGlow")
@@ -267,12 +275,15 @@ def recoil(t0, amt, shield, side_lean, look_away=0.0):
 
 
 def act_T05_ring_wakes(T):
-    J = Act(5.0, 3.12, N, "stand").calm(0.3).do(recoil(0.97, 1.0, 1.0, 0.03))
-    Wl = Act(4.0, 2.95, N - 0.2, "stand").calm(0.3).do(recoil(1.16, 1.25, 0.0, -0.08, 0.35))
-    Em = Act(6.0, 2.9, N + 0.2, "stand").calm(0.3).do(recoil(1.05, 0.7, 0.6, 0.06))
+    J = Act(5.0, 3.12, N, "stand").calm(0.8).do(recoil(0.97, 1.0, 1.0, 0.03))
+    Wl = Act(4.0, 2.95, N - 0.2, "stand").calm(0.9).do(recoil(1.03, 1.25, 0.0, -0.08, 0.35))
+    Em = Act(6.0, 2.9, N + 0.2, "stand").calm(0.8).do(recoil(1.24, 0.8, 1.0, 0.12, -0.3))
     def will_step(P, t, k):                                         # William takes half a step back; the foot lifts, the root moves with it
-        u = smooth((t - 1.3) / 0.3); k["root"]["dy"] -= 0.12 * u; add(P, "Thigh_L", 0.45 * bell(t, 1.3, 1.6), 0, 0); add(P, "Shin_L", -0.6 * bell(t, 1.3, 1.6), 0, 0)
+        u = smooth((t - 1.17) / 0.3); k["root"]["dy"] -= 0.12 * u; add(P, "Thigh_L", 0.45 * bell(t, 1.17, 1.47), 0, 0); add(P, "Shin_L", -0.6 * bell(t, 1.17, 1.47), 0, 0)
+        li = bell(t, 0.0, 1.05); add(P, "Spine", -0.08 * li, 0, 0); add(P, "Head", 0.06 * li, 0, 0)        # leaning in to look, before it fires
     Wl.do(will_step)
+    def jlean(P, t, k): li = bell(t, 0.1, 1.0); add(P, "Spine", -0.06 * li, 0, 0); add(P, "Head", 0.05 * li, 0, 0); add(P, "Spine", 0, 0, 0.03 * math.sin(t * 1.7) * env(t, 1.6, T + 1, 0.4, 0.1))
+    J.do(jlean)
     def drift(P, t, k):                                             # late in the shot the first tug: Emma, being nearest the edge of the glow
         e = env(t, 1.85, T + 1, 0.5, 0.2); add(P, "Spine", -0.1 * e, 0, 0); add(P, "Head", -0.05 * e, 0, 0)
     Em.do(drift)
@@ -292,7 +303,7 @@ def pulled(t0, strength, lift, flail_ph):
         add(P, "UpperArm_L", -0.9 * g + 0.25 * fl, 0, 0.3 * g); add(P, "UpperArm_R", -0.9 * g - 0.25 * fl, 0, -0.3 * g)    # arms dragged behind
         add(P, "ForeArm_L", 0, -0.3 * g, 0); add(P, "ForeArm_R", 0, 0.3 * g, 0)
         for sd, o in (("L", 0), ("R", 1.7)): add(P, "Thigh_" + sd, -0.25 * g + 0.2 * math.sin(t * 8 + o + flail_ph) * g, 0, 0); add(P, "Shin_" + sd, -0.5 * g, 0, 0)
-        u = smooth((t - t0 - 0.2) / 1.4); k["root"]["dy"] += 0.55 * strength * u * u; k["root"]["dz"] += lift * u * u
+        u = smooth((t - t0 - 0.2) / 1.4); k["root"]["dy"] += 0.4 * strength * u * u; k["root"]["dz"] += lift * u * u
     return fn
 
 
@@ -304,7 +315,7 @@ def act_T06_faces(T):
     J = Act(5.0, 2.75, N, "stand").calm(0.25).look(0.0, T, 0.0, 0.3).expr(0, AWE, 1.0, 0.05).expr(1.25, TERROR, 1.0, 0.25).blink(0.4)
     J.do(recoil(-1.0, 0.6, 0.0, 0.0)).do(pulled(1.55, 0.8, 0.10, 0.0))
     Wl = Act(4.15, 2.35, N - 0.15, "stand").calm(0.25).look(0.0, 0.8, -0.15, 0.25).look(0.7, T, 0.2, 0.35).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
-    Wl.do(recoil(-1.0, 0.9, 0.5, -0.05)).do(pulled(1.85, 0.55, 0.04, 2.0))
+    Wl.do(recoil(-1.0, 0.9, 0.0, -0.05)).do(pulled(1.85, 0.55, 0.04, 2.0))
     Em = Act(5.85, 2.3, N + 0.15, "stand").calm(0.25).look(0.0, T, 0.1, 0.32).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
     Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(1.3, 1.0, 0.16, 4.0))
     return {"Jack": J, "William": Wl, "Emma": Em}
@@ -337,7 +348,7 @@ def ring_lights(c, T, keys_portal, keys_ring, keys_light):
         if nm in gm.inputs: gm.inputs[nm].default_value = (0.08, 0.75, 1.0, 1)
     rg = c.ring_lt if getattr(c, "ring_lt", None) else None
     if rg is None:
-        rg = c.ring_lt = [rig_light(c, "AREA", (5.0, 5.45, 1.55), (5.0, 2.6, 1.1), 0, (0.15, 0.7, 1.0), 2.2, name="A_PortalFace"),
+        rg = c.ring_lt = [rig_light(c, "SPOT", (5.0, 5.2, 1.5), (5.0, 2.5, 1.15), 0, (0.15, 0.7, 1.0), 0.6, 32, name="A_PortalFace"),
                           rig_light(c, "POINT", (5.0, 5.75, 1.55), None, 0, (0.2, 0.8, 1.0), 1.1, name="A_RingGlow"),
                           rig_light(c, "SPOT", (5.0, 6.8, 2.2), (5.0, 2.8, 0.9), 0, (0.3, 0.85, 1.0), 0.3, 50, name="A_RingRim")]
     for t, e in keys_light:
@@ -349,4 +360,10 @@ def fx_T05_ring_wakes(c, T):
 
 
 def fx_T06_faces(c, T):
-    blur(c); ring_lights(c, T, [(0, 1.15), (T, 1.4)], [(0, 3.5), (T, 4.5)], [(0, 60), (1.2, 70), (T, 110)])
+    blur(c); f0 = c.f0; f1 = f0 + int(round(T * FPS)) - 1
+    for o in c.new:                                               # the set's broad portal and fill lights down, so the spot shapes the faces
+        b = o.name.split(".")[0]
+        if b in ("PortalKey", "Fill") and o.type == "LIGHT":
+            if b == "Fill": o.data.energy = 14; o.data.keyframe_insert("energy", frame=f0 - 1)      # T05 keeps the set's value
+            for f, e in ((f0, 0.25), (f1, 0.25)): o.data.energy = e * (150 if b == "PortalKey" else 14); o.data.keyframe_insert("energy", frame=f)
+    ring_lights(c, T, [(0, 1.15), (T, 1.4)], [(0, 3.5), (T, 4.5)], [(0, 160), (1.2, 175), (T, 260)])
