@@ -75,6 +75,10 @@ def _king_skin():
     L_(em.outputs[0], b.inputs["Emission Strength"])
     return wv_.outputs[0]
 KING_WIPE = _king_skin()
+SK_MOUTH = next(o for o in GIM["SlimeKing"]["body"].children if o.name.startswith("SlimeKing_smile"))
+def king_smile(t0, t1):
+    at(SK_MOUTH, "scale", t0, (1, 1, 1)); at(SK_MOUTH, "location", t0, tuple(SK_MOUTH.location))
+    at(SK_MOUTH, "scale", t1, (1, 1, -1)); at(SK_MOUTH, "location", t1, (SK_MOUTH.location.x, SK_MOUTH.location.y, SK_MOUTH.location.z - 0.1))
 def king_wipe(t0, t1):
     """The King turns green from the crown down between shot times t0 and t1 (held purple before, green after, for the whole film)."""
     KING_WIPE.default_value = 1.4; KING_WIPE.keyframe_insert("default_value", frame=ST.fr(t0))
@@ -155,8 +159,8 @@ def king_mood(t_clean=None, clean=False):
         if t_clean is not None: s_.keyframe_insert("default_value", frame=ST.fr(t_clean)); s_.default_value = GRN; s_.keyframe_insert("default_value", frame=ST.fr(t_clean + 1.5))
     for br in SK_BROWS:
         if "rx0" not in br: br["rx0"] = br.rotation_euler.x
-        r0 = br["rx0"]; keyv(br, "rotation_euler", ST.f0, (-0.3 * r0 if clean else r0, 0, 0))
-        if t_clean is not None: keyv(br, "rotation_euler", ST.fr(t_clean), (r0, 0, 0)); keyv(br, "rotation_euler", ST.fr(t_clean + 1.5), (-0.3 * r0, 0, 0))
+        r0 = br["rx0"]; keyv(br, "rotation_euler", ST.f0, (0.0 if clean else r0, 0, 0))
+        if t_clean is not None: keyv(br, "rotation_euler", ST.fr(t_clean), (r0, 0, 0)); keyv(br, "rotation_euler", ST.fr(t_clean + 1.5), (0.0, 0, 0))
 
 ISL = {"JackGim": (1.4, 9.5, So - 0.3), "EmmaGim": (0.5, 8.4, So + 0.5), "WilliamGim": (2.5, 8.8, So - 0.6)}                 # resting places on the mud island
 ISLP = {"Finx": (-0.2, 7.2, So), "Dagon": (0.9, 7.2, So), "Axolotl": (3.0, 7.7, So)}
@@ -350,7 +354,7 @@ def _rise():
     o = g3.prim("sphere", (1.9, 1.6, 1.6), (0, 15.0, -0.6), m, SETS["BRIDGE"][0], segs=24); o.data.materials[0] = m; o.visible_shadow = False
     for t_, d_, zz in ((0.0, 0.0, -1.6), (0.3, 1.0, -1.2), (3.2, 1.2, -0.3), (5.2, 0.45, 0.1), (7.0, 0.0, 0.3), (13.9, 0.0, 0.3)):
         k_.inputs[1].default_value = d_; k_.inputs[1].keyframe_insert("default_value", frame=ST.fr(t_)); at(o, "location", t_, (0, 15.0, zz))
-    appear(o, 0.3, 5.2)                                        # the plume is there only while he surfaces   # slow surfacing, surge, overshoot, settle
+    appear(o, 0.0, 0.0); o.hide_render = True                  # plume reads as glass in renders: off until the volume bug is solved   # slow surfacing, surge, overshoot, settle
 for n, t, back in (("JackGim", 3.7, 0.35), ("WilliamGim", 4.05, 0.25), ("EmmaGim", 4.45, 0.4)):            # each flinches on their own beat and gives ground
     x0 = A[n].path[0][1].x; A[n].pose(t, "scared").fly(t, t + 0.5, x0 + (0.1 if x0 > 0 else -0.1), 3.4 - back, 0)
 A["Finx"].pose(3.3, "scared").fly(3.3, 3.7, -2.35, 2.8, 0); A["Axolotl"].pose(4.8, "scared"); A["Dagon"].fly(4.0, 4.5, 0, 1.9, 1.15)
@@ -358,7 +362,7 @@ def a(): bridge(); fogpix("BRIDGE", (0, 15, 0.6), 0, 999, 18, 1.2, leave_at=1.0)
 scene("king_rises", 14, "BRIDGE", "night", A, [(9.6, "SLIME", "WHO CROSSES THE KING'S BRIDGE?")],
       keys=K(14, (0, (2.4, 1.0, 1.3), (0, 15, -0.1), 35, (2.2, 1.35, 1.25), (0, 15, 0.1)),
              (5.0, (-0.4, 11.4, -0.1), (0, 15, 0.8), 28),
-             (9.3, (-2.5, 11.3, 0.85), (0, 15, 0.75), 32, (-2.6, 11.0, 0.85), (0, 15, 0.75))), after=a)
+             (9.3, (0.15, 11.6, 0.75), (0, 15, 0.9), 30, (0.15, 11.2, 0.72), (0, 15, 0.9))), after=a)
 
 # =================================================================== CHAPTER 14: THE KING'S BRIDGE
 def king_base(t_clean=None):
@@ -473,14 +477,14 @@ A["WilliamGim"].face(16.0, N + 0.3).pose(16.9, "happy").look(17.8, 19.4, 0.35, 0
 A["SlimeKing"].pose(0, "scared").pose(12, "stand")
 def a():
     king_base(9.0); sk = GIM["SlimeKing"]["root"]; at(sk, "scale", 0, (0.75, 0.75, 0.75)); at(sk, "scale", 14, (0.75, 0.75, 0.75)); at(sk, "scale", 18, (1, 1, 1))
-    at(CROWN, "location", 0, (0.6, 3.0, -0.6)); at(CROWN, "rotation_euler", 0, (1.2, 0.3, 0)); halo("BRIDGE", (0.35, 5.3, 0.35), 6, 11, (0.5, 1.0, 0.8), 0.12)
-    king_wipe(9.0, 14.2)                                       # purple -> green from the crown down, in one unbroken push-in
+    at(CROWN, "location", 0, (0.6, 3.0, -0.6)); at(CROWN, "rotation_euler", 0, (1.2, 0.3, 0)); halo("BRIDGE", (0.35, 5.3, 0.35), 6, 14.2, (0.5, 1.0, 0.8), 0.12)
+    king_wipe(9.0, 14.2); king_smile(14.6, 15.4)               # relief: the frown turns to a smile as the green reaches his chin                                       # purple -> green from the crown down, in one unbroken push-in
 scene("heal", 20, "BRIDGE", "night", A, [(1.0, "WILLIAM", "Go on, little doctor."), (7.6, "EMMA", "It is working. His eyes!"), (12.0, "SLIME", "Oh. Oh my. Oh, my head."),
       (15.6, "JACK", "He is green again!")],
       keys=K(20, (0, (3.7, 4.6, 0.5), (2.2, 3.3, 0.3), 40, (3.7, 4.6, 0.5), (1.0, 4.9, 0.3)),
              (5.6, (2.6, 3.4, 0.6), (0.5, 5.8, 0.7), 40),
              (7.4, (-2.6, 5.4, 0.9), (-1.2, 3.6, 0.6), 50),
-             (8.9, (0.6, 2.5, 1.7), (0, 6.4, 1.0), 30, (0.5, 3.3, 1.15), (0, 6.4, 0.6)),   # over the kids' heads (between Jack and William) into the King: one unbroken take
+             (8.9, (0.95, 2.6, 1.6), (0.15, 6.0, 0.8), 28, (0.9, 3.35, 1.05), (0.2, 5.9, 0.5)),   # over the kids' heads (between Jack and William) into the King: one unbroken take
              (16.0, (-2.9, 5.6, 1.0), (0, 3.6, 0.6), 35)), after=a)
 # 24. the apology
 A = face_off(6.4); A["SlimeKing"].hop(16.6, 0.2); A["Finx"] = Act(-1.7, 4.8, N).go(14, 16, -1.4, 5.4, "walk"); A["Axolotl"] = Act(1.0, 4.9, N + 0.5, "sit")
