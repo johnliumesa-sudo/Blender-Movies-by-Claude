@@ -54,7 +54,7 @@ def act_T10_booth(T):
     return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)),
             "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
             "JackGim": Act(4.30, 1.05, 0.25, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)),
-            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.75, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18)).do(clamp_fwd(0.08))}
+            "WilliamGim": Act(6.22, 1.08, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
 
 
 # ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
@@ -72,19 +72,22 @@ def jack_leap(D, t, k):
         u = ease((t - 0.80) / (TO - 0.80)); D["sq"] += 0.03 * u; D["dz"] -= 0.07 * u; D["fwd"] += 0.12 * u; D["acc_p"] += 0.2 * u
     if TO <= t < LAND:                                           # air: stretch on the way up, tuck, feet reach for the pad
         u = (t - TO) / (LAND - TO); D["sq"] += -0.10 * (1 - u) + 0.04 * u; D["fwd"] += 0.22 * (1 - u) - 0.08 * u; D["acc_p"] += -0.35 * (1 - u) + 0.1 * u
-        for i, ft in enumerate(D["feet"]): ft.update(fwd=(-0.05 + 0.10 * u) * (1 + 0.15 * i), out=0.05, lift=0.07 * (1 - u) + 0.01, pitch=0.5 * (1 - u) - 0.25 * u, yaw=0.2)
+        for i, ft in enumerate(D["feet"]): ft.update(fwd=(-0.05 + 0.10 * u) * (1 + 0.15 * i), out=0.05, lift=0.13 * math.sin(pi * min(1.0, u * 1.25)) + 0.01, pitch=0.5 * (1 - u) - 0.25 * u, yaw=0.2)
     if t >= LAND:                                                # landing: heavy squash, body tips forward over the feet, rings down
         v = t - LAND; D["sq"] += 0.06 * math.exp(-v * 3.5) * math.cos(v * 7) - 0.24 * (v < 0.6) * 0
         D["dz"] -= 0.06 * math.exp(-v * 3.2); D["fwd"] += 0.22 * math.exp(-v * 3.0) * math.cos(v * 5.0); D["acc_p"] += 0.45 * spring(t, LAND + 0.04, 1.0, 10, 4.5)
         D["side"] += 0.05 * spring(t, LAND + 0.1, 1.0, 7, 4)
         for i, ft in enumerate(D["feet"]): ft.update(out=0.06 + 0.03 * math.exp(-v * 5), yaw=0.35)
-    if 0.7 <= t < LAND + 0.7: D["sq"] = max(-0.10, min(0.15, D["sq"]))   # the stock hop squash stacks with the crouch: keep the volume readable
+    if 0.7 <= t < LAND + 0.7: D["sq"] = max(-0.10, min(0.15 if t < LAND else 0.24, D["sq"]))   # the stock hop squash stacks with the crouch: keep the volume readable
     if t >= 2.0: D["expr"] = "happy"
 
 
-def clamp_fwd(m):
-    """Limit how far the body tips forward (keeps a visor or face off the table)."""
-    def fn(D, t, k): D["fwd"] = min(D["fwd"], m)
+def clamp_fwd(m, side=None):
+    """Limit how far the body tips forward (keeps a visor or face off the table); side also limits the sideways rock,
+    which reads as a tip toward the table on an actor seen in profile."""
+    def fn(D, t, k):
+        D["fwd"] = min(D["fwd"], m)
+        if side is not None: D["side"] = max(-side, min(side, D["side"])); D["acc_p"] = max(-0.12, min(0.06, D["acc_p"]))   # hair/glasses sway too
     return fn
 
 
@@ -106,7 +109,7 @@ def act_T12_arena(T):
     Em = (Act(0.35, -2.0, N + 0.35, "stand").calm(0.3).look(0.0, 0.3, -0.3)
           .go(0.32, 2.12, 0.15, 1.85, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(2.12, 0.9)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
     Wi = (Act(-5.3, -0.2, N - 0.75, "stand").calm(0.3)
-          .go(0.45, 2.26, -3.0, 2.05, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 1.0)))
+          .go(0.45, 2.26, -2.4, 2.25, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 1.0)))
     return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
             "QuizmasterQ": Act(1.35, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
             "Astro": Act(3.6, 2.4, N + 0.3, "stand", z=0.24).calm(0.7).look(1.5, T, 0.55, 0.0).hop(1.92, 0.14, 0.3),
@@ -191,7 +194,8 @@ def _follow_cam(c, cam, f0, f1):
     cd = cam.data; cam.animation_data_clear(); cd.animation_data_clear(); cd.lens = 28; prev = None; aim = None
     for f in range(f0 - 12, f1 + 13):
         ff = max(f0, min(f1, f)); j = at(tau(ff)); j.z = 0.0
-        loc = j - D * 3.9 + R * 0.85 + Vector((0, 0, 0.62)); want = P[ff] + D * 1.2 + Vector((0, 0, 0.95))
+        loc = j - D * 3.6 + R * 0.75 + Vector((0, 0, 0.55)); t = (ff - f0) / 24.0
+        hold = P[f1] + Vector((0, 0, 0.85)); want = (P[ff] + D * 1.2 + Vector((0, 0, 0.85))).lerp(hold, life.ease((t - 0.6) / 0.6))
         aim = want if aim is None else aim.lerp(want, 0.35)
         cam.location = loc; q = (aim - loc).to_track_quat("-Z", "Y"); e = q.to_euler("XYZ", prev) if prev else q.to_euler("XYZ"); prev = e; cam.rotation_euler = e
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
