@@ -138,3 +138,67 @@ def rig(S, origin, f0, f1, key=900.0, fill=120.0, rim=400.0):
     for k, e in (("key", key), ("fill", fill), ("rim", rim)):
         ld = _RIG[k].data
         for f, v in ((f0 - 1, 0.0), (f0, e), (f1, e), (f1 + 1, 0.0)): ld.energy = v; ld.keyframe_insert("energy", frame=max(1, f))
+
+# ------------------------------------------------------------------ pass 2 (Nightshade, 24 Dec): bigger crowd reactions, key strikes, a looser point
+AMP = 1.3                                        # seated reactions push 30 % further from the rest pose so they read in a medium / wide
+_NOAMP = {"sit", "type", "sit_asleep", "sit_search"}
+_LEGS = ("Thigh_L", "Thigh_R", "Shin_L", "Shin_R", "Foot_L", "Foot_R")
+_pose1 = pose
+def pose2(name, t, ph=0.0, ty=1.0):
+    s = math.sin
+    if name == "type":                           # alternating, uneven key strikes: a quick drop onto the keys and a lift
+        p = _base_pose("type", t, ph, 0.0)
+        sL = max(0.0, s(t * 15.0)) ** 4; sR = max(0.0, s(t * 15.0 * 1.13 + 2.2)) ** 4; k = ty
+        p["ForeArm_L"] = (p["ForeArm_L"][0], p["ForeArm_L"][1] + 0.26 * (sL - 0.35) * k, 0); p["ForeArm_R"] = (p["ForeArm_R"][0], p["ForeArm_R"][1] - 0.26 * (sR - 0.35) * k, 0)
+        p["UpperArm_L"] = (p["UpperArm_L"][0] + 0.06 * sL * k, 0, p["UpperArm_L"][2]); p["UpperArm_R"] = (p["UpperArm_R"][0] + 0.06 * sR * k, 0, p["UpperArm_R"][2])
+        if "Hand_L" in p: p["Hand_L"] = (-0.25 * sL * k, 0, 0); p["Hand_R"] = (-0.25 * sR * k, 0, 0)
+        p["Head"] = (p["Head"][0] + 0.025 * (sL + sR) * k, 0, 0); return p
+    if name == "point":                          # elbow broken, shoulder and chest turn into it
+        p = _base_pose("stand", t); p["UpperArm_R"] = (0.25, 1.22, 0.18); p["ForeArm_R"] = (0, 0.38, 0); p["Chest"] = (0, 0.16, 0); p["Spine"] = (0, 0.05, 0); p["Head"] = (0.04, 0.08, 0)
+        p["UpperArm_L"] = (0.15, 0, -1.2); p["ForeArm_L"] = (0, -0.45, 0); return p
+    if name in ("sit_back", "sit_chin_free"):    # the shared sit_back bends the forearms straight up (a floating open hand): lean back, hands in the lap instead
+        p = _pose1("sit_arms_folded", t, ph, ty); p["Spine"] = (0.13, 0, 0); p["Head"] = (-0.02, 0, 0.04)
+    else: p = _pose1(name, t, ph, ty)
+    if name.startswith("sit_") and name not in _NOAMP:
+        r = _base_pose("sit", t)
+        for b, v in list(p.items()):
+            if b in _LEGS or b == "lift" or not isinstance(v, tuple) or b not in r: continue
+            p[b] = tuple(r[b][i] + (v[i] - r[b][i]) * AMP for i in range(3))
+    return p
+def install2():
+    install(); ga.pose = pose2
+
+def expo(S, f0, f1, v):
+    """scene exposure keyed only inside one shot (constant keys; 0 outside)"""
+    vs = S.view_settings
+    for f, x in ((f0 - 1, 0.0), (f0, v), (f1, v), (f1 + 1, 0.0)): vs.exposure = x; S.keyframe_insert('view_settings.exposure', frame=max(1, f))
+    for c in S.animation_data.action.fcurves:
+        if c.data_path == "view_settings.exposure":
+            for kp in c.keyframe_points: kp.interpolation = "CONSTANT"
+
+def portal_swirl(o, f0, f1):
+    """the portal disc: a blue / cyan spiral that turns, instead of a flat white glow (keeps the Principled node, so glowk still drives strength)"""
+    m = o.data.materials[0]
+    if not o.get("swirl"):
+        if not o.get("own"): m = m.copy(); o.data.materials[0] = m; o["own"] = 1
+        o["swirl"] = 1
+        nt = m.node_tree; N = nt.nodes; L = nt.links; b = N["Principled BSDF"]
+        tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sep.inputs[0])
+        ang = N.new("ShaderNodeMath"); ang.operation = "ARCTAN2"; L.new(sep.outputs[1], ang.inputs[0]); L.new(sep.outputs[0], ang.inputs[1])
+        ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; L.new(tc.outputs["Object"], ln.inputs[0])
+        tw = N.new("ShaderNodeMath"); tw.operation = "MULTIPLY_ADD"; L.new(ln.outputs["Value"], tw.inputs[0]); tw.inputs[1].default_value = 9.0; L.new(ang.outputs[0], tw.inputs[2])
+        ph = N.new("ShaderNodeMath"); ph.operation = "ADD"; ph.name = "swirl_phase"; L.new(tw.outputs[0], ph.inputs[0])
+        sn = N.new("ShaderNodeMath"); sn.operation = "SINE"; L.new(ph.outputs[0], sn.inputs[0])
+        nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 3.0; L.new(tc.outputs["Object"], nz.inputs["Vector"])
+        mx = N.new("ShaderNodeMath"); mx.operation = "MULTIPLY_ADD"; L.new(sn.outputs[0], mx.inputs[0]); mx.inputs[1].default_value = 0.35; L.new(nz.outputs["Fac"], mx.inputs[2])
+        rad = N.new("ShaderNodeMath"); rad.operation = "SUBTRACT"; L.new(mx.outputs[0], rad.inputs[0]); L.new(ln.outputs["Value"], rad.inputs[1])   # brighter, whiter core
+        cr = N.new("ShaderNodeValToRGB"); L.new(rad.outputs[0], cr.inputs[0]); e = cr.color_ramp.elements
+        e[0].position = 0.0; e[0].color = (0.02, 0.06, 0.45, 1); e[1].position = 0.75; e[1].color = (0.85, 1.0, 1.0, 1)
+        mid = e.new(0.4); mid.color = (0.05, 0.75, 1.0, 1)
+        L.new(cr.outputs["Color"], b.inputs["Base Color"]); L.new(cr.outputs["Color"], b.inputs["Emission Color"])
+    ph = m.node_tree.nodes["swirl_phase"].inputs[1]
+    for f in (f0, f1): ph.default_value = -0.35 * (f - 1); ph.keyframe_insert("default_value", frame=f)
+    fc = m.node_tree.animation_data.action.fcurves
+    for c in fc:
+        if "swirl_phase" in c.data_path:
+            for kp in c.keyframe_points: kp.interpolation = "LINEAR"

@@ -5,11 +5,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from mathutils import Vector
 OUT = sys.argv[1]; ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[2] == "--only" else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
-S = bpy.context.scene; S.render.fps = 24; S.render.resolution_x = 1920; S.render.resolution_y = 1080
+S = bpy.context.scene; S.render.fps = 24; S.render.resolution_x = 1920; S.render.resolution_y = 804      # 2.39:1 (Nightshade, 24 Dec); sensor fit horizontal below
 S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.view_settings.view_transform = "Standard"
 S.world = bpy.data.worlds.new("World"); S.world.use_nodes = True
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")); S.collection.objects.link(sun); sun.data.angle = 0.05
-cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collection.objects.link(cam); S.camera = cam; cam.data.clip_end = 600; cam.rotation_mode = "XYZ"
+cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera")); S.collection.objects.link(cam); S.camera = cam; cam.data.clip_end = 600; cam.rotation_mode = "XYZ"; cam.data.sensor_fit = "HORIZONTAL"
 import gk_assets as gk, gk_cast as gc, gk_sets as gs, gk_anim as ga
 from gk_anim import Act
 gs.init_mats(); pi = math.pi; N, E, W_, So = pi / 2, 0.0, pi, -pi / 2
@@ -20,7 +20,7 @@ SETS = {}
 for k, fn in (("EXT", gs.school_ext), ("HALL", gs.hallway), ("CLASS", gs.classroom), ("LAB", gs.lab), ("ARENA", gs.arena), ("TUNNEL", gs.tunnel), ("BACK", gs.backstage)):
     SETS[k] = fn(ORG[k]); print("set", k, flush=True)
 X, HL, CL, LB, AR, TU, BK = (SETS[k][1] for k in ("EXT", "HALL", "CLASS", "LAB", "ARENA", "TUNNEL", "BACK"))
-for i, s_ in enumerate(("SCIENCE REVIEW  -  LIVE", "", "Join code:  4 8 2 9", "Winner picks the Friday snack!", "")): CL["proj_text"][i].data.body = s_
+for i, s_ in enumerate(("THURSDAY  -  REVIEW GAME", "", "Join code:  4 8 2 9", "Winner picks the snack!", "")): CL["proj_text"][i].data.body = s_
 
 KIDS = ["Jack", "William", "Emma"]; STUD = ["Student%d" % i for i in range(1, 9)]
 HUM = gc.build_humans(KIDS + ["Tyler", "MsOrtiz"] + STUD); print("humans", flush=True)
@@ -74,7 +74,8 @@ def shot(name, secs, setk, cam, acts, look, lines=(), who=None, after=None, who_
 def cut(keys): return [k for k in keys if k]                  # None marks a hard cut (the keys either side are 0.03 s apart)
 
 # credits: text that rides in front of the lens
-def credit(lines, t0, t1, size=0.06, y=-0.19):
+def credit(lines, t0, t1, size=0.06, y=None):
+    if y is None: y = 0.048 * (len(lines) - 1) - 0.05      # block centred a little low, inside the 2.39 frame at every credit lens
     for i, (s_, k) in enumerate(lines):
         o = gs.text(s_, (0, y - i * size * 1.6, -1.2), size * k, cam, gc.mat((1, 1, 1), 0.5, emit=3.0), rot=(0, 0, 0), extrude=0.0)
         o.visible_shadow = False; sc = (1, 1, 1)
@@ -99,7 +100,7 @@ import gk_direct; gk_direct.KEEP |= {("class_start", 1), ("arrival", 1), ("hall_
 def a():
     hold(X["bus"], "location", (-14, -16.2, 0)); at(X["bus"], "location", 0, (-58, -16.2, 0)); at(X["bus"], "location", 7, (-50, -16.2, 0)); at(X["bus"], "location", 16, (-14, -16.2, 0))
     credit([("NIGHTSHADE ENTERTAINMENT", 1.0), ("presents", 0.7)], 2.5, 7.5)
-    credit([("GIMKIT: THE MOVIE", 2.0), ("", 1), ("a fan film  -  not affiliated with Gimkit", 0.55)], 10, 17, y=-0.13)
+    credit([("GIMKIT: THE MOVIE", 2.0), ("", 1), ("a fan film  -  not affiliated with Gimkit", 0.55)], 10, 17)
 shot("crane_school", 18, "EXT", [(0, (34, -62, 40), (0, 4, 5), 32), (10, (12, -34, 13), (0, 3, 5.5), 32), (18, (3, -18, 2.6), (0, 1, 5.2), 32)], {}, "dawn", after=a)
 # 2-4. the empty school under the opening credits
 def a():
@@ -135,7 +136,7 @@ shot("hall_meet", 20, "HALL", cut([(0, (10.4, 3.0, 1.25), (13.6, 0.9, 0.9), 30),
       (14, "TYLER", "Move it, nerds."), (17, "EMMA", "Ignore him. See you in class.")], after=lambda: lights(HL["lights"], 150))
 
 # 7. class starts
-import ep1_class as ec; ec.install()
+import ep1_class as ec; ec.install2()
 gk_direct.KEEP |= {(n_, i_) for n_ in ("class_start", "class_play") for i_ in range(8)}      # cameras below are authored per hold; the auto director leaves them alone
 A = klass()
 # Ortiz: weight on one hip, a step toward the class on the snack line, back to the board for the code, points, then 'go'
@@ -148,7 +149,7 @@ A["William"].look(4.9, 6.2, -0.8).look(9.9, 11.6, -0.7).pose(12.0, "sit_point_bo
 A["Tyler"].pose(0, "sit_slump").look(5.2, 7.0, 0.5, 0.1).pose(8.6, "sit_arms_folded").pose(18.2, "sit_back").look(19.0, 21.0, -0.5)
 def a():
     lights(CL["lights"], 40); screens(1.6); glowk(CL["projector"], 0, 0.7); glowk(CL["projector"], 22, 0.7)
-    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=300, fill=45, rim=170)
+    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=300, fill=45, rim=170); ec.expo(S, ST.f0, ST.f1, -0.7)
     f = lambda t: ST.f0 + int(round(t * 24))
     ec.dof(cam, ST.f0, ST.f1, [(f(0), f(9.5) - 1, 0, None), (f(9.5), f(13.5) - 1, 2.3, 4.0), (f(13.5), f(18.4) - 1, 2.5, 1.4), (f(18.4), ST.f1, 0, None)])
 # cameras: wide from the front corner (faces of the whole class, Ortiz foreground left) easing in; centred aisle shot for the snack
@@ -194,7 +195,7 @@ A["William"].pose(22.8, "sit_back").pose(23.6, "sit_point_board").pose(24.9, "si
 ec.class_play(A, BOARD)      # each student plays their own game: Gus falls asleep, Noor fights for the lead, the chatty one keeps turning round
 def a():
     lights(CL["lights"], 40); screens(1.6)
-    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=300, fill=45, rim=170)
+    ec.rig(S, ORG["CLASS"], ST.f0, ST.f1, key=300, fill=45, rim=170); ec.expo(S, ST.f0, ST.f1, -0.7)
     f = lambda t: ST.f0 + int(round(t * 24))
     ec.dof(cam, ST.f0, ST.f1, [(f(0), f(7.6) - 1, 2.3, 4.0), (f(7.6), f(10.8) - 1, 1.56, 2.8), (f(10.8), f(14.0) - 1, 1.4, 2.8), (f(14.0), f(18.6) - 1, 2.3, 4.0), (f(18.6), f(22.8) - 1, 1.33, 2.8), (f(22.8), ST.f1, 2.3, 4.0)])
 # cameras: centred two-shot Jack/William; close on Emma with Jack soft behind her; Tyler close 3/4; over Tyler's shoulder to Ortiz; two-shot easing in
@@ -343,7 +344,7 @@ shot("screen_peek", 16, "ARENA", cut([(0, (-3, -9, 3.6), (1.5, 2.5, 1.2), 28), (
      [(2, "CHEF", "Long shift."), (4, "COINZ", "Tell me about it. Three hundred questions about photosynthesis."), (10, "DOT", "Mama? Is somebody watching us?")], who=dict(CHEF="ChefByte", COINZ="Coinz", DOT="Dot"), after=a)
 
 # 21. the button
-A = {"Jack": Act(1.5, 3.3, W_, "lean").pose(0.5, "stand").face(1, E).go(7.5, 10.5, 4.55, 3.3).face(10.6, So).go(12.3, 12.9, 4.8, 3.48, "walk").face(12.4, E * 0.2).pose(12.3, "startle").pose(13.0, "reach").pose(15, "scared"),
+A = {"Jack": Act(1.5, 3.3, W_, "lean").pose(0.5, "stand").face(1, E).go(7.5, 10.5, 4.55, 3.3).face(10.6, So).go(12.3, 12.9, 4.8, 3.48, "walk").face(12.4, E * 0.2).pose(12.3, "startle").tilt(12.45, -0.1).look(12.5, 13.0, -0.5, -0.2).pose(13.05, "reach").tilt(13.1, 0.05).pose(13.7, "startle").tilt(13.8, -0.08).pose(15, "scared").tilt(15.2, 0.0),
      "Emma": Act(1.6, 4.2, W_, "stand").face(3.5, So * 0.6).pose(4, "point").go(7, 11.5, 2.6, 1.5).face(12.3, E * 0.3).pose(12.4, "startle").pose(14, "scared"),
      "William": Act(5.0, 3.15, W_, "stand").go(7.8, 11.8, 3.4, 1.6).face(12.3, E * 0.3).pose(12.4, "startle").pose(14, "scared").pose(20, "point"),
      "Tyler": Act(11.4, 3.8, W_, "sneak", z=0.45).go(10.5, 11.8, 10.6, 3.8, "sneak").pose(12.0, "cheer").pose(15.5, "startle").pose(17, "scared")}
@@ -352,7 +353,7 @@ def a():
     glowk(LB["button"], 0, 2.5); glowk(LB["button"], 13.2, 2.5); glowk(LB["button"], 13.4, 25); glowk(LB["button"], 24, 25)
     at(LB["spin"], "rotation_euler", 0, (0, 6.0, 0)); at(LB["spin"], "rotation_euler", 13.4, (0, 10.5, 0)); at(LB["spin"], "rotation_euler", 24, (0, 60, 0))
     P = LB["portal"]; keyv(P, "scale", 1, (0, 0, 0)); at(P, "scale", 16, (0, 0, 0)); at(P, "scale", 22, (1, 1, 1)); glowk(P, 16, 0.5); glowk(P, 24, 3.0)
-    L = LB["portal_light"]; L.data.energy = 0; L.data.keyframe_insert("energy", frame=1); L.data.keyframe_insert("energy", frame=ST.fr(16)); L.data.energy = 500; L.data.keyframe_insert("energy", frame=ST.fr(22))
+    ec.portal_swirl(P, ST.f0, ST.f1); L = LB["portal_light"]; L.data.color = (0.35, 0.75, 1.0); L.data.energy = 0; L.data.keyframe_insert("energy", frame=1); L.data.keyframe_insert("energy", frame=ST.fr(16)); L.data.energy = 500; L.data.keyframe_insert("energy", frame=ST.fr(22))
 shot("button", 24, "LAB", cut([(0, (3.6, 2.4, 1.0), (1.6, 3.8, 0.85), 35), (7, (3.8, 2.3, 1.0), (1.6, 3.8, 0.85), 35), None, (7.03, (6.6, 1.2, 1.3), (4.4, 3.2, 0.85), 30), (11.6, (6.8, 1.0, 1.3), (4.4, 3.2, 0.85), 30), None,
                               (11.63, (7.4, 3.5, 1.1), (10.3, 3.8, 1.35), 35), (12.7, (7.6, 3.5, 1.1), (10.3, 3.8, 1.35), 35), None, (12.73, (5.9, 2.9, 1.25), (5.1, 3.7, 0.92), 45), (15.5, (5.8, 2.8, 1.25), (5.1, 3.7, 0.92), 45), None,
                               (15.53, (4.4, 0.8, 1.2), (5.0, 5.4, 1.4), 26), (24, (4.2, 0.6, 1.1), (5.0, 5.6, 1.5), 26)]), A, "night",
@@ -365,7 +366,7 @@ A = {"Jack": Act(4.8, 3.48, N, "scared").go(8, 9.5, 4.0, 3.2, "walk").face(9.6, 
      "William": Act(3.4, 1.6, N, "scared").go(5, 7, 5.3, 3.2, "run").face(7.1, N).pose(7.2, "lean").pose(12.5, "scared").face(13.7, So).go(13.2, 14.6, 6.2, 3.3, "walk").fly(15, 26, 6.2, 4.5, 0).tilt(16, 0.3).tilt(22, 0.55).pose(15.5, "sneak"),
      "Tyler": Act(10.6, 3.8, W_, "scared", z=0.45).go(2.4, 5, 10.9, -3, "run")}
 def a():
-    lab_night(4.0); glowk(LB["ring_glow"], 0, 12); glowk(LB["ring_glow"], 26, 20); glowk(LB["portal"], 0, 3); glowk(LB["portal"], 26, 4); hold(LB["portal"], "scale", (1, 1, 1)); lights([LB["portal_light"]], 500)
+    lab_night(4.0); glowk(LB["ring_glow"], 0, 12); glowk(LB["ring_glow"], 26, 20); glowk(LB["portal"], 0, 3); glowk(LB["portal"], 26, 4); hold(LB["portal"], "scale", (1, 1, 1)); ec.portal_swirl(LB["portal"], ST.f0, ST.f1); lights([LB["portal_light"]], 500)
     at(LB["spin"], "rotation_euler", 0, (0, 60, 0)); at(LB["spin"], "rotation_euler", 26, (0, 260, 0))
     for i, p in enumerate(LB["papers"]):
         r0 = tuple(p.location); t0 = 3 + i * 0.9
@@ -386,7 +387,7 @@ A = {"William": Act(6.2, 4.5, So, "sneak").tilt(-9, 0.55).pose(0.6, "hang").fly(
      "Jack": Act(3.9, 4.4, So, "sneak").tilt(-9, 0.5).pose(1.0, "hang").fly(0.8, 2.4, 5.0, 5.3, 0.98).tilt(1.2, 1.4).fly(12.6, 13.4, 5.0, 5.5, 1.0).fly(13.4, 13.44, *GONE)}
 def a():
     lab_night(4.0); glowk(LB["ring_glow"], 0, 20); glowk(LB["ring_glow"], 14.3, 20); glowk(LB["ring_glow"], 15.5, 0.3); glowk(LB["ring_glow"], 18, 0.3)
-    P = LB["portal"]; at(P, "scale", 0, (1, 1, 1)); at(P, "scale", 14.3, (1, 1, 1)); at(P, "scale", 15.2, (0, 0, 0)); glowk(P, 0, 4); glowk(P, 13.4, 4); glowk(P, 13.6, 30); glowk(P, 15.2, 0)
+    P = LB["portal"]; ec.portal_swirl(P, ST.f0, ST.f1); at(P, "scale", 0, (1, 1, 1)); at(P, "scale", 14.3, (1, 1, 1)); at(P, "scale", 15.2, (0, 0, 0)); glowk(P, 0, 4); glowk(P, 13.4, 4); glowk(P, 13.6, 30); glowk(P, 15.2, 0)
     L = LB["portal_light"]
     for t, e in ((0, 500), (13.4, 500), (13.6, 5000), (15.3, 0), (18, 0)): L.data.energy = e; L.data.keyframe_insert("energy", frame=ST.fr(t))
     at(LB["spin"], "rotation_euler", 0, (0, 260, 0)); at(LB["spin"], "rotation_euler", 14.3, (0, 420, 0)); at(LB["spin"], "rotation_euler", 18, (0, 424, 0))
@@ -408,8 +409,8 @@ FL = gs.point(SETS["TUNNEL"][0], (0, -1.5, 0), 0, (0.6, 0.95, 1.0), 1.0, "Flash"
 KEYL = gs.point(SETS["TUNNEL"][0], (0, -4, 0), 0, (1, 1, 1), 2.0, "FallKey")
 def a():
     for t in range(0, 41): keyv(FL, "location", ST.fr(t), (0, -1.5, ZH(t) + 0.5)); keyv(KEYL, "location", ST.fr(t), (0.5, -5, ZH(t) + 2))
-    for t, e in ((0, 0), (16.5, 0), (17.5, 400000), (18.6, 0), (40, 0)): FL.data.energy = e; FL.data.keyframe_insert("energy", frame=ST.fr(t))
-    lights([KEYL], 2500)
+    for t, e in ((0, 0), (16.5, 0), (17.5, 60000), (18.6, 0), (40, 0)): FL.data.energy = e; FL.data.keyframe_insert("energy", frame=ST.fr(t))
+    lights([KEYL], 600); ec.expo(S, ST.f0, ST.f1, -0.8)      # the tunnel was far too bright
 ST.cam_linear = True
 def tcam(t, dx, dy, dz, lens=28): return (t, (dx, dy, ZH(t) + dz), (0, 0, ZH(t) + 0.5), lens)
 shot("tunnel", 40, "TUNNEL", cut([tcam(0, 0.5, -6, 3.5), tcam(11.5, -1, -5.5, 1.5), None, tcam(11.53, 0.6, -4.6, 0.9, 32), tcam(17.3, 0.9, -4.4, 0.9, 32), None, tcam(17.33, 0, -5, 0.8), tcam(28.5, 0.6, -4.2, 0.5, 32), None,
