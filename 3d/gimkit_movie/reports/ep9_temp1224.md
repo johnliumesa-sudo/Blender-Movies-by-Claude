@@ -80,3 +80,22 @@ width; there was no time to rebuild and look. Check `end_credits` 0:01-0:07 on t
 - The walk-round resolver is very slow with ~40 actors (`goodbyes`), which is what makes a full episode 9 build take over an hour.
 - `movie/stills.py`-style "every N seconds" checks need the per-shot frame range when a build used `--only` (markers of
   skipped shots are missing).
+
+## Late addition (10:42-10:50 PM): feet-under-floor check, on Nightshade's instruction
+The floor fix from `trailer-joined` (`gk_sets2.py`) does not apply here: episode 9 uses no set from gk_sets2 (BACK, CORE, LAB and
+CLASS come from gk_sets / gk_sets3), so I did not copy it onto this branch. `trailer/floorcheck.py` is tied to the Trailer
+scene, so I adapted it as `movie/ep9_floorcheck.py` (`python ep9_floorcheck.py file.blend SHOT,SHOT [step]`). It also fixes a
+false reading: a foot resting exactly on the floor top made the ray start inside the slab and report "10 cm above".
+
+Measured on the final check builds, every 12th frame, feet visible in frame:
+| shot | samples | under floor | worst | above 5 cm (hops, flyers) |
+|---|---|---|---|---|
+| town_arrives | 2678 | 25 | 1.4 cm | 140 |
+| cog_back | 1970 | 4 | 1.0 cm | 3 |
+| stinger (Dot only; the humans' feet are not matched by name) | 40 | 0 | 0 | 0 |
+| end_credits | 896 | 0 | 0 | 46 |
+
+So feet are not a fault in these four shots (worst 1.4 cm, run squash). The next open faults in priority order are hands (the
+stinger humans never touch desk or laptop) and movement (frozen holds; Sprocket's run-in). Neither could be fixed and
+verified in the minutes left (one build plus bake is about 18 min), so they stay open as listed above. Not measured: the 21
+shots of the episode I did not rebuild.
