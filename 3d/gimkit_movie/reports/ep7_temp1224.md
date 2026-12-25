@@ -61,3 +61,15 @@ Changes: the frame is now 1920x804 with horizontal sensor fit (set in ep7_body.p
 - king_rises: the King sits on the end of the bridge deck rather than visibly rising out of fog. He has green stripes while fogged (that is the model's paint; v3 wants him all purple, which needs the wipe to cover the stripes too). The fog-pixel cubes are static. The acting is mostly a held pose.
 - heal: the axolotl clips into the kids in tiles 2-3; the reaction cutaway (tile 6) interrupts; the wipe reads as stripes and blotches because only the purple areas change; the last holds are near-identical.
 - collapse: the opening row of kids is static, with a bridge post between them; the axolotl overlaps William; Dagon is cut by the top edge; the pit fog reads as a flat purple block. The critic also reports an orange pet left on the bridge in the King's reaction (unverified; probably a mis-read of the bridge end).
+
+## Last round (asked by Nightshade, 9:43-10:15 PM): heal and king_rises
+Changes:
+- The King is **fully purple** while fogged (his green drips and skirt are repainted purple too). The heal turns him fully green with **one height-only gradient band** from the crown down, so there is no stripe mask.
+- The axolotl walks round William's far side. A per-frame check of the built heal shot (every 2nd frame, root-to-root, xy) gives a minimum clearance of Jack 1.46 m, William 1.19 m and Emma 2.21 m, so no kid is within a gim-plus-pet radius (0.95 m).
+- king_rises: the King now oozes up through the deck as a scaled puddle that swells, stretches, overshoots and settles, inside a fog plume that shows only while he surfaces. The chasm fog has more noise contrast.
+- Fog materials now have an explicit transparent surface. Even so, the plume's keyed density and its radial falloff did not show up in renders (the plume still reads as a soft glass sphere), so it is limited by visibility keys instead. **Open bug**: find out why the volume density drives have no visible effect, or replace the plume with layered cards.
+
+Fresh critic pass: **king_rises 4/10** (was 5), **heal 5/10** (was 6). Both FAIL. The critic's reasons:
+- king_rises: the plume reads as a hard glass sphere and the rise reads as a flat disc on the planks. His mouth never opens for the shout (the King has no open-mouth shape). The rail and posts cut across him, and he is wider than the bridge. The foreground kid is an unlit blob.
+- heal: the axolotl is out of frame during the transformation, so the heal contact is never shown. After the cure his face turns sad, not relieved (a brow and expression rig is needed). The kids' celebration still reads as frozen. A purple streak is left in tile 11. The tile-6 insert is unmotivated.
+Strips: `ep7_temp1224_strips/final2_*.jpg`.
