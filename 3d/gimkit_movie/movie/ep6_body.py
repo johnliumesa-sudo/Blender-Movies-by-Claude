@@ -3,10 +3,32 @@ import gk_sets3 as g3
 SET_LIST = [("GATE", g2.gate, (0, 0, 0)), ("PETPARK", g3.petpark, (300, 0, 0)), ("ARENA", gs.arena, (600, 0, 0))]
 GIMS = [gc.JACK_GIM, gc.WILL_GIM, gc.EMMA_GIM] + [g for g in gc.NAMED if g[0] in ("Sprocket", "QuizmasterQ")] + [g for g in gc.NAMED2 if g[0].startswith("Fogged")]
 PETS = ["dagon", "axolotl", "finx"]
+S.render.resolution_y = 804                                     # 2.39:1 scope frame (1920 x 804), the film standard; the shared runner still sets 16:9
 # ==== SHOTS
 GT = SETS["GATE"][1]; PP = SETS["PETPARK"][1]; AR = SETS["ARENA"][1]
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FG = ["Fogged1", "Fogged2", "Fogged3", "Fogged4"]
 NEST = PP["nests"]
+SET_OF = {}                                                      # shot name -> the one set it is filmed on
+_shot_all = shot
+def shot(name, secs, setk, *a_, **k_):
+    SET_OF[name] = setk; return _shot_all(name, secs, setk, *a_, **k_)
+def sets_on_layers():
+    """Only the set a shot is filmed on exists during that shot: every other set root is scaled to zero (constant keys),
+    so no set ever shows in another set's shots (director's note 5). Lights of hidden sets are switched off too."""
+    f = 1; spans = []
+    for nm, secs in SHOTS: spans.append((f, f + secs * 24 - 1, SET_OF.get(nm))); f += secs * 24
+    for k in SETS:
+        R = SETS[k][0]; on0 = R.scale.copy()
+        lts = [o for o in R.children_recursive if o.type == "LIGHT"]
+        for f0, f1, sk in spans:
+            R.scale = on0 if sk == k else (0, 0, 0); R.keyframe_insert("scale", frame=f0)
+            for L in lts: L.hide_render = sk != k; L.keyframe_insert("hide_render", frame=f0)
+        R.scale = on0
+        for o in [R] + lts:
+            if o.animation_data and o.animation_data.action:
+                for fc in o.animation_data.action.fcurves:
+                    if fc.data_path in ("scale", "hide_render"):
+                        for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
 def body_mats(name):
     g = GIM[name]["g"]; out = []
     for o in [g.body_obj] + list(g.feet):
@@ -41,6 +63,25 @@ def panel(steps, sub=()):
                 sp = min((k for k, c in enumerate(s_) if c == " "), key=lambda k: abs(k - len(s_) / 2)); s_ = s_[:sp] + "\n" + s_[sp + 1:]
             size = min(big, 5.4 / (0.6 * max(len(l) for l in s_.split("\n"))), 0.56 if "\n" in s_ else 9)
             o = g3.text(s_, pos, size, R, g3.glow(col, 2.5), rot=(N, 0, 0)); appear(o, t, min(lst[i + 1][0] - 0.01 if i + 1 < len(lst) else 999, SL() - 0.02))
+TILE_COL = ((0.9, 0.22, 0.22), (0.22, 0.45, 0.95), (0.98, 0.75, 0.15), (0.25, 0.72, 0.35))     # A red, B blue, C yellow, D green: same order as the floor pads
+def qscreen(rnd, q, answers, right, t_q, t_ans, score0, score1, t_end=None, secs=20, stamp="CORRECT  +150"):
+    """The big screen as a real Gimkit question screen: round counter and countdown timer along the top, the
+    question, four coloured answer tiles (2 x 2) with their answers; at t_ans the right tile flares, the others go dark,
+    and the stamp replaces the question. Replaces the plain text panel for the quiz rounds."""
+    R = SETS["ARENA"][0]; end = min(t_end or 999, SL() - 0.02); y = 5.54
+    def tx(s_, x, z, size, col, t0, t1, e=2.6):
+        o = g3.text(s_, (x, y - 0.01, z), size, R, g3.glow(col, e), rot=(N, 0, 0)); appear(o, t0, t1); return o
+    tx("ROUND %d / 5" % rnd, -2.35, 4.38, 0.17, (0.85, 0.85, 1.0), 0, end)
+    tx(score0, 0, 4.38, 0.17, (1.0, 0.9, 0.4), 0, t_ans); tx(score1, 0, 4.38, 0.17, (1.0, 0.9, 0.4), t_ans, end)
+    for k in range(int(t_ans - t_q) + 1):                       # timer counts down one second at a time from secs, stops at the answer
+        tx("0:%02d" % max(0, secs - k), 2.55, 4.38, 0.2, (1, 1, 1) if secs - k > 5 else (1.0, 0.4, 0.3), t_q + k if k else 0, min(t_q + k + 1 - 0.01, t_ans - 0.01) if k < int(t_ans - t_q) else end)
+    s_ = q if len(q) <= 18 else q[:min((k for k, c in enumerate(q) if c == " "), key=lambda k: abs(k - len(q) / 2))] + "\n" + q[min((k for k, c in enumerate(q) if c == " "), key=lambda k: abs(k - len(q) / 2)) + 1:]
+    tx(s_, 0, 3.78, 0.34 if "\n" not in s_ else 0.26, (1, 1, 1), t_q, t_ans - 0.01); tx(stamp, 0, 3.78, 0.38, (0.55, 1.0, 0.55), t_ans, end, 4.0)
+    for i, (a_, c) in enumerate(zip(answers, TILE_COL)):
+        x = -1.52 if i % 2 == 0 else 1.52; z = 3.12 if i < 2 else 2.52
+        m = g3.glow(c, 1.6); tile = g3.prim("cube", (1.42, 0.02, 0.26), (x, y + 0.02, z), m, R, bevel=0.04); appear(tile, 0, end)
+        ekey(m, ST.f0, 0.0); ekey(m, ST.fr(t_q) - 1, 0.0); ekey(m, ST.fr(t_q) + 4, 1.6); ekey(m, ST.fr(t_ans), 1.6); ekey(m, ST.fr(t_ans) + 3, 6.0 if i == right else 0.15)
+        tx("ABCD"[i], x - 1.2, z, 0.2, (1, 1, 1), t_q, end, 3.0); tx(a_, x + 0.1, z, 0.24, (1, 1, 1), t_q, end, 3.0)
 def q_fog(t0=0, t1=999):
     R = SETS["ARENA"][0]; r = random.Random(7)
     for i in range(10):
@@ -273,7 +314,7 @@ scene("rules", 20, "ARENA", "game", A, [(1.0, "QUIZ", "Three right answers and t
 A = contest(lambda A: A["WilliamGim"].hop(7.0, 0.3).pose(7.4, "cheer").pose(10, "stand"))
 def a():
     arena_base([(8.0, 0)]); q_colour(); q_fog()
-    panel([(0, "ROUND 1"), (2, "12 x 12 = ?"), (9, "CORRECT")], [(0, SCORE(0, 0)), (9, SCORE(1, 0))])
+    qscreen(1, "12 x 12 = ?", ("144", "124", "132", "112"), 0, 2.0, 8.0, SCORE(0, 0), SCORE(1, 0))
 scene("round1", 24, "ARENA", "game", A, [(2.0, "QUIZ", "Round one. Twelve times twelve."), (6.8, "WILLIAM", "One hundred forty four."), (10.0, "QUIZ", "Correct. How loud of you."),
       (14.4, "EMMA", "Go William!"), (17.6, "WILLIAM", "Times tables are my love language.")],
       keys=K(24, (0,) + REV(-1.4, -5.0, 2.4),
@@ -287,7 +328,7 @@ A = contest(lambda A: A["Fogged1"].hop(6.4, 0.2))
 for n in KG: A[n].pose(9, "scared").pose(13, "stand")
 def a():
     arena_base([(7.0, 2)]); q_colour(); q_fog()
-    panel([(0, "ROUND 2"), (1.5, "CAPITAL OF FRANCE?"), (8, "CORRECT")], [(0, SCORE(1, 0)), (8, SCORE(1, 1))])
+    qscreen(2, "CAPITAL OF FRANCE?", ("LYON", "NICE", "PARIS", "ROME"), 2, 1.6, 7.0, SCORE(1, 0), SCORE(1, 1), stamp="FOG  +150")
 scene("round2", 22, "ARENA", "game", A, [(1.6, "QUIZ", "Round two. The capital of France."), (6.6, "GLITCH", "Paris."), (9.6, "EMMA", "They can answer?"),
       (12.0, "WILLIAM", "They remember everything. They just do not care anymore."), (17.0, "QUIZ", "One all.")],
       keys=K(22, (0,) + REV(1.4, -5.0, 2.4),
@@ -300,7 +341,7 @@ scene("round2", 22, "ARENA", "game", A, [(1.6, "QUIZ", "Round two. The capital o
 A = contest(lambda A: A["WilliamGim"].hop(5.2, 0.3))
 def a():
     arena_base([(6.0, 0)]); q_colour(); q_fog()
-    panel([(0, "ROUND 3"), (1.5, "H2O IS...?"), (7, "CORRECT")], [(0, SCORE(1, 1)), (7, SCORE(2, 1))])
+    qscreen(3, "H2O IS BETTER KNOWN AS?", ("WATER", "SALT", "AIR", "SUGAR"), 0, 1.6, 6.0, SCORE(1, 1), SCORE(2, 1))
 scene("round3", 22, "ARENA", "game", A, [(1.6, "QUIZ", "H two O is better known as?"), (5.0, "WILLIAM", "Water!"), (7.4, "QUIZ", "Correct. Two to one."),
       (11.0, "JACK", "Okay, my turn. I got the next one."), (15.4, "EMMA", "You sure?"), (17.4, "JACK", "I was born ready.")],
       keys=K(22, (0, (-5.6, 3.7, 1.6), (0, 2.5, 0.8), 26),
@@ -314,7 +355,7 @@ scene("round3", 22, "ARENA", "game", A, [(1.6, "QUIZ", "H two O is better known 
 A = contest(lambda A: (A["JackGim"].look(3, 9, -0.9, 0).look(9, 14, 0, 0).pose(13, "scared"), A["Fogged3"].hop(16.0, 0.2), A["EmmaGim"].face(5, W_ - 0.6)))
 def a():
     arena_base([(16.6, 3)]); q_colour(); q_fog()
-    panel([(0, "ROUND 4"), (1.5, "HOW MANY SIDES ON A TRIANGLE?"), (17, "FOG SCORES")], [(0, SCORE(2, 1)), (17, SCORE(2, 2))])
+    qscreen(4, "SIDES ON A TRIANGLE?", ("2", "4", "5", "3"), 3, 1.6, 16.6, SCORE(2, 1), SCORE(2, 2), stamp="FOG  +150")
 scene("freeze", 26, "ARENA", "game", A, [(1.6, "QUIZ", "Round four. How many sides on a triangle?"), (6.4, "EMMA", "Jack. Jack, that is yours."), (9.6, "JACK", "It is... it has... um."),
       (13.6, "QUIZ", "Tick. Tock."), (16.4, "GLITCH", "Three."), (19.4, "QUIZ", "Two all. One question left."), (22.6, "JACK", "I knew that. I knew that!")],
       keys=K(26, (0,) + REV(0.8, -5.2, 2.6),
@@ -341,7 +382,7 @@ scene("huddle", 22, "ARENA", "game", A, [(1.0, "JACK", "I froze. I never freeze.
 A = contest(lambda A: (A["EmmaGim"].hop(9.8, 0.35).pose(10.2, "cheer").pose(14, "stand"), A["Fogged1"].hop(10.4, 0.1)))
 def a():
     arena_base([(10.2, 1)]); q_colour(); q_fog()
-    panel([(0, "FINAL ROUND"), (1.8, "FASTEST LAND ANIMAL?"), (11, "CORRECT")], [(0, SCORE(2, 2)), (11, SCORE(3, 2))])
+    qscreen(5, "FASTEST LAND ANIMAL?", ("LION", "CHEETAH", "HORSE", "HARE"), 1, 1.8, 10.2, SCORE(2, 2), SCORE(3, 2))
 scene("final_q", 24, "ARENA", "game", A, [(1.8, "QUIZ", "Final question. The fastest land animal."), (9.6, "EMMA", "Cheetah!"), (12.0, "QUIZ", "Correct."),
       (15.0, "WILLIAM", "She buzzed before he finished reading!"), (19.4, "JACK", "Finx energy. Fast like Finx.")],
       keys=K(24, (0,) + REV(0, -5.2, 2.6),
@@ -401,3 +442,4 @@ scene("regroup", 26, "ARENA", "game", A, [(1.0, "SPROCKET", "I will catch up. I 
              (16.2, (3.0, 1.9, 0.9), (0.8, -0.5, 0.6), 45),
              (20.4, (-0.9, 2.6, 0.9), (0, -0.5, 0.6), 40),
              (23.4, HAND[0], HAND[1], HAND[2], HAND[0], HAND[1])), after=a)
+sets_on_layers()
