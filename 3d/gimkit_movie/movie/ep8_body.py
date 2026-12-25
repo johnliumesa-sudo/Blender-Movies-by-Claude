@@ -1,6 +1,7 @@
 # Episode 8 "The Gauntlet": ch.15 Game Modes Part 1, ch.16 Part 2. Starts on hand-off 7->8, ends on 8->9.
 import gk_sets3 as g3
-SET_LIST = [("BACK", gs.backstage, (0, 0, 0)), ("MODES", g3.modes, (300, 0, 0))]
+import ep8_dld as dld
+SET_LIST = [("BACK", gs.backstage, (0, 0, 0)), ("MODES", g3.modes, (300, 0, 0)), ("DLD", dld.emberwall, (600, 0, 0))]
 GIMS = [gc.JACK_GIM, gc.WILL_GIM, gc.EMMA_GIM] + [g for g in gc.NAMED if g[0] in ("Sprocket", "CaptainFlag")] + [g for g in gc.NAMED2 if g[0] == "Glitch" or g[0].startswith("Fogged")]
 PETS = ["dagon", "axolotl", "finx"]
 # ==== SHOTS
@@ -245,39 +246,118 @@ cscene("jack_runs", 18, "MODES", "game", A, [(1.0, "JACK", "Forget it. I will fi
        (13.6, "SPROCKET", "That way is Lava Climb.")],
        [(0, 4.8, "JackGim", ("p", 28.6, 6.6, 1.2), 45), (4.8, 9.2, "EmmaGim", ("p", 30.8, 8.7, 1.1), 50), (9.2, 13.4, "WilliamGim", ("p", 28.4, 5.9, 2.0), 50, 0.7),
         (13.4, 15.8, "Sprocket", ("p", 32.8, 2.4, 1.1), 50), (15.8, 18, (35, 10, 0.6), ("p", 29.0, -0.5, 3.2), 30)], after=modes)
-# 17. Lava Climb, alone (he starts on the first platform; the fogged watch from the two platforms he has not reached)
-A = {"JackGim": Act(PF[0][0], PF[0][1], N, z=PF[0][2]), "Dagon": Act(PF[0][0] - 0.9, PF[0][1] - 0.2, N, "fly", z=1.6)}
-for i in range(1, 6):
-    t = 1.0 + 2.9 * (i - 1); A["JackGim"].go(t, t + 0.6, PF[i][0], PF[i][1], "walk", z=PF[i][2]).hop(t, 0.5)
-A["JackGim"].face(13.6, -0.6).face(19.2, 2.4)
-A["Dagon"].go(1, 13.5, PF[5][0] - 1.2, PF[5][1], "fly", z=PF[5][2] + 1.0)
-A["Fogged1"] = Act(PF[7][0], PF[7][1], So, z=PF[7][2]); A["Fogged2"] = Act(PF[8][0], PF[8][1], So + 0.7, z=PF[8][2])
+# 17-19. Don't Look Down, summit 1 (Emberwall Ascent), alone. Staged side-on like the real mode (ep8_dld.py):
+# energy pays for every jump (one each, two for a double jump), the climb reads left to right and up, the camera stays on the -y side.
+DH = SETS["DLD"][1]; DPF = dld.PF; DPIT = tuple(DH["pit"].location)
+def dpos(k, dx=0.0): return (DPF[k][0] + dx, 0.0, DPF[k][1])
+def djump(a, t, x, z, h=0.55, d=0.55, dbl=False, y=0.0):
+    """A real jump: crouch (the gim rig adds it 0.18 s before t), ballistic arc, landing squash; dbl = second jump in mid-air."""
+    a.fly(t, t + d, x, y, z); a.hop(t, h, d)
+    if dbl: a.hop(t + d * 0.42, h * 0.75, d * 0.58)
+    return a
+def dlock(A, secs):
+    """The climb is scripted exactly (arcs, ledges): sample it densely so the floor-level collision pass leaves it alone."""
+    for a in A.values(): a._dense = [a.pos_eased(k * 0.1) for k in range(int(secs / 0.1) + 4)]; a._dt = 0.1
+def energy_tag(A, n, steps, t_end):
+    """The energy number over a player's head (each kid has one all episode): one text per value, riding with the player."""
+    R = SETS["DLD"][0]; a = A[n]
+    for i, (t0, v) in enumerate(steps):
+        t1 = steps[i + 1][0] - 0.01 if i + 1 < len(steps) else t_end
+        o = g3.text("%d" % v, (0, 0, 0), 0.22, R, g3.glow((1.0, 0.9, 0.35) if v > 2 else (1.0, 0.35, 0.25), 3.0))
+        t = t0
+        while True:
+            p = a.pos(t); at(o, "location", t, (p.x, p.y - 0.25, p.z + a.hop_z(t) + 1.25))
+            if t >= t1: break
+            t = min(t1, t + 0.125)
+        appear(o, t0, t1)
+    for k in range(int(t_end / 0.25) + 1):                     # the height meter marker rides with the player too
+        t = k * 0.25; at(DH["meter"], "location", t, (-4.52, -0.25, max(0.0, a.pos(t).z + a.hop_z(t)) * 9.0 / 8.2))
+def dlife(seed, t_end, rise0=0.0, rise1=0.0):
+    """Embers spark up from the pit, purple fog voxels creep upward, the pit itself rises a little through the shot."""
+    r = random.Random(seed)
+    for o in DH["embers"]:
+        x0, y0 = o.location.x, o.location.y; t0 = r.uniform(0, 3)
+        while t0 < t_end:
+            life_ = r.uniform(2.2, 4.0); z1 = dld.PIT_Z + r.uniform(4, 9)
+            at(o, "location", t0, (x0, y0, dld.PIT_Z)); at(o, "location", min(t_end, t0 + life_), (x0 + r.uniform(-0.6, 0.6), y0, z1)); t0 += life_ + 0.04
+    for o in DH["fog"]:
+        p = o.location.copy(); at(o, "location", 0, tuple(p)); at(o, "location", t_end, (p.x + r.uniform(-0.4, 0.4), p.y, p.z + r.uniform(0.6, 1.8)))
+        at(o, "rotation_euler", 0, (0, 0, 0)); at(o, "rotation_euler", t_end, (r.uniform(-2, 2), r.uniform(-2, 2), r.uniform(-2, 2)))
+    at(DH["pit"], "location", 0, (DPIT[0], DPIT[1], DPIT[2] + rise0)); at(DH["pit"], "location", t_end, (DPIT[0], DPIT[1], DPIT[2] + rise1))
+def dfocus(holds):
+    """Depth of field on the close shots only: holds = [(t0, t1, focus distance, f-stop or None)]; switched off outside this shot."""
+    c = bpy.data.objects["Camera"].data
+    def k(f, on, dist=10.0, fs=2.8):
+        c.dof.use_dof = on; c.dof.focus_distance = dist; c.dof.aperture_fstop = fs
+        c.dof.keyframe_insert("use_dof", frame=f); c.dof.keyframe_insert("focus_distance", frame=f); c.dof.keyframe_insert("aperture_fstop", frame=f)
+    k(ST.f0 - 1, False); k(ST.f1 + 1, False)
+    for t0, t1, dist, fs in holds:
+        k(ST.fr(t0), fs is not None, dist, fs or 2.8); k(ST.fr(t1), fs is not None, dist, fs or 2.8)
+def dscene(name, secs, A, lines, keys, after):
+    if not (ONLY and name not in ONLY): dlock(A, secs)
+    scene(name, secs, "DLD", "game", A, lines, keys=keys, after=after)
+
+# 17. the climb starts (Emberwall: the first five ledges; the Virus speaks from the fog)
+A = {"JackGim": Act(DPF[0][0], 0, E, z=DPF[0][1]), "Dagon": Act(DPF[0][0] - 1.3, 0.35, E, "fly", z=DPF[0][1] + 1.3)}
+J = A["JackGim"]
+J.look(1.0, 2.6, 0, -0.45).look(2.8, 4.2, 0, 0.35)              # looks down at the pit, then up the wall: "Rising lava. Sure."
+djump(J, 5.0, *DPF[1]); djump(J, 6.9, *DPF[2]); djump(J, 8.6, *DPF[3]); djump(J, 10.2, *DPF[4], h=0.9, d=0.75, dbl=True)
+J.pose(12.4, "startle").look(12.6, 14.0, -0.6, 0.1).look(14.2, 15.8, 0.7, 0.2).face(15.2, So).pose(16.6, "angry").pose(19.2, "stand").face(21.8, E)
+djump(J, 23.4, *DPF[5])
+D = A["Dagon"]                                                  # Dagon trails him up the wall with its own timing, never in his silhouette
+for t, k in ((5.3, 1), (7.3, 2), (9.0, 3), (10.8, 4)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25 + 0.15 * (k % 2))
+D.face(12.6, 0.4).face(15.6, -0.3).go(23.8, 24.8, DPF[5][0] - 1.3, 0.35, "fly", z=DPF[5][1] + 1.2)
 def a():
-    modes(); lava(0, 0.0); lava(26, 1.4)
-    for k in range(6): burst("MODES", (58 + k, 3 + 2 * k, 0.1 + 0.2 * k), 2 + 4 * k, (1.0, 0.45, 0.1), 6, 0.8, (0, 0, 1), 0.06, 1.0, 70 + k)
-cscene("lava_climb", 26, "MODES", "game", A, [(1.0, "JACK", "Rising lava. Sure. Why not."), (6.6, "JACK", "One platform. Two. Easy."), (12.4, "VIRUS", "Alone at last."),
+    dlife(17, END(), 0.0, 0.35); energy_tag(A, "JackGim", [(0, 12), (5.0, 11), (6.9, 10), (8.6, 9), (10.2, 7), (23.4, 6)], END())
+    fogpix("DLD", (DPF[4][0], 0, DPF[4][1] + 0.8), 12.2, 22.0, 18, 1.6, 7)
+    dfocus([(0, 4.6, 10, None), (4.63, 11.4, 7.5, None), (11.43, 19.0, 3.9, 2.8), (19.03, 26, 6, None)])
+X0, Z0 = DPF[0]; X4, Z4 = DPF[4]; X5, Z5 = DPF[5]
+dscene("lava_climb", 26, A, [(1.0, "JACK", "Rising lava. Sure. Why not."), (6.6, "JACK", "One platform. Two. Easy."), (12.4, "VIRUS", "Alone at last."),
        (17.0, "JACK", "Go away."), (20.6, "VIRUS", "You are the only one who is not afraid of me. You let me in.")],
-       [(0, 6.5, "JackGim", ("p", 58.6, 7.2, 3.0), 32), (6.5, 12.3, "JackGim", ("p", 62.6, 10.2, 4.4), 35), (12.3, 19.0, "JackGim", ("p", 62.9, 5.2, 3.6), 45),
-        (19.0, 26, "JackGim", ("p", 56.2, 13.8, 5.6), 35)], after=a)
-# 18. the slip
-P5, P6 = PF[5], PF[6]
-A = {"JackGim": Act(P5[0], P5[1], N, z=P5[2]), "Dagon": Act(P5[0] - 1.2, P5[1], E, "fly", z=P5[2] + 1.0)}
-A["JackGim"].go(1, 1.6, P6[0], P6[1] - 0.6, "walk", z=P6[2] - 0.4).hop(1, 0.4).pose(1.8, "scared").go(2.2, 3.4, P6[0], P6[1] - 0.7, "walk", z=P6[2] - 1.0)
-A["JackGim"].go(4.4, 6.6, P6[0], P6[1], "walk", z=P6[2]).pose(7, "stand").face(7.2, W_)
-A["Dagon"].go(2.4, 3.6, P6[0], P6[1] - 0.6, "fly", z=P6[2] - 0.4).go(4.4, 6.6, P6[0] - 1.3, P6[1] + 0.2, "fly", z=P6[2] + 0.5).face(7.2, E)
-def a(): modes(); lava(0, 1.4); lava(20, 2.0)
-cscene("lava_slip", 20, "MODES", "game", A, [(1.4, "JACK", "Whoa! Whoa!"), (4.0, "JACK", "Dagon!"), (8.6, "JACK", "You came. Even after all that."), (12.6, "JACK", "Pets pick you. Not the other way round."),
+       cut([(0, (3.2, -10.5, -1.2), (4.8, 0, 2.6), 24), (4.6, (3.0, -9.8, -1.0), (4.8, 0, 2.7), 24), None,
+            (4.63, (1.6, -7.6, 1.7), (1.4, 0, 1.0), 35), (11.4, (8.2, -7.6, 4.7), (8.8, 0, 4.0), 35), None,
+            (11.43, (X4 - 1.5, -3.7, Z4 + 0.85), (X4, 0, Z4 + 0.55), 50), (19.0, (X4 - 1.3, -3.25, Z4 + 0.8), (X4, 0, Z4 + 0.55), 52), None,
+            (19.03, (X4 - 0.6, -3.2, Z4 + 5.0), (X4 + 0.4, 0.2, Z4 - 2.2), 26), (26, (X5 - 0.4, -3.4, Z5 + 4.8), (X5 + 0.2, 0.2, Z5 - 2.0), 26)]), a)
+
+# 18. the slip: a short jump, he hangs on the lip, drops, Dagon dives under him and lifts him onto the ledge
+X6, Z6 = DPF[6]
+A = {"JackGim": Act(X5, 0, E, z=Z5), "Dagon": Act(X5 - 1.3, 0.35, E, "fly", z=Z5 + 1.2)}
+J = A["JackGim"]; D = A["Dagon"]
+J.fly(0.6, 1.15, X6 - 1.2, 0, Z6 - 0.55).hop(0.6, 0.45, 0.55).pose(1.15, "scared").tilt(1.15, 0.5)      # too short: chest hits the lip, he clings
+J.tilt(1.7, 0.35, 0.15).tilt(2.2, 0.45, -0.15).tilt(2.7, 0.4, 0.12)                                       # scrabbling, weight swinging
+J.fly(3.15, 3.85, X6 - 1.25, 0, Z6 - 2.35).tilt(3.2, -0.3, 0.3)                                         # loses the grip and drops
+J.fly(3.85, 4.15, X6 - 1.25, 0, Z6 - 2.45).fly(4.15, 5.3, X6 - 1.25, 0, Z6 + 0.35).fly(5.3, 6.1, X6, 0, Z6).tilt(4.3, 0.0).pose(6.2, "stand").face(6.6, W_)   # carried up and set down
+D.go(1.2, 2.4, X6 - 2.4, 0.4, "fly", z=Z6 + 0.9).go(3.2, 3.9, X6 - 1.25, 0.05, "fly", z=Z6 - 3.0)       # dives under him
+D.go(4.15, 5.3, X6 - 1.25, 0.05, "fly", z=Z6 - 0.2).go(5.3, 6.1, X6 - 0.3, 0.05, "fly", z=Z6 + 0.1).go(6.2, 7.2, X6 - 1.35, 0.3, "fly", z=Z6 + 0.45).face(7.3, E)
+J.look(8.4, 12.2, 0, -0.1).pose(12.4, "sad").pose(15.0, "stand").hop(16.6, 0.18, 0.35)                  # small, grateful bounce on "Thanks, buddy"
+D.look(12.5, 15.5, 0, 0.2).hop(16.9, 0.12, 0.3)
+def a():
+    dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
+    dfocus([(0, 3.1, 6.5, None), (3.13, 6.6, 4.5, None), (6.63, 12.4, 3.9, 3.2), (12.43, 16.2, 2.4, 2.2), (16.23, 20, 7, None)])
+dscene("lava_slip", 20, A, [(1.4, "JACK", "Whoa! Whoa!"), (4.0, "JACK", "Dagon!"), (8.6, "JACK", "You came. Even after all that."), (12.6, "JACK", "Pets pick you. Not the other way round."),
        (16.4, "JACK", "Thanks, buddy.")],
-       [(0, 4.2, (62.6, 8.6, 2.9), ("p", 66.4, 5.4, 3.6), 35), (4.2, 8.4, "JackGim", ("p", 60.6, 6.4, 3.9), 40), (8.4, 12.4, ["JackGim", "Dagon"], ("p", 62.6, 5.4, 4.0), 40, 0.6),
-        (12.4, 16.2, "Dagon", ("p", 62.5, 6.6, 4.1), 42, 0.6), (16.2, 20, ["JackGim", "Dagon"], ("p", 59.4, 12.6, 5.2), 32, 0.4)], after=a)
-# 19. the top
-P9 = PF[9]
-A = {"JackGim": Act(P6[0], P6[1], N, z=P6[2]), "Dagon": Act(P6[0] - 1.3, P6[1] + 0.2, N, "fly", z=P6[2] + 0.5)}
-for i in range(7, 10): A["JackGim"].go(1 + (i - 7) * 2, 1.6 + (i - 7) * 2, PF[i][0], PF[i][1], "walk", z=PF[i][2]).hop(1 + (i - 7) * 2, 0.5)
-A["JackGim"].face(8, So).look(8, 18, 0, -0.3); A["Dagon"].go(1, 7, P9[0] - 1.3, P9[1] - 0.3, "fly", z=P9[2] + 0.6)
-def a(): modes(); lava(0, 2.0); lava(18, 2.0)
-cscene("lava_top", 18, "MODES", "game", A, [(8.6, "JACK", "Lava Climb, clear. Nobody to tell."), (13.0, "JACK", "That is what I wanted, right? To do it alone.")],
-       [(0, 7.0, "JackGim", ("p", 60.6, 14.6, 5.6), 35), (7.0, 13.0, "JackGim", ("p", 58.6, 9.0, 5.3), 45), (13.0, 18, (58.5, 11.5, 3.8), ("p", 62.5, 4.5, 7.0), 28)], after=a)
+       cut([(0, (X6 - 1.6, -6.6, Z6 - 0.2), (X6 - 1.0, 0, Z6 - 0.3), 40), (3.1, (X6 - 1.4, -6.4, Z6 - 0.5), (X6 - 0.9, 0, Z6 - 0.8), 40), None,
+            (3.13, (X6 - 2.0, -4.6, Z6 - 3.9), (X6 - 1.0, 0, Z6 - 2.0), 30), (6.6, (X6 - 1.6, -4.4, Z6 - 3.2), (X6 - 0.3, 0, Z6 + 0.2), 30), None,
+            (6.63, (X6 - 1.9, -3.7, Z6 + 1.1), (X6 - 0.65, 0.15, Z6 + 0.5), 45), (12.4, (X6 - 1.8, -3.4, Z6 + 1.05), (X6 - 0.65, 0.15, Z6 + 0.5), 46), None,
+            (12.43, (X6 + 0.85, -2.1, Z6 + 0.95), (X6 - 1.3, 0.3, Z6 + 0.55), 60), (16.2, (X6 + 0.8, -1.95, Z6 + 0.95), (X6 - 1.3, 0.3, Z6 + 0.55), 62), None,
+            (16.23, (X6 - 0.2, -6.0, Z6 + 0.8), (X6 + 0.6, 0, Z6 + 1.0), 32), (20, (X6 + 0.8, -9.0, Z6 + 2.2), (X6 + 2.2, 0, Z6 + 1.6), 30)]), a)
+
+# 19. the top of summit 1: two jumps and a double jump onto the landing, the checkpoint lights, and nobody to tell
+X7, Z7 = DPF[7]; X8, Z8 = DPF[8]; X9, Z9 = DPF[9]
+A = {"JackGim": Act(X6, 0, E, z=Z6), "Dagon": Act(X6 - 1.35, 0.3, E, "fly", z=Z6 + 0.45)}
+J = A["JackGim"]; D = A["Dagon"]
+J.face(0.3, E); djump(J, 1.0, X7, Z7); djump(J, 2.6, X8, Z8); djump(J, 4.3, X9 - 0.6, Z9, h=1.0, d=0.8, dbl=True)
+J.go(5.6, 6.4, X9, -0.1, "walk").face(6.6, So + 0.35).look(7.0, 12.6, -0.9, -0.45).pose(12.8, "sad").look(13.0, 18, 0, -0.3)
+for t, k in ((1.3, 7), (2.9, 8)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25)
+D.go(4.7, 6.6, X9 - 1.15, 0.25, "fly", z=Z9 + 0.02).pose(6.7, "sit").face(6.8, So + 0.6)
+def a():
+    dlife(19, END(), 0.6, 0.8); energy_tag(A, "JackGim", [(0, 5), (1.0, 4), (2.6, 3), (4.3, 1)], END())
+    glowk(DH["gate"], 0, 0.2); glowk(DH["gate"], 5.0, 0.2); glowk(DH["gate"], 5.25, 6.0); glowk(DH["gate"], 6.2, 2.5)
+    dfocus([(0, 5.6, 8, None), (5.63, 12.8, 3.8, 3.2), (12.83, 18, 12, None)])
+dscene("lava_top", 18, A, [(8.6, "JACK", "Lava Climb, clear. Nobody to tell."), (13.0, "JACK", "That is what I wanted, right? To do it alone.")],
+       cut([(0, (X6 + 0.6, -8.2, Z6 + 0.9), (X6 + 1.4, 0, Z6 + 0.8), 32), (5.6, (X9 - 1.6, -8.6, Z9 + 0.9), (X9 - 0.8, 0, Z9 + 0.7), 32), None,
+            (5.63, (X9 - 0.7, -4.3, Z9 + 0.55), (X9, 0, Z9 + 0.62), 45), (12.8, (X9 - 0.6, -3.75, Z9 + 0.6), (X9, 0, Z9 + 0.62), 47), None,
+            (12.83, (X9 - 5.5, -12.5, Z9 + 4.6), (X9 - 2.0, 0, Z9 - 1.8), 28), (18, (X9 - 6.6, -14.5, Z9 + 5.6), (X9 - 2.2, 0, Z9 - 2.0), 28)]), a)
 # 20. Snow Scrap
 def snow_team(pose="stand"):
     A = stand({"WilliamGim": (91.2, 2.6, N), "EmmaGim": (89.2, 2.8, N), "Sprocket": (93, 2.8, N)}); A.update({"Finx": Act(88.0, 2.0, N, pose), "Axolotl": Act(91.9, 1.7, N, pose)}); return A
