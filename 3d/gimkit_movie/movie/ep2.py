@@ -322,8 +322,18 @@ for o, c, top in _dn_parts():
     for cx, dx in ((4.25, -0.4), (4.06, -0.62), (6.15, 0.4), (6.34, 0.62)):
         if abs(c.x - cx) < 0.04: o.location.x += dx
     for cx in (3.55, 3.74, 6.85, 6.66):
-        if abs(c.x - cx) < 0.04: o.location.z -= 50.0             # out of the room (hiding breaks gk_resolve ray casts)
+        if abs(c.x - cx) < 0.04: o.location.x += 300.0            # out of the room and out of gk_resolve's 140 m obstacle range (hiding breaks its ray casts)
 SEAT_W, SEAT_E, EMMA_END, MAMA_AT = (3.85, 1.05), (6.55, 1.05), (5.2, 1.95), (6.65, 2.25)
+_res0 = ST.resolve
+def _res_keep_seat(name, acts, secs):                           # gk_resolve shoves Jack off the widened west bench onto the table edge; keep him seated
+    _res0(name, acts, secs)
+    if name == "diner" and getattr(acts["JackGim"], "_dense", None) is not None:
+        a_ = acts["JackGim"]; D = a_._dense; A0 = Vector((3.85, 2.0, 0.0)); A1 = Vector((SEAT_W[0], SEAT_W[1], 0.22))
+        for i_ in range(len(D)):
+            t_ = i_ * a_._dt
+            if t_ >= 5.1: D[i_] = A1.copy()
+            elif t_ >= 4.4: D[i_] = A0.lerp(A1, (t_ - 4.4) / 0.7)
+ST.resolve = _res_keep_seat
 A = {"ChefByte": Act(5.6, 5.3, So, z=0.4).fly(8.7, 9.5, 6.9, 3.5, 0.0).go(9.9, 10.9, 5.75, 3.25, "walk").face(11.0, So).go(13.2, 14.2, 6.6, 3.5, "walk").fly(14.2, 15.2, 5.6, 5.3, 0.4).face(15.3, So).look(40, 44, 0.3).hop(58, 0.2),
      "JackGim": Act(1.2, -3.15, N).go(1.0, 4.4, 3.85, 2.0, "walk").fly(4.4, 5.1, SEAT_W[0], SEAT_W[1], 0.22).face(5.2, E).tilt(0, 0.15, 0.1).tilt(12, 0, 0).hop(11.5, 0.2).hop(12.3, 0.25),
      "EmmaGim": Act(1.2, -0.65, N).go(2.6, 6.4, *EMMA_END, "walk").face(6.5, So),
