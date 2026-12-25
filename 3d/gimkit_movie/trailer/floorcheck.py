@@ -26,11 +26,16 @@ for i,m in enumerate(ms):
                 if not hit: break
                 if ob.name.split("_")[0] in CH or "foot" in ob.name or "_body" in ob.name or "Smoke" in ob.name or "Puff" in ob.name or "Dust" in ob.name or "Haze" in ob.name or ob.name.startswith(("Fogged","Sheet")):
                     org=loc-Vector((0,0,0.002)); continue
+                rt=ob
+                while rt.parent: rt=rt.parent
+                if ob.hide_render or ob.hide_get() or rt.type=='ARMATURE' or rt.name.split('_')[0] in CH or 'Shadow' in ob.name:
+                    org=loc-Vector((0,0,0.002)); continue
                 g=loc.z; break
             if g is None: continue
             d=low.z-g
-            r=res.setdefault(m.name,[0,0,0.0]); r[0]+=1
+            r=res.setdefault(m.name,[0,0,0.0,0]); r[0]+=1
+            if d>0.05: r[3]+=1
             if d<-0.01: r[1]+=1; r[2]=min(r[2],d)
 tot=sum(r[0] for r in res.values()); bad=sum(r[1] for r in res.values())
-for k,r in res.items(): print("%-18s samples %4d  under-floor %4d  worst %.3f m"%(k,r[0],r[1],r[2]))
-print("TOTAL samples %d under-floor %d"%(tot,bad))
+for k,r in res.items(): print("%-18s samples %4d  under-floor %4d  worst %.3f m  above5cm %4d"%(k,r[0],r[1],r[2],r[3]))
+print("TOTAL samples %d under-floor %d above5cm %d"%(tot,bad,sum(r[3] for r in res.values())))
