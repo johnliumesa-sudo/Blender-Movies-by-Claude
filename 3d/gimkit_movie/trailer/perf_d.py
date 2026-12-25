@@ -29,9 +29,9 @@ def act_T13_lamp_dies(T): return {}
 # ---------------------------------------------------------------- T14_dot_sees: close on Dot looking up. Eyes first, then the body.
 def act_T14_dot_sees(T):
     def dot(D, t, k):
-        e = smooth(t, 0.06, 0.24); up = smooth(t, 0.30, 0.78)     # eyes snap up first; the body follows, late and slow
+        e = smooth(t, 0.04, 0.2); up = smooth(t, 0.46, 0.9)     # eyes snap up first; the body follows, late and slow
         D["eye_x"] = 0.12 * e; D["eye_y"] = 1.0 * e
-        D["fwd"] += -0.34 * up + 0.05 * spring(t, 0.78, 1, 7, 5)   # weight rocks back onto the heels, a small settle
+        D["fwd"] += -0.34 * up + 0.05 * spring(t, 0.9, 1, 7, 5)   # weight rocks back onto the heels, a small settle
         D["sq"] += -0.06 * up + 0.04 * bell(t, 0.0, 0.3)          # a tiny gather (breath held), then she draws up tall
         D["side"] += 0.03 * up; D["twist"] += 0.05 * up
         D["eye_w"] = {"wide": 0.2 + 0.7 * smooth(t, 0.2, 0.45), "lookU": 1.0 * e}
@@ -53,8 +53,8 @@ def act_T15_dot_runs(T):
         D["twist"] += 0.32 * g; D["eye_x"] += 1.1 * g; D["side"] += 0.05 * g
         D["eye_w"] = {"wide": 0.7}
         D["root"]["roll"] += 0.035 * math.sin(t * 9.0) * smooth(t, 0.4, 0.7)   # a scramble, not a march
-    return {"Dot": Act(33.6, 0.1, W - 0.15, "scared").calm(0.0)
-            .go(0.2, T + 0.25, 29.7, -0.5, "run", warp=accel(2.0)).do(dot)}
+    return {"Dot": Act(34.6, 0.1, W - 0.15, "scared").calm(0.0)
+            .go(0.2, T + 0.25, 29.9, -0.45, "run", warp=accel(2.0)).do(dot)}
 
 
 # ---------------------------------------------------------------- T16_kids_run: three abreast, flat out, each with their own gait
@@ -112,9 +112,9 @@ def act_T18_stand(T):
             if glance: g = env(t, glance[0], glance[1], 0.1, 0.15); D["eye_x"] += glance[2] * g      # a look to a friend for courage
         return h
     # run in away from the lens, brake, hop-turn to face the fog; each kid lands and turns on their own beat
-    J = Act(29.95, 0.05, W).calm(0.25).go(0, 0.40, 29.0, 0.07, "run", warp=decel(2.2)).hop(0.58, 0.07, 0.24).face(0.56, -0.2).look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.40, "angry", 0.0))
-    E_ = Act(29.85, -0.82, W + 0.08).calm(0.25).go(0, 0.55, 28.8, -0.98, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05, (1.95, 2.5, -0.7)))
-    Wl = Act(30.0, 1.35, W - 0.1).calm(0.3).go(0, 0.72, 28.7, 1.68, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05, (1.75, 2.15, 0.9)))
+    J = Act(30.6, 0.15, W).calm(0.25).go(0, 0.40, 29.0, 0.07, "run", warp=decel(2.2)).hop(0.58, 0.07, 0.24).face(0.56, -0.2).look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.40, "angry", 0.0))
+    E_ = Act(30.3, -0.7, W + 0.08).calm(0.25).go(0, 0.55, 28.8, -0.98, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05, (1.95, 2.5, -0.7)))
+    Wl = Act(30.3, 1.0, W - 0.1).calm(0.3).go(0, 0.72, 28.7, 1.68, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05, (1.75, 2.15, 0.9)))
     return {"JackGim": J, "EmmaGim": E_, "WilliamGim": Wl}
 
 
@@ -124,10 +124,10 @@ def act_T19_quiet(T):
         br = bell(t, 0.55, 1.45)                                   # one clear breath: rise and squash back down
         D["sq"] += -0.07 * br + 0.03 * bell(t, 1.2, 1.6); D["dz"] += 0.015 * br
         D["fwd"] += 0.08 - 0.04 * br - 0.16 * smooth(t, 1.62, 2.1) + 0.02 * spring(t, 2.1, 1, 8, 5)   # then the body follows the eyes up
-        D["twist"] -= 0.18 * smooth(t, 1.6, 2.1)
+        D["twist"] += 0.18 * smooth(t, 1.6, 2.1)
         D["acc_p"] += -0.03 * br
-    return {"Dot": Act(-0.52, 1.74, 3.0, "sad").calm(0, blinks=False)
-            .eyes(0.0, 1.45, 0.0, -0.3).blink(0.35).eyes(1.45, T + 1, -0.9, 0.6).look(1.62, T + 1, -0.45, 0.4).do(dot)}
+    return {"Dot": Act(-1.86, 2.72, -1.0, "sad").calm(0, blinks=False)
+            .eyes(0.0, 1.45, 0.0, -0.3).blink(0.35).eyes(1.45, T + 1, 0.9, 0.6).look(1.62, T + 1, 0.45, 0.4).do(dot)}
 
 
 # ================================================================ fx: real lights for glowing things, motion blur on the frame
@@ -215,6 +215,8 @@ def _hide_in_shot(c, T, objs):
 def fx_T13_lamp_dies(c, T):
     _blur(c); _fog_lights(c, T)
     L = next(o for o in c.new if o.name.split(".")[0] == "DyingLamp").data; _rekey(c, L, "energy", T, STUTTER)
+    g = _pt(c, "BulbOnFog", c.ST.O + __import__("mathutils").Vector((38.5, 0.0, 2.25)), 0, (1.0, 0.68, 0.38), 0.35); _vis(c, g, T)   # the bulb's pool on the fog: dies with it
+    _rekey(c, g.data, "energy", T, [(t, 5 * e) for t, e in STUTTER])
     ei = c.H["edge_lamp"].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
     _rekey(c, ei, "default_value", T, STUTTER, 1 / 55)
     b = c.H["edge_lamp"].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"]; c0 = tuple(b.default_value)
@@ -230,7 +232,7 @@ def fx_T13_lamp_dies(c, T):
 def fx_T14_dot_sees(c, T):
     _blur(c); _fog_lights(c, T)
     _area(c, "FogRim", (36.6, 1.2, 1.4), (35.0, -0.1, 0.4), 90, (0.55, 0.32, 1.0), 1.2, T)            # cool purple rim from the fog
-    _area(c, "LampLast", (37.6, -0.6, 2.4), (35.0, -0.1, 0.5), 0, (1.0, 0.62, 0.3), 0.3, T, [(0, 40), (0.12, 40), (0.16, 4), (0.22, 30), (0.3, 0)])   # the lamp's last gasp on her face
+    _area(c, "LampLast", (37.6, -0.6, 2.4), (35.0, -0.1, 0.5), 0, (1.0, 0.62, 0.3), 0.3, T, [(0, 260), (0.08, 260), (0.12, 15), (0.17, 300), (0.25, 40), (0.29, 220), (0.38, 0), (0.5, 0), (0.54, 120), (0.58, 0)])   # the lamp's last gasp on her face
 def _in_corner(c, d, box=(-0.2, 0.3, 0.55, 1.2), near=6.5):
     """Set dressing whose bounds fall in a corner of the shot's end camera (frame fractions x0 x1 y0 y1), nearer than `near`."""
     import bpy
@@ -268,8 +270,12 @@ def fx_T17_fogged(c, T):
     for ob in [g.body_obj] + [f_ for f_ in g.feet if getattr(f_, "type", "") == "MESH"]:
         if ob is None or ob.type != "MESH": continue
         for i in range(len(ob.material_slots)): ob.material_slots[i].material = m
+    sh = g.body_obj.copy(); sh.data = g.body_obj.data.copy(); sh.name = "FoggedShell"; c.S.collection.objects.link(sh); sh.parent = g.body_obj; sh.matrix_parent_inverse.identity()
+    sh.location = (0, 0, -0.02); sh.rotation_euler = (0, 0, 0); sh.scale = (1.1, 1.1, 1.08); sh.data.materials.clear(); sh.data.materials.append(_mat_smoke("FoggedHaze", (0.1, 0.07, 0.16), (0.4, 0.22, 0.7), 0.5)); sh.visible_shadow = False
+    _vis(c, sh, T)                                                   # a soft outer shell: the edge dissolves instead of ending
     import random; r = random.Random(17)                              # wisps drift across the face and clear as the eyes open
-    _puffs(c, T, [(35.0 + r.uniform(-0.15, 0.1), r.uniform(-0.3, 0.3), r.uniform(0.25, 0.75), r.uniform(0.12, 0.2), [(0, 1.0, 0, 0.12 * (1 if i % 2 else -1), 0), (0.45, 0.8, 0, 0.0, 0.02), (0.7, 0.0, 0, -0.25 * (1 if i % 2 else -1), 0.05)]) for i in range(6)])
+    _puffs(c, T, [(35.0 + r.uniform(-0.15, 0.1), r.uniform(-0.3, 0.3), r.uniform(0.25, 0.75), r.uniform(0.12, 0.2), [(0, 1.0, 0, 0.12 * (1 if i % 2 else -1), 0), (0.45, 0.8, 0, 0.0, 0.02), (0.7 + 0.04 * (i % 4), 0.0, 0, -0.25 * (1 if i % 2 else -1), 0.05)]) for i in range(10)]
+           + [(35.35 + r.uniform(-0.1, 0.1), r.uniform(-0.45, 0.45), r.uniform(0.1, 0.9), r.uniform(0.06, 0.1), [(0, 0.6, 0, 0, 0), (T, 0.9, 0.0, r.uniform(-0.2, 0.2), 0.25)]) for i in range(8)])   # curls rising off the body
     for n in ("WarmKey", "WarmFill"):                                     # in the smoke the eyes are the light: the warm town key drops away
         L = next(o for o in c.new if o.name.split(".")[0] == n).data; e = L.energy
         for f, v in ((c.f0 - 1, e), (c.f0, e * 0.15), (c.f0 + int(round(T * FPS)), e * 0.15), (c.f0 + int(round(T * FPS)) + 1, e)): L.energy = v; L.keyframe_insert("energy", frame=f)
@@ -285,5 +291,8 @@ def fx_T18_stand(c, T):
     _puffs(c, T, sp, dust, "SkidDust")
 def fx_T19_quiet(c, T):
     _blur(c)
-    _area(c, "SignKey", (0.0, 4.0, 2.2), (-0.52, 1.74, 0.35), 55, (1.0, 0.78, 0.5), 1.2, T)            # warm spill from the lit sign
-    _area(c, "NightRim", (0.4, 2.6, 1.0), (-0.52, 1.74, 0.35), 30, (0.5, 0.62, 1.0), 0.8, T)
+    import sys; SH = sys.modules.get("shots") or sys.modules["__main__"]; d = next(x for x in SH.TRAILER if x["name"] == "T19_quiet")
+    gr = [o for o in _in_corner(c, d, (0.3, 0.62, -0.1, 0.35), 5.5) if o.active_material and o.active_material.node_tree and (lambda b: b[1] > b[0] * 1.2 and b[1] > b[2] * 1.2)(o.active_material.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value if "Principled BSDF" in o.active_material.node_tree.nodes else (0, 0, 0))]
+    print("T19 hides", [o.name for o in gr], flush=True); _hide_in_shot(c, T, gr)
+    _area(c, "SignKey", (-0.9, 4.2, 2.2), (-1.86, 2.72, 0.35), 55, (1.0, 0.78, 0.5), 1.2, T)            # warm spill from the lit sign
+    _area(c, "NightRim", (-1.2, 3.8, 1.0), (-1.86, 2.72, 0.35), 30, (0.5, 0.62, 1.0), 0.8, T)

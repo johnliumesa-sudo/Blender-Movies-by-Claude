@@ -275,13 +275,13 @@ TRAILER = [
     S_("T10_booth", 26.4, 27.6, "DINER", act_booth, "indoor", [((4.8, 3.4, 0.95), (5.2, 1.0, 0.72), 28), ((5.3, 3.35, 0.9), (5.3, 1.0, 0.72), 28)], (5.2, 1.0, 0.7), 4.0, note="diner booth, everyone jumps"),
     S_("T11_shakes", 27.6, 28.8, "DINER", act_shakes, "indoor", [((5.45, 3.4, 0.98), (5.62, 0.5, 0.78), 45), ((5.5, 3.25, 0.95), (5.62, 0.5, 0.78), 47)], (5.4, 0.7, 0.75), 2.8, note="tight on Dot and Emma laughing over the shakes"),
     S_("T12_arena", 28.8, 31.2, "ARENA", act_arena, "t_game", [((-4.6, -5.2, 0.9), (-0.8, 3.0, 1.45), 24), ((-3.4, -3.2, 0.75), (-0.9, 3.4, 1.5), 24)], None, note="live game: a sprint and a leap on to answer pad B"),
-    S_("T13_lamp_dies", 31.2, 32.4, "NIGHT", None, "t_night", [((35.9, -1.95, 1.45), (38.5, 0.05, 2.4), 40), ((36.0, -1.85, 1.5), (38.5, 0.05, 2.4), 42)], (38.4, 0.0, 2.2), 2.8, fog(0.3, 0.0, FLICKER), "the last lamp flickers and fails"),
+    S_("T13_lamp_dies", 31.2, 32.4, "NIGHT", None, "t_night", [((35.5, -2.25, 1.4), (38.75, 0.75, 2.38), 40), ((36.05, -1.8, 1.5), (38.72, 0.62, 2.38), 44)], (38.4, 0.0, 2.2), 2.8, fog(0.3, 0.0, FLICKER), "the last lamp flickers and fails"),
     S_("T14_dot_sees", 32.4, 33.6, "NIGHT", act_dot_look, "t_night", [((33.0, -2.5, 0.42), (35.12, -0.1, 0.55), 60), ((33.15, -2.35, 0.42), (35.12, -0.1, 0.56), 62)], (34.8, -0.4, 0.5), 2.8, fog(0.0, -0.3, ((0, 0),)), "close on Dot looking up"),
-    S_("T15_dot_runs", 33.6, 36.0, "NIGHT", act_dot_run, "t_night", [((30.2, -1.0, 0.45), (35.5, 0.1, 0.8), 40), ((26.6, -1.0, 0.42), (32.5, 0.0, 0.6), 40)], None, 8.0, fog(-0.3, -4.2, ((0, 0),)), "Dot runs at the lens, the fog surging behind"),
+    S_("T15_dot_runs", 33.6, 36.0, "NIGHT", act_dot_run, "t_night", [((30.4, -1.0, 0.45), (35.5, 0.1, 0.62), 36), ((27.7, -0.95, 0.42), (32.5, 0.0, 0.45), 36)], None, 8.0, fog(-0.3, -4.2, ((0, 0),)), "Dot runs at the lens, the fog surging behind"),
     S_("T16_kids_run", 36.0, 37.2, "NIGHT", act_kids_run, "t_night", [((26.6, -0.6, 0.35), (32.0, 0.25, 1.0), 24), ((24.9, -0.6, 0.35), (30.0, 0.2, 0.9), 24)], None, 8.0, fog(-4.4, -6.2, ((0, 0),)), "three abreast, flat out"),
     S_("T17_fogged", 37.2, 38.4, "NIGHT", act_fogged, "t_night", [((33.2, -0.75, 0.42), (35.4, 0.08, 0.58), 50), ((33.35, -0.68, 0.42), (35.3, 0.08, 0.58), 55)], (35.0, 0.0, 0.5), 2.8, fog(-1.9, -2.2, ((0, 0),)), "purple eyes come out of the smoke"),
-    S_("T18_stand", 38.4, 40.8, "NIGHT", act_stand, "t_night", [((33.2, -1.2, 0.5), (29.3, 0.15, 0.62), 32), ((32.2, -0.95, 0.42), (29.3, 0.12, 0.62), 32)], (29.6, 0.0, 0.5), 4.0, fog(1.5, 0.5, ((0, 0),)), "the three turn and hold their ground, warm town behind"),
-    S_("T19_quiet", 40.8, 43.2, "NIGHT", act_quiet, "t_night", [((-2.96, -0.18, 0.3), (0.18, 4.93, 1.52), 22)], (-0.52, 1.74, 0.35), 5.6, fog(0, 0, ((0, 0),)), "still, silent: Dot alone under the day counter"),
+    S_("T18_stand", 38.4, 40.8, "NIGHT", act_stand, "t_night", [((33.0, -1.15, 0.5), (29.3, 0.15, 0.6), 32), ((32.85, -1.1, 0.47), (29.3, 0.12, 0.6), 32)], (29.6, 0.0, 0.5), 4.0, fog(1.5, 0.5, ((0, 0),)), "the three turn and hold their ground, warm town behind"),
+    S_("T19_quiet", 40.8, 43.2, "NIGHT", act_quiet, "t_night", [((-2.96, -0.18, 0.3), (0.18, 4.93, 1.52), 22)], (-1.86, 2.72, 0.35), 5.6, fog(0, 0, ((0, 0),)), "still, silent: Dot alone under the day counter"),
 ]
 STILLS = {
     "Still_ClockOut": dict(set=clock_out, act=act_clock_out, look="t_dusk", secs=4, cam=[(0, (-5.4, -3.0, 0.8), (1.6, 3.0, 1.75), 24)], focus=(0.3, 5.0, 2.2), f=8.0, frame=48),
