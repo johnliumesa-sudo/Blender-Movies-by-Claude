@@ -189,6 +189,9 @@ def drain2(name, t, grey=(0.45, 0.45, 0.5)):
         f = ST.fr(t); b.inputs["Base Color"].default_value = c0; b.inputs["Base Color"].keyframe_insert("default_value", frame=max(1, f - 1))
         b.inputs["Base Color"].default_value = (*[x ** 2.2 for x in grey], 1); b.inputs["Base Color"].keyframe_insert("default_value", frame=f + 30)
 FOG = fx.fog_bank(TR, (30, 40, -8, 8, 0, 4), 160, seed=4)
+for o in FOG[0]:                                                # ep4 fix: a low ground fog (the bank was a wall of big cubes hanging in the sky)
+    o.location.z = 0.1 + o.location.z * 0.28; o.scale = tuple(v * 0.72 for v in o.scale)
+for o in FOG[1]: o.location.z = 0.2 + o.location.z * 0.45
 FOGP = [(Vector(o.location), max(0.35, max(o.dimensions) * 0.6)) for o in FOG[0]]
 def fogs(dx=None): FOGS[:] = [] if dx is None else [(p + Vector((dx, 0, 0)), r) for p, r in FOGP]
 def fog_show(t0=0.0, flick=True):
@@ -306,8 +309,14 @@ A["JackGim"].go(2, 7, 22, 1.0, "walk"); A["Dot"].go(9, 12, 21, 0.2, "walk").face
 def a():
     town_base(5.0, night=True)
     for t, e in ((0, 6), (12, 6), (12.2, 0.6), (12.6, 6), (16, 6), (16.2, 0.2), (17, 5.5), (25, 5.5)): glowk(TW["edge_lamp"], t, e)
+ST.no_direct = True                                             # keep the hand-laid holds below (the auto director re-aimed the lamp POV at a shopfront)
 scene("cant_sleep", 26, "TOWN", "night", A, [(3.0, "JACK", "It is just a story."), (9.6, "DOT", "Jack? You are supposed to be asleep."), (12.6, "JACK", "Did that lamp just blink?"),
-      (15.4, "DOT", "Lamps do not blink. Lamps are lamps."), (19.0, "JACK", "Yeah. Go back to bed, Dot. I am coming.")], view=-pi / 2 + 0.7, close=1.45, after=a)                      # ep4 fix: close-ups were cropping Jack's face
+      (15.4, "DOT", "Lamps do not blink. Lamps are lamps."), (19.0, "JACK", "Yeah. Go back to bed, Dot. I am coming.")], view=-pi / 2 + 0.7, after=a, keys=cut([                         # ep4 fix: hand-laid coverage (auto close-ups cropped Jack and one hold sat inside a house)
+      (0, (14.5, -3.2, 1.2), (16.0, 1.0, 0.55), 35), (7.0, (20.5, -3.0, 1.15), (22.0, 1.0, 0.6), 35), None,
+      (7.03, (25.2, -0.6, 1.0), (22.0, 1.0, 0.6), 45), (12.4, (25.0, -0.8, 1.0), (21.6, 0.7, 0.6), 42), None,
+      (12.43, (19.4, 2.6, 1.0), (30.0, -0.3, 1.0), 30), (19.0, (19.9, 2.4, 0.98), (30.0, -0.3, 1.0), 33), None,
+      (19.03, (25.0, -1.6, 1.05), (21.5, 0.6, 0.6), 38), (26, (24.6, -1.4, 1.0), (21.5, 0.6, 0.6), 40)]))
+ST.no_direct = False
 # 8. title-less chapter turn: the moon and the dark edge
 fogs(0)
 def a(): town_base(4.0, night=True); glowk(TW["edge_lamp"], 0, 0.0); fog_show(4.0)
@@ -324,7 +333,7 @@ cover("patrol", 20, "TOWN", "night", A, [(3.0, "PING", "Lamp nine, fine. Lamp te
       wide=-0.9, wlens=30, plan=[                                # ep4 fix: hand-laid dolly/pan/over-shoulder (the auto view pointed at the road and cut Ping)
           (0, "K", dict(keys=[(0, (12.2, -1.3, 1.05), (14.6, 2.2, 0.55), 32), (8.4, (20.6, -1.1, 1.0), (22.2, 2.2, 0.55), 32)])),
           (8.4, "K", dict(keys=[(8.4, (26.6, -1.5, 0.95), (22.3, 2.2, 0.6), 40), (14.2, (26.6, -1.5, 0.95), (27.7, 2.2, 0.6), 40)])),
-          (14.2, "K", dict(keys=[(14.2, (23.6, 4.3, 1.55), (34.0, 0.4, 1.0), 32), (20, (24.4, 4.0, 1.45), (34.0, 0.4, 1.0), 35)]))], after=a)
+          (14.2, "K", dict(keys=[(14.2, (24.2, 0.2, 1.25), (33.0, 1.8, 0.9), 30), (20, (24.7, 0.3, 1.2), (33.0, 1.7, 0.9), 32)]))], after=a)
 # 9. the fog creeps in along main street
 def a():
     town_base(5.0, night=True); fog_show(0.0)
@@ -395,7 +404,7 @@ for n in FOLK[:12]:
     elif k == 1: A[n].pose(t, "scared").go(t + 0.4, t + 1.4, A[n].pos(0).x - r_.uniform(0.4, 0.8), A[n].pos(0).y, "walk")   # backs off
     elif k == 2: A[n].look(t, t + 2.5, r_.uniform(-0.8, 0.8), 0.1).pose(t + 2.6, "scared")    # looks round for the others first
     else: A[n].face(t, E + r_.uniform(-1.2, 1.2)).face(t + 1.2, E).pose(t + 1.5, "scared")
-A["OfficerPing"] = Act(16.8, 2.4, W_ + 0.3).pose(1.6, "point").pose(5.0, "stand").face(5.2, W_); A["PostgimZip"] = Act(15.3, -0.7, E).hop(7.6, 0.12).face(9.5, W_ + 0.6)
+A["OfficerPing"] = Act(16.8, 2.4, W_ + 0.3).pose(1.6, "point").pose(5.0, "stand").face(5.2, W_); A["PostgimZip"] = Act(15.3, -0.7, E).hop(7.6, 0.12).look(9.5, 11.5, 0.9, 0.1)
 def a(): town_base(5.0, night=True); fog_show(0.0)
 cover("town_wakes", 15, "TOWN", "night", A, [(2.0, "PING", "Everybody stay behind the lamp line!"), (8.0, "ZIP", "What is it? Is it a game? Is it a glitch?")],
       plan=[(0, "K", dict(keys=[(0, (20.2, 2.9, 1.5), (13.4, -0.4, 0.6), 30), (6.0, (19.7, 2.6, 1.4), (13.2, -0.5, 0.6), 30)])),      # past Ping onto the crowd
