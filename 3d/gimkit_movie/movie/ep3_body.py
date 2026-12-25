@@ -3,6 +3,32 @@ SET_LIST = [("TOWN", g2.town, (0, 0, 0)), ("HOME", g2.home, (300, 0, 0)), ("DINE
 EXN = [e[0] for e in gc.EXTRAS]; NMN = [e[0] for e in gc.NAMED]
 GIMS = [gc.JACK_GIM, gc.WILL_GIM, gc.EMMA_GIM] + gc.NAMED + [g for g in gc.NAMED2 if g[0] in ("DJLoop", "BakerCrumb", "PostgimZip")] + gc.EXTRAS[:30]
 # ==== SHOTS
+S.render.resolution_x = 1920; S.render.resolution_y = 804; cam.data.sensor_fit = "HORIZONTAL"        # director 12/24: every episode 1920x804 (2.39:1)
+_KR = {}
+def _kr_lights(setk):
+    if setk not in _KR:
+        out = []
+        for nm, size, col in (("Key", 2.5, (1.0, 0.93, 0.82)), ("Rim", 1.5, (0.8, 0.88, 1.0))):
+            L = bpy.data.objects.new("%s_%s" % (nm, setk), bpy.data.lights.new("%s_%s" % (nm, setk), "AREA")); L.data.size = size; L.data.color = col; L.data.energy = 0.0
+            S.collection.objects.link(L); L.rotation_mode = "QUATERNION"; out.append(L)
+            L.data.keyframe_insert("energy", frame=1)
+        _KR[setk] = out
+    return _KR[setk]
+KR_E = {"day": (260, 420), "dusk": (180, 360), "night": (90, 260), "indoor": (60, 160), "dawn_in": (50, 130), "game": (220, 380)}
+_shot0 = shot
+def shot(name, secs, setk, cam, acts, look, lines=(), who=None, after=None, who_after=None):
+    """ep3 fix 12/24: every shot gets a key light from the lens side and a rim light behind its subjects, on only during the shot."""
+    r = _shot0(name, secs, setk, cam, acts, look, lines, who=who, after=after, who_after=who_after)
+    if (ONLY and name not in ONLY) or not cam: return r
+    O_ = Vector(ORG[setk]); ks = [k for k in cam if k]; ce = sum((Vector(k[1]) for k in ks), Vector()) / len(ks); tg = sum((Vector(k[2]) for k in ks), Vector()) / len(ks)
+    d = ce - tg; d.z = 0; d = d.normalized() if d.length > 1e-3 else Vector((0, -1, 0)); side = Vector((-d.y, d.x, 0))
+    ek, er = KR_E.get(look, (180, 300)); key, rim = _kr_lights(setk)
+    for L, pos, e in ((key, tg + (d * 0.8 + side * 0.9).normalized() * 3.2 + Vector((0, 0, 2.6)), ek), (rim, tg - d * 3.0 - side * 0.8 + Vector((0, 0, 2.4)), er)):
+        L.location = O_ + pos; L.rotation_quaternion = ((tg + Vector((0, 0, 0.5))) - pos).to_track_quat("-Z", "Y")
+        for f in (ST.f0, ST.f1): L.keyframe_insert("location", frame=f); L.keyframe_insert("rotation_quaternion", frame=f)
+        for f, v in ((ST.f0 - 1, 0.0), (ST.f0, e), (ST.f1, e), (ST.f1 + 1, 0.0)):
+            if f >= 1: L.data.energy = v; L.data.keyframe_insert("energy", frame=f)
+    return r
 # ---- checked coverage (round-2 camera fixes): every hold is ray-tested against the set, the other actors and the fog before it is used
 FOGS = []                                                       # (set-local centre, radius) of fog cubes the lens must keep clear of
 def _hd(A, n, t): p = A[n].pos(t); return Vector((p.x, p.y, p.z + (1.2 if n == "SlimeKing" else 0.55)))
@@ -204,13 +230,13 @@ A["Mama"].go(0.5, 2.0, 2.0, 3.2, "walk").face(2.2, So).hop(3.0, 0.12).go(3.5, 4.
 A["JackGim"].hop(9.5, 0.3).pose(10, "cheer").pose(13, "stand"); A["WilliamGim"].look(15, 18, 0.0, -0.4)
 cover("porridge", 24, "HOME", "dawn_in", A, [(1.0, "MAMA", "Eat up. Nobody leaves my table empty."), (4.5, "EMMA", "Thank you, Mrs. Dotterson."),
       (7.0, "MAMA", "Mama. Everyone calls me Mama."), (9.6, "JACK", "This tastes like a level up."), (12.5, "POPS", "That is the energy. Do not spill it."),
-      (15.2, "WILLIAM", "It is counting down in the bowl."), (18.0, "POPS", "Everything here counts down. That is why we work."), (21.6, "DOT", "Jack has zero! I checked!")], wide=-pi / 2 + 0.5, ch=1.2)
+      (15.2, "WILLIAM", "It is counting down in the bowl."), (18.0, "POPS", "Everything here counts down. That is why we work."), (21.6, "DOT", "Jack has zero! I checked!")], wide=pi / 2 - 0.45, wh=1.6, ch=1.2, wnames=KG + ["Mama"])
 # 4. the energy rule
 A = stand({"Pops": (2.4, 4.3, So), "Mama": (1.6, 3.4, E), "Dot": (3.2, 3.6, W_ + 0.3), "JackGim": (2.0, 2.5, N), "WilliamGim": (2.8, 2.5, N), "EmmaGim": (3.3, 2.9, W_ + 0.6)})
 A["Pops"].go(4, 6, 2.4, 3.9, "walk"); A["JackGim"].pose(10.5, "scared").pose(13, "stand"); A["EmmaGim"].look(14, 19, -0.5)
 cover("energy_rule", 20, "HOME", "dawn_in", A, [(0.6, "POPS", "Energy is money. Energy is food."), (3.4, "POPS", "Run out, and you fade. Grey. Quiet."),
       (6.6, "WILLIAM", "So it is a currency and a health bar."), (9.4, "JACK", "And we have none of either."), (12.4, "MAMA", "Then you earn some. Chef Byte needs hands."),
-      (15.6, "EMMA", "We do not have hands."), (17.6, "MAMA", "Neither does Chef. Go on.")], wide=-pi / 2 - 0.5, ch=1.2)
+      (15.6, "EMMA", "We do not have hands."), (17.6, "MAMA", "Neither does Chef. Go on.")], wide=pi / 2 - 0.45, wh=1.6, ch=1.2, wnames=KG + ["Pops"])
 # 5. walk to the diner, Dot leading
 A = {}; stroll(A, FOLK[:16], 31, 14)
 A.update({"Dot": Act(14, -0.6, W_).go(0, 14, 1, -0.6, "walk").hop(5, 0.25).hop(10, 0.25), "JackGim": Act(15.2, -0.2, W_).go(0.3, 14, 2.2, -0.2, "walk"),
@@ -224,7 +250,7 @@ cover("diner_hire", 22, "DINER", "indoor", A, [(0.8, "DOT", "Chef! I brought you
       (6.6, "JACK", "In a game, a thousand times."), (8.8, "CHEF", "This is a game. Different rules."), (11.6, "WILLIAM", "What does it pay?"),
       (13.4, "CHEF", "Ten energy a plate. Drop one, I keep it."), (16.6, "JACK", "We are going to be rich."), (19.2, "EMMA", "We are going to be fine. Probably.")], wide=-0.5, ch=0.9)
 # 7. the lunch rush goes wrong
-A = stand({"ChefByte": (5.2, 5.4, So), "JackGim": (3.2, 3.2, E), "WilliamGim": (6.0, 3.2, W_), "EmmaGim": (2.6, 1.8, E), "Coinz": (2.6, 1.05, E, "sit", 0.22),
+A = stand({"ChefByte": (7.7, 3.0, W_ + 0.4), "JackGim": (3.2, 3.2, E), "WilliamGim": (6.0, 3.2, W_), "EmmaGim": (2.6, 1.8, E), "Coinz": (2.6, 1.05, E, "sit", 0.22),
            "Towngim1": (5.2, 1.05, W_, "sit", 0.22) if "Towngim1" in GIM else (5.2, 1.05, W_), "Astro": (7.8, 1.05, W_, "sit", 0.22), "Pumpkin": (3.1, 3.8, N, "sit", 0.42), "Boo": (4.1, 3.8, N, "sit", 0.42)})
 A.pop("Towngim1", None)
 A["JackGim"].go(1, 2.5, 4.4, 2.0, "run").go(3, 4.5, 3.0, 1.4, "run").tumble(0).hop(5.0, 0.45).pose(5.4, "scared").go(6, 8, 6.0, 2.4, "run").hop(12, 0.3).pose(12.4, "fall").pose(14, "stand")
@@ -244,8 +270,8 @@ A["ChefByte"].look(11.0, 12.0, -0.5).hop(12.2, 0.12).pose(19.0, "cheer").pose(21
 cover("system", 22, "DINER", "indoor", A, [(0.6, "WILLIAM", "Jack takes the left booths. Emma, the right."), (3.6, "WILLIAM", "I stand here and call the orders."),
       (6.4, "JACK", "So you stand still and we run."), (8.6, "WILLIAM", "Yes. That is the elegant part."), (12.0, "CHEF", "Huh. Nobody has dropped anything in a minute."),
       (15.4, "EMMA", "One minute is our record."), (18.6, "CHEF", "Kid. You have a head for kitchens.")], wide=-pi / 2 + 0.3, wh=1.5, wlens=26, wnames=["ChefByte"] + KG, ch=0.9,
-      plan=[(0, "W", dict(ang=-pi / 2 - 0.75, h=1.2, lens=24, long=1)), (3.4, "WilliamGim", dict(ang=-pi / 2 + 0.1, d=3.4, lens=45)), (6.2, "W", dict(ang=-pi / 2 - 0.75, h=1.2, lens=24, long=1)),
-            (11.8, "ChefByte", dict(ang=-pi / 2 + 0.35, d=3.3, lens=45, h=0.9)), (15.2, "W", dict(ang=-pi / 2 - 0.75, h=1.2, lens=24)),
+      plan=[(0, "K", dict(keys=[(0, (0.55, 0.45, 1.75), (5.6, 3.2, 0.45), 32), (3.4, (0.6, 0.5, 1.75), (5.4, 3.1, 0.45), 32)])), (3.4, "WilliamGim", dict(ang=-pi / 2 + 0.1, d=3.4, lens=45)), (6.2, "K", dict(keys=[(6.2, (0.55, 0.45, 1.75), (5.4, 2.6, 0.45), 30), (11.8, (0.75, 0.45, 1.8), (5.9, 2.6, 0.45), 30)])),
+            (11.8, "ChefByte", dict(ang=-pi / 2 + 0.35, d=3.3, lens=45, h=0.9)), (15.2, "K", dict(keys=[(15.2, (0.6, 0.45, 1.75), (5.9, 2.7, 0.45), 30), (18.4, (0.7, 0.5, 1.75), (6.1, 2.8, 0.45), 30)])),
             (18.4, ("ChefByte", "WilliamGim"), dict(ang=-pi / 2 + 0.25, h=1.0, lens=38))])      # ep3 fix 12/24: one side of the counter, three setups
 # 9. pay day
 A = stand({"Coinz": (4.2, 2.2, N), "JackGim": (3.6, 3.2, So), "WilliamGim": (4.4, 3.4, So), "EmmaGim": (5.2, 3.2, So), "ChefByte": (6.6, 2.5, W_ + 0.6)})
@@ -273,7 +299,7 @@ cover("dayoff", 20, "TOWN", "dusk", A, [(0.6, "POPS", "Once a week the server sl
 A = {}; r_ = random.Random(4)
 for i, n in enumerate(FOLK[:18]):
     x = -16 + i * 1.8; tx = x + r_.uniform(-1, 1); tx = tx if abs(tx) > 2.4 else math.copysign(2.6, tx or 1)
-    A[n] = Act(x, r_.choice((-3.2, 3.2)), N if i % 2 else So).go(1 + r_.uniform(0, 3), 6 + r_.uniform(0, 4), tx, r_.uniform(-1.5, 1.5), "walk").hop(12 + r_.uniform(0, 4), r_.uniform(0.15, 0.32))
+    y0 = 3.2 if abs(x) < 4.5 else r_.choice((-3.2, 3.2)); A[n] = Act(x, y0, N if i % 2 else So).go(1 + r_.uniform(0, 3), 6 + r_.uniform(0, 4), tx, r_.uniform(-1.5, 1.5), "walk").hop(12 + r_.uniform(0, 4), r_.uniform(0.15, 0.32))
 A["Sprocket"] = Act(-6, 0.3, E).go(0, 6, -2.2, 1.9, "run").go(8, 13, -4, 1, "run").go(14, 19, 6, -1.9, "run")
 A["MayorPip"] = Act(0.3, -2.0, So).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand").hop(7.6, 0.12).look(7.4, 9.6, -0.5).hop(15.0, 0.15)    # ep3 fix 12/24: was inside the fountain
 cover("setup", 19, "TOWN", "dusk", A, [(2.0, "MAYOR", "Lanterns left! Bunting right! Confetti, wait for it!"), (7.0, "SPROCKET", "Which right? Your right or my right?"),
@@ -297,7 +323,7 @@ cover("window", 20, "HOME", "night", A, [(0.8, "WILLIAM", "You are counting some
 # =================================================================== CHAPTER 6: DAY OFF
 # 15. Bolt Day opens
 A = {}; crowd(A, FOLK[:26], 15, (-8, 8, -4.0, -2.2), face=N, cheer_at=(4, 15))
-A.update(trio(-2.4, -1.6, N + 0.3)); A["Dot"] = Act(-3.4, -1.4, N); A["MayorPip"] = Act(0, -1.05, So, "stand", 0.4); A["Sprocket"] = Act(3.0, -1.4, N)
+A.update(trio(-2.4, -1.6, N + 0.3)); A["Dot"] = Act(-3.4, -1.4, N); A["MayorPip"] = Act(0.3, -1.95, So); A["Sprocket"] = Act(3.0, -1.4, N)
 A["MayorPip"].pose(3, "cheer").pose(6, "stand")
 def a(): town_base(2.0); burst(4, -4, 3, 6, (1.0, 0.8, 0.3)); burst(4.6, 4, 3, 6.5, (0.4, 0.9, 1.0))
 scene("bolt_day", 26, "TOWN", "day", A, [(1.0, "MAYOR", "Citizens of Gimtopia! Happy Bolt Day!"), (5.6, "SPROCKET", "Confetti! Now! Was that now?"),
@@ -305,7 +331,7 @@ scene("bolt_day", 26, "TOWN", "day", A, [(1.0, "MAYOR", "Citizens of Gimtopia! H
       (19.4, "EMMA", "Look at them. Nobody is wearing a game face."), (23.0, "JACK", "No eyebrows. Just vibes.")], view=-pi / 2 - 0.2, dist=8, after=a)
 # 16. the Mayor's speech
 A = {}; crowd(A, FOLK[:26], 16, (-8, 8, -4.0, -2.2), face=N)
-A.update(trio(-2.4, -1.6, N + 0.3)); A["MayorPip"] = Act(0, -1.05, So, "stand", 0.4); A["NanaGloop"] = Act(4.4, -2.6, N)
+A.update(trio(-2.4, -1.6, N + 0.3)); A["MayorPip"] = Act(0.3, -1.95, So); A["NanaGloop"] = Act(4.4, -2.6, N)
 A["MayorPip"].pose(6, "point").pose(9, "stand").hop(17, 0.2).pose(17.2, "cheer").pose(20, "stand")
 cover("speech", 22, "TOWN", "day", A, [(0.6, "MAYOR", "One year ago, the server crashed for an hour."), (4.0, "MAYOR", "And we survived! Mostly! Ahem."),
       (7.2, "MAYOR", "Today, we celebrate not crashing!"), (10.0, "NANA", "He gives this speech every week."), (12.6, "EMMA", "Does it ever change?"),
