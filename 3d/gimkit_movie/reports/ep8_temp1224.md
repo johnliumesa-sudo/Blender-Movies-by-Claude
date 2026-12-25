@@ -94,7 +94,7 @@ Lower than pass 2 (7/6/7): a new critic and the real 2.39 crop, which is harsher
 Asked: slip contacts, recut slip at 3.1 s with a front two-shot, an over-the-shoulder look-down in top, rim light if time.
 Done:
 - **Slip contacts, checked numerically per frame** (bounding boxes of Jack's meshes against the ledge slabs and Dagon's meshes, every 2nd
-  frame; script logic in the commit message history). Jack clings at x = X6-1.34 (outside the plank), slides off toward camera
+  frame; `movie/ep8_check_clear.py`). Jack clings at x = X6-1.34 (outside the plank), slides off toward camera
   (y -1.45) before dropping so he never passes through the ledge below, and Dagon stays 0.85-1.1 m under him through the
   catch and lift and slides out sideways before Jack steps onto the ledge. The check now reports 0 slab overlaps and 2 frames of 5-6 cm
   bounding-box contact with Dagon. Bounding boxes are looser than the meshes, so this is probably wing tips beside him.
