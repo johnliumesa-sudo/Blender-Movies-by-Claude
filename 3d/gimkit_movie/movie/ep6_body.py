@@ -10,8 +10,10 @@ KG = ["JackGim", "WilliamGim", "EmmaGim"]; FG = ["Fogged1", "Fogged2", "Fogged3"
 NEST = PP["nests"]
 SET_OF = {}                                                      # shot name -> the one set it is filmed on
 _shot_all = shot
-def shot(name, secs, setk, *a_, **k_):
-    SET_OF[name] = setk; return _shot_all(name, secs, setk, *a_, **k_)
+def shot(name, secs, setk, cam, *a_, **k_):
+    SET_OF[name] = setk; r_ = _shot_all(name, secs, setk, cam, *a_, **k_)
+    if not (ONLY and name not in ONLY): dof(cam)                 # every shot gets depth of field keyed per camera hold
+    return r_
 def sets_on_layers():
     """Only the set a shot is filmed on exists during that shot: every other set root is scaled to zero (constant keys),
     so no set ever shows in another set's shots (director's note 5). Lights of hidden sets are switched off too."""
@@ -81,7 +83,8 @@ def qscreen(rnd, q, answers, right, t_q, t_ans, score0, score1, t_end=None, secs
         x = -1.52 if i % 2 == 0 else 1.52; z = 3.12 if i < 2 else 2.52
         m = g3.glow(c, 1.6); tile = g3.prim("cube", (1.42, 0.02, 0.26), (x, y + 0.02, z), m, R, bevel=0.04); appear(tile, 0, end)
         ekey(m, ST.f0, 0.0); ekey(m, ST.fr(t_q) - 1, 0.0); ekey(m, ST.fr(t_q) + 4, 1.6); ekey(m, ST.fr(t_ans), 1.6); ekey(m, ST.fr(t_ans) + 3, 6.0 if i == right else 0.15)
-        tx("ABCD"[i], x - 1.2, z, 0.2, (1, 1, 1), t_q, end, 3.0); tx(a_, x + 0.1, z, 0.24, (1, 1, 1), t_q, end, 3.0)
+        tc = (0.12, 0.1, 0.05) if i == 2 else (1, 1, 1); te = 0.0 if i == 2 else 3.0
+        tx("ABCD"[i], x - 1.2, z, 0.22, tc, t_q, end, te); tx(a_, x + 0.1, z, 0.28, tc, t_q, end, te)
 def q_fog(t0=0, t1=999):
     R = SETS["ARENA"][0]; r = random.Random(7)
     for i in range(10):
@@ -120,8 +123,24 @@ LET = {("halfmap", 0), ("halfmap", 1), ("halfmap", 3), ("rustle", 3), ("finx", 4
        ("onward", 1), ("onward", 2), ("arena_door", 1)}      # holds where the camera director's re-aim looked better than the hand framing
 gk_direct.KEEP |= {(n, i) for n in NAMES for i in range(12)} - LET
 HAND = ((0, -6.6, 2.2), (0, 3.0, 1.6), 30)                       # the hand-off 6->7 framing (episode 7 opens on the same)
-Q_C1 = ((1.2, 1.9, 0.7), (0, 4.4, 0.62), 50); Q_C2 = ((-1.3, 1.9, 0.7), (0, 4.4, 0.62), 50)      # Quizmaster Q close shots, either side
-def REV(x=0.0, y=-5.2, z=2.6, lens=28): return ((x, y - 0.9, z + 0.25), (0, 4.8, 1.65), lens)                    # over the contestants to Q and the question panel
+def REV(x=0.0, y=-5.2, z=2.6, lens=28): return ((x, y - 0.9, z + 0.4), (0, 4.8, 2.3), lens)                     # over the contestants to Q and the whole question screen (fits the 2.39 frame)
+Q_C1 = ((0.25, 0.2, 0.95), (0, 4.4, 0.52), 55); Q_C2 = ((-0.3, 0.2, 0.95), (0, 4.4, 0.52), 55)      # Q from between the contestants (their eye line), with headroom
+def MED(x, y=1.0, side=0.3, d=4.3, lens=50, push=0.0, two=None):
+    """Contestant medium shot from in front (the screen side), eye level, 3/4 turned by side (rad), framed with
+    headroom for the 2.39 frame. two: x of a second contestant to hold in a two-shot. push: metres of slow push-in."""
+    cx = x if two is None else (x + two) / 2; dd = d if two is None else d + 0.25 * abs(two - x)
+    cam = (cx + dd * math.sin(side), y + dd * math.cos(side), 0.72); tgt = (cx, y, 0.46)
+    if not push: return cam, tgt, lens
+    c1 = tuple(c + (t_ - c) * push / dd for c, t_ in zip(cam, tgt)); c1 = (c1[0], c1[1], 0.7)
+    return cam, tgt, lens, c1, tgt
+def dof(keys_):
+    """Depth of field per camera hold: shallow (f/2.8) on lenses of 45 mm and up, deep on the wides. Keys hold constant to the next cut."""
+    C = S.camera.data; C.dof.use_dof = True
+    for k_ in keys_:
+        if k_ is None: continue
+        t_, p_, q_, l_ = k_; fr_ = ST.fr(t_)
+        C.dof.focus_distance = (Vector(q_) - Vector(p_)).length; C.dof.aperture_fstop = 2.8 if l_ >= 45 else 11.0
+        C.dof.keyframe_insert("focus_distance", frame=fr_); C.dof.keyframe_insert("aperture_fstop", frame=fr_)
 
 # =================================================================== CHAPTER 11: COMPANIONS
 # 1. through the gate (hand-off 5->6 held)
@@ -318,10 +337,10 @@ def a():
 scene("round1", 24, "ARENA", "game", A, [(2.0, "QUIZ", "Round one. Twelve times twelve."), (6.8, "WILLIAM", "One hundred forty four."), (10.0, "QUIZ", "Correct. How loud of you."),
       (14.4, "EMMA", "Go William!"), (17.6, "WILLIAM", "Times tables are my love language.")],
       keys=K(24, (0,) + REV(-1.4, -5.0, 2.4),
-             (6.5, (-4.4, 4.0, 0.9), (-3.0, 1.0, 0.6), 50),
+             (6.5,) + MED(-3.0, side=-0.3, push=0.5),
              (9.8,) + Q_C1,
-             (14.2, (0.6, 3.3, 0.9), (-0.7, 1.0, 0.6), 45),
-             (17.3, (-5.2, 3.2, 1.0), (-2.3, 1.0, 0.6), 40),
+             (14.2,) + MED(-0.6, side=0.35),
+             (17.3,) + MED(-3.0, side=-0.25, lens=45, two=-1.8),
              (20.6, (6.5, 5.0, 3.2), (0.4, 1.2, 0.4), 28)), after=a)
 # 17. round 2: the fog answers
 A = contest(lambda A: A["Fogged1"].hop(6.4, 0.2))
@@ -332,9 +351,9 @@ def a():
 scene("round2", 22, "ARENA", "game", A, [(1.6, "QUIZ", "Round two. The capital of France."), (6.6, "GLITCH", "Paris."), (9.6, "EMMA", "They can answer?"),
       (12.0, "WILLIAM", "They remember everything. They just do not care anymore."), (17.0, "QUIZ", "One all.")],
       keys=K(22, (0,) + REV(1.4, -5.0, 2.4),
-             (6.2, (2.5, 4.2, 0.9), (1.4, 1.0, 0.6), 45),
-             (9.4, (-1.5, 3.8, 0.9), (-0.9, 1.0, 0.6), 45),
-             (11.8, (-4.8, 3.6, 0.9), (-2.8, 1.0, 0.6), 50),
+             (6.2,) + MED(1.0, side=0.3),
+             (9.4,) + MED(-0.6, side=-0.2, lens=45, two=-1.8),
+             (11.8,) + MED(-3.0, side=-0.3, push=0.4),
              (16.8,) + Q_C2,
              (19.2,) + REV(0, -5.4, 2.8, 30)), after=a)
 # 18. round 3: William again
@@ -345,11 +364,11 @@ def a():
 scene("round3", 22, "ARENA", "game", A, [(1.6, "QUIZ", "H two O is better known as?"), (5.0, "WILLIAM", "Water!"), (7.4, "QUIZ", "Correct. Two to one."),
       (11.0, "JACK", "Okay, my turn. I got the next one."), (15.4, "EMMA", "You sure?"), (17.4, "JACK", "I was born ready.")],
       keys=K(22, (0, (-5.6, 3.7, 1.6), (0, 2.5, 0.8), 26),
-             (4.7, (-4.2, 3.8, 0.8), (-3.0, 1.0, 0.6), 50),
+             (4.7,) + MED(-3.0, side=-0.3),
              (7.2,) + REV(-1.0, -5.0, 2.5),
-             (10.8, (-1.3, 3.8, 0.9), (-1.8, 1.0, 0.6), 50),
-             (15.2, (0.6, 3.4, 0.9), (-0.6, 1.0, 0.6), 50),
-             (17.2, (-2.7, 3.9, 0.7), (-1.8, 1.0, 0.6), 55),
+             (10.8,) + MED(-1.8, side=0.3),
+             (15.2,) + MED(-0.6, side=0.3, lens=45, two=-1.8),
+             (17.2,) + MED(-1.8, side=-0.2, lens=55, push=0.5),
              (19.6, (6.5, 5.0, 3.2), (0.4, 1.2, 0.4), 28)), after=a)
 # 19. Jack freezes
 A = contest(lambda A: (A["JackGim"].look(3, 9, -0.9, 0).look(9, 14, 0, 0).pose(13, "scared"), A["Fogged3"].hop(16.0, 0.2), A["EmmaGim"].face(5, W_ - 0.6)))
@@ -359,12 +378,12 @@ def a():
 scene("freeze", 26, "ARENA", "game", A, [(1.6, "QUIZ", "Round four. How many sides on a triangle?"), (6.4, "EMMA", "Jack. Jack, that is yours."), (9.6, "JACK", "It is... it has... um."),
       (13.6, "QUIZ", "Tick. Tock."), (16.4, "GLITCH", "Three."), (19.4, "QUIZ", "Two all. One question left."), (22.6, "JACK", "I knew that. I knew that!")],
       keys=K(26, (0,) + REV(0.8, -5.2, 2.6),
-             (6.2, (-1.4, 3.9, 0.9), (-1.2, 1.0, 0.6), 45),
-             (10.0, (-2.5, 3.7, 0.7), (-1.8, 1.0, 0.62), 60, (-2.3, 3.0, 0.7), (-1.8, 1.0, 0.62)),
+             (6.2,) + MED(-0.6, side=0.25, lens=45, two=-1.8),
+             (10.0,) + MED(-1.8, side=-0.15, lens=60, d=4.8, push=1.2),
              (14.0,) + Q_C1,
-             (16.3, (4.5, 4.2, 0.9), (3.4, 1.0, 0.6), 45),
+             (16.3,) + MED(3.6, side=0.3),
              (19.2,) + REV(-0.8, -5.4, 2.8, 30),
-             (22.4, (-3.0, 3.7, 0.9), (-1.5, 1.0, 0.6), 45)), after=a)
+             (22.4,) + MED(-1.8, side=-0.3)), after=a)
 # 20. huddle (an arc open to the south, pets looking up at them)
 A = stand({"JackGim": (-1.8, 0.4, So), "WilliamGim": (-3.0, -0.3, So + 0.6), "EmmaGim": (-0.6, -0.3, So - 0.6)}); A.update(fog_at_pads()); A["QuizmasterQ"] = Act(0, 4.4, So)
 A.update({"Finx": Act(0.3, -1.5, N + 0.5, "sit"), "Dagon": Act(-1.8, -1.1, N, "sit"), "Axolotl": Act(-3.8, -1.5, N - 0.5, "sit")}); A["Sprocket"] = Act(-4.9, 0.6, E - 0.3)
@@ -386,11 +405,11 @@ def a():
 scene("final_q", 24, "ARENA", "game", A, [(1.8, "QUIZ", "Final question. The fastest land animal."), (9.6, "EMMA", "Cheetah!"), (12.0, "QUIZ", "Correct."),
       (15.0, "WILLIAM", "She buzzed before he finished reading!"), (19.4, "JACK", "Finx energy. Fast like Finx.")],
       keys=K(24, (0,) + REV(0, -5.2, 2.6),
-             (5.0, (0.9, 3.5, 0.8), (-0.6, 1.0, 0.6), 50, (0.6, 3.0, 0.8), (-0.6, 1.0, 0.6)),
+             (5.0,) + MED(-0.6, side=0.3, push=0.8),
              (9.3, (-4.6, 4.2, 1.2), (-1.5, 1.0, 0.65), 35),
              (11.8,) + REV(-1.2, -5.2, 2.6),
-             (14.8, (-4.6, 3.4, 0.9), (-3.0, 1.0, 0.6), 50),
-             (19.2, (-2.6, 3.9, 0.9), (-1.5, 0.8, 0.5), 40)), after=a)
+             (14.8,) + MED(-3.0, side=-0.3),
+             (19.2,) + MED(-1.8, side=0.2, lens=45, two=-0.6)), after=a)
 # 22. the win
 A = contest(lambda A: [A[n].hop(0.6 + 0.2 * i, 0.4).pose(1.2, "cheer") for i, n in enumerate(KG)] and [A[n].pose(3 + 0.3 * i, "scared") for i, n in enumerate(FG)])
 A["Dagon"] = Act(-1.2, -0.2, N, "fly", z=1.2); A["Finx"].hop(1.4, 0.3)
@@ -399,8 +418,8 @@ def a():
     burst("ARENA", (-1.2, -0.2, 1.4), 1.0, (1.0, 0.85, 0.3), 14, 1.8, (0, 0, 1), 0.06, 1.2, 21)
 scene("win", 18, "ARENA", "game", A, [(0.6, "JACK", "Yes! Three to two!"), (4.4, "EMMA", "We did it!"), (8.4, "QUIZ", "Three... to... two.")],
       keys=K(18, (0, (-3.3, 4.9, 1.1), (-1.8, 0.8, 0.7), 32),
-             (4.2, (0.5, 3.4, 0.8), (-1.0, 1.0, 0.6), 45),
-             (6.2, (5.0, 4.7, 1.0), (3.2, 1.0, 0.6), 38),
+             (4.2,) + MED(-0.6, side=0.3),
+             (6.2,) + MED(3.6, side=0.3, lens=40, two=2.3),
              (8.2,) + Q_C1,
              (12.0, (0, -6.6, 2.9), (0, 4.8, 1.65), 28, (0, -5.8, 2.8), (0, 4.8, 1.65))), after=a)
 # 23. Q snaps out of it
