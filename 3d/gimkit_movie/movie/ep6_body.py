@@ -6,6 +6,7 @@ PETS = ["dagon", "axolotl", "finx"]
 S.render.resolution_y = 804                                     # 2.39:1 scope frame (1920 x 804), the film standard; the shared runner still sets 16:9
 # ==== SHOTS
 GT = SETS["GATE"][1]; PP = SETS["PETPARK"][1]; AR = SETS["ARENA"][1]
+gs.area(SETS["ARENA"][0], (0, 6.4, 1.9), 2.0, 260, (0.75, 0.9, 1.0), rot=(-1.35, 0, 0), name="ep6_q_rim"); gs.area(SETS["ARENA"][0], (-2.2, 1.0, 2.6), 2.0, 300, (1.0, 0.92, 0.85), rot=(0.9, 0, -2.4), name="ep6_q_key")
 for b_ in AR["bolts"]: b_.scale = (0, 0, 0)                     # the collect-mode energy bolts are not part of this quiz and float in front of the close shots
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FG = ["Fogged1", "Fogged2", "Fogged3", "Fogged4"]
 NEST = PP["nests"]
@@ -124,7 +125,7 @@ LET = {("halfmap", 0), ("halfmap", 1), ("halfmap", 3), ("rustle", 3), ("finx", 4
        ("onward", 1), ("onward", 2), ("arena_door", 1)}      # holds where the camera director's re-aim looked better than the hand framing
 gk_direct.KEEP |= {(n, i) for n in NAMES for i in range(12)} - LET
 HAND = ((0, -6.6, 2.2), (0, 3.0, 1.6), 30)                       # the hand-off 6->7 framing (episode 7 opens on the same)
-def REV(x=0.0, y=-5.2, z=2.6, lens=28): return ((x, y - 0.9, z + 0.4), (0, 4.8, 2.3), lens)                     # over the contestants to Q and the whole question screen (fits the 2.39 frame)
+def REV(x=0.0, y=-5.2, z=2.6, lens=28): return ((x, y - 0.9, z + 0.4), (0, 4.8, 2.3), lens, (x * 0.7, y + 0.5, z + 0.1), (0, 4.8, 2.4))   # slow push toward the screen                     # over the contestants to Q and the whole question screen (fits the 2.39 frame)
 Q_C1 = ((0.25, 0.2, 0.95), (0, 4.4, 0.52), 55); Q_C2 = ((-0.3, 0.2, 0.95), (0, 4.4, 0.52), 55)      # Q from between the contestants (their eye line), with headroom
 def MED(x, y=1.0, side=0.3, d=3.0, lens=35, push=0.0, two=None):
     """Contestant medium shot from in front (the screen side), eye level, 3/4 turned by side (rad), framed with
@@ -152,14 +153,14 @@ for n in KG + ["Sprocket"]: A[n].face(3, N)
 A["JackGim"].go(4, 11.5, 0, 13.5, "walk"); A["EmmaGim"].go(4.8, 12.5, -0.55, 13.0, "walk"); A["WilliamGim"].go(5.4, 13, 0.55, 13.2, "walk"); A["Sprocket"].go(8.4, 13.9, 0.3, 11.8, "walk")
 def a():
     for i, d in enumerate(GT["door"]): x0 = d.location.x; keyv(d, "location", 1, (x0 + (-1.45 if i == 0 else 1.45), d.location.y, d.location.z))
-    glowk(GT["door_glow"], 0, 3.0); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
+    glowk(GT["door_glow"], 0, 1.4); lights(GT["lights"][:4], 800); lights(GT["lights"][4:], 300)
     R_ = SETS["GATE"][0]                                         # key + rim where the walk really happens (the set's own lights sit by the turnstiles at y 0-1.4)
     gs.area(R_, (-2.6, 6.2, 3.6), 3.0, 900, (1.0, 0.95, 0.9), rot=(0.75, 0, -0.6), name="ep6_key")
     gs.area(R_, (0, 11.4, 2.6), 2.5, 500, (1.0, 0.75, 0.45), rot=(-1.2, 0, 0), name="ep6_rim")
 scene("through", 14, "GATE", "backstage", A, [(2.0, "SPROCKET", "Okay. Stay close. Do not touch the unloaded bits.")],
       keys=K(14, (0, (0, 2, 1.0), (0, 7.4, 0.5), 35, (0, 2.5, 1.0), (0, 7.4, 0.5)),
              (3.2, (-3.5, 9.4, 1.2), (0.3, 7.6, 0.6), 28, (-3.5, 9.4, 1.2), (0.0, 8.8, 0.6)),
-             (7.6, (0.4, 2.0, 1.1), (0, 10, 1.2), 30, (0.4, 2.0, 1.7), (0, 10, 1.9))), after=a)     # pedestal up and tilt as they go through (the old dolly drove the lens into a cone prop at y 2.7: white frames)
+             (7.6, (-1.6, 4.6, 1.0), (0, 10.4, 0.9), 30, (-1.3, 5.6, 1.15), (0, 10.4, 1.2))), after=a)     # follow them through the door (the old dolly from y 2 sat in the gate's signage: white frames)
 # 2. the half-loaded map
 A = trio(0, 0.8, N, dx=1.2); A["Sprocket"] = Act(1.8, 1.4, N)
 A["JackGim"].go(1, 9, 0, 4.5, "walk"); A["WilliamGim"].go(1.15, 9.15, 1.2, 4.1, "walk"); A["EmmaGim"].go(1.3, 9.3, -1.2, 4.1, "walk"); A["Sprocket"].go(1.4, 9, 2.0, 4.8, "walk").face(9.4, W_)
