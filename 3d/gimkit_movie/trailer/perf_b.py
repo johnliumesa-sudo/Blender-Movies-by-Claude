@@ -93,8 +93,8 @@ def act_T08_clock_out(T):
 
 
 # ------------------------------------------------------------------ T09_chase: the three sprint at the lens, the camera flying back
-# Camera runs back along -x from x -3.45 to -7.15 (in-shot), lens 28, low. Jack leads in the centre, Emma nearly abreast on
-# the right, William on the left and clearly separate, a stride behind; he stumbles once and recovers. Bystanders react late.
+# Camera runs back along -x from x -3.45 to -7.15 (in-shot), lens 28, low. The three start abreast; Jack leads in the centre,
+# Emma on the right, William drops a stride back and crosses behind Jack to the clear left side; he stumbles once and recovers. Bystanders react late.
 def bend(a, T, fn, dt=1.0 / 48):
     """Replace a straight go() with a curved route: fn(t) -> Vector (set-local). The gait, facing and planted feet follow it
     (Act._dense is the path the stage samples; the gait entry from go() still sets the run cycle and its timing)."""
@@ -103,19 +103,20 @@ def bend(a, T, fn, dt=1.0 / 48):
 
 def act_T09_chase(T):
     from mathutils import Vector
-    jack = (Act(1.0, -2.5, W).go(0, T, -5.0, -2.5, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
+    jack = (Act(1.0, -2.1, W).go(0, T, -5.0, -2.3, "run", warp=lambda u: u + 0.03 * math.sin(pi * u))
             .do(run_weight(0.13, 0.05)))
-    emma = (Act(1.3, -3.5, W).go(0, T, -4.75, -3.45, "run", warp=lambda u: u - 0.03 * math.sin(pi * u))
+    emma = (Act(1.1, -3.9, W).go(0, T, -4.5, -3.2, "run", warp=lambda u: u - 0.03 * math.sin(pi * u))
             .look(0.9, 1.5, -0.9, 0.0).do(run_weight(0.11, 0.045)))
-    # William: slower, on the left, skirting the fountain rim, then drifting left once past it. He trips at ~1.05 s (a pitch
+    # William: starts abreast, between Jack and Emma; slower, he drops back, trips, and once past the fountain cuts left behind
+    # Jack (more than a metre behind him, so they never touch) and finishes on the left, in the clear. He trips at ~1.05 s (a pitch
     # forward, a short hop), recovers and pushes to catch up.
     def trip(D, t, k):
         D["fwd"] += 0.28 * bump(t, 0.95, 1.5, 0.08, 0.35); D["sq"] += 0.1 * bump(t, 1.25, 1.55, 0.06, 0.2)
         D["acc_p"] += damp(t, 1.0, 0.5, 9.0, 3.0)
     def wroute(t):
-        u = max(0.0, min(1.0, t / T)); x = 2.4 - 6.1 * (u - 0.04 * math.sin(pi * u))
-        q = max(0.0, min(1.0, (-0.5 - x) / 3.2)); return Vector((x, -1.85 + 0.85 * q * q * (3 - 2 * q), 0.0))
-    will = bend(Act(2.4, -1.85, W).go(0, T, -3.7, -1.15, "run").hop(1.05, 0.1, 0.22).do(chain(run_weight(0.14, 0.06), trip)), T, wroute)
+        u = max(0.0, min(1.0, t / T)); x = 1.0 - 4.7 * (u - 0.06 * math.sin(pi * u))
+        q = max(0.0, min(1.0, (-0.6 - x) / 2.6)); return Vector((x, -2.98 + 1.78 * q * q * (3 - 2 * q), 0.0))
+    will = bend(Act(1.0, -2.98, W).go(0, T, -3.7, -1.2, "run").hop(1.05, 0.1, 0.22).do(chain(run_weight(0.14, 0.06), trip)), T, wroute)
     # bystanders: Chef Byte, down the street, jumps back as they burst past; Pops spins his head after them; Mama, far back, looks.
     chef = (Act(2.3, -4.2, N - 0.3, "stand").hop(0.12, 0.2, 0.32).pose(0.05, "startle").face(0.5, W - 0.5)
             .look(0.55, T, 0.4, 0.0))
