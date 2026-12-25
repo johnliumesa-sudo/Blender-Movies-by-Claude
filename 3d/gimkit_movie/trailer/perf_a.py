@@ -172,8 +172,8 @@ def tip_path(t):
     if t < 1.58:                                                  # anticipation: a little lift
         u = smooth((t - 1.45) / 0.13); return hover + NRM * 0.018 * u
     if t < 1.68:                                                  # the press: fast
-        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.03); return a.lerp(b, u)
-    return btn_top(0.03) + NRM * (0.004 * max(0.0, spring(t, 1.68, 1, 18, 7)))   # bottoms out, a small rebound, stays down   # held down, a tiny bounce of the push
+        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.03) + NRM * 0.008; return a.lerp(b, u)
+    return btn_top(0.03) + NRM * (0.008 + 0.004 * max(0.0, spring(t, 1.68, 1, 18, 7)))   # bottoms out, a small rebound, stays down   # held down, a tiny bounce of the push
 
 
 def act_T04_press(T):
@@ -249,7 +249,7 @@ def fx_T04_press(c, T):
     # the button: rest, then pushed down 22 mm as the finger arrives; its light flares
     btn = H["button"]; ei = emis_input(btn); z0 = btn.location.z
     for f in range(f0, f1 + 1):
-        t = (f - f0) / FPS; tip = tip_path(t); d = max(0.0, min(0.03, (btn_top() - tip).dot(NRM)))
+        t = (f - f0) / FPS; tip = tip_path(t); d = max(0.0, min(0.03, (btn_top() - tip).dot(NRM) + 0.008))
         btn.location.z = z0 - d; btn.keyframe_insert("location", index=2, frame=f)
         ei.default_value = 0.55 + 0.6 * smooth((t - 1.66) / 0.2) if t > 1.66 else 0.55; ei.keyframe_insert("default_value", frame=f)
     gl = bpy.data.objects.get("A_ButtonGlow")
@@ -298,7 +298,7 @@ def pulled(t0, strength, lift, flail_ph):
         for sd in "LR": add(P, "Thigh_" + sd, 0.35 * res, 0, 0); add(P, "Shin_" + sd, -0.6 * res, 0, 0)
         P["lift"] -= 0.05 * res
         g = smooth((t - t0) / 0.9) * strength
-        add(P, "Spine", -0.45 * g, 0, 0); add(P, "Chest", -0.15 * g, 0, 0); add(P, "Head", 0.25 * g, 0, 0)   # chest first, head lifted, looking at the light
+        add(P, "Spine", -0.5 * g, 0, 0); add(P, "Chest", -0.2 * g, 0, 0); add(P, "Head", 0.05 * g, 0, 0)   # chest first, head lifted, looking at the light
         fl = math.sin(t * 9 + flail_ph) * g
         add(P, "UpperArm_L", -0.9 * g + 0.25 * fl, 0, 0.3 * g); add(P, "UpperArm_R", -0.9 * g - 0.25 * fl, 0, -0.3 * g)    # arms dragged behind
         add(P, "ForeArm_L", 0, -0.3 * g, 0); add(P, "ForeArm_R", 0, 0.3 * g, 0)
@@ -314,7 +314,7 @@ TERROR = {"wide_L": 1.0, "wide_R": 1.0, "brow_sad_L": 0.9, "brow_sad_R": 0.9, "b
 def act_T06_faces(T):
     J = Act(5.0, 2.75, N, "stand").calm(0.25).look(0.0, T, 0.0, 0.3).expr(0, AWE, 1.0, 0.05).expr(1.25, TERROR, 1.0, 0.25).blink(0.4)
     J.do(recoil(-1.0, 0.6, 0.0, 0.0)).do(pulled(1.55, 0.8, 0.10, 0.0))
-    Wl = Act(4.15, 2.35, N - 0.15, "stand").calm(0.25).look(0.0, 0.8, -0.15, 0.25).look(0.7, T, 0.2, 0.35).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
+    Wl = Act(4.15, 2.35, N - 0.15, "stand").calm(0.25).look(0.0, 0.8, -0.15, 0.25).look(0.7, T, 0.2, 0.2).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
     Wl.do(recoil(-1.0, 0.9, 0.0, -0.05)).do(pulled(1.85, 0.55, 0.04, 2.0))
     Em = Act(5.85, 2.3, N + 0.15, "stand").calm(0.25).look(0.0, T, 0.1, 0.32).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
     Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(1.3, 1.0, 0.16, 4.0))
@@ -356,7 +356,10 @@ def ring_lights(c, T, keys_portal, keys_ring, keys_light):
 
 
 def fx_T05_ring_wakes(c, T):
-    blur(c); ring_lights(c, T, [(0, 0), (0.7, 0.2), (1.0, 0.9), (T, 1.15)], [(0, 0.3), (0.5, 0.5), (0.9, 2.5), (T, 3.5)], [(0, 0.0), (0.85, 0.0), (0.95, 140), (1.1, 90), (T, 120)])
+    blur(c)
+    rim = rig_light(c, "SPOT", (5.0, 4.9, 2.4), (5.0, 2.9, 1.0), 0, (0.2, 0.85, 1.0), 0.15, 70, name="A_KidRim")
+    for t, e in ((0, 0), (0.88, 0), (0.95, 260), (1.15, 150), (2.3, 170)): rim.data.energy = e; rim.data.keyframe_insert("energy", frame=c.f0 + int(round(t * FPS)))
+    ring_lights(c, T, [(0, 0), (0.7, 0.2), (1.0, 0.9), (T, 1.15)], [(0, 0.3), (0.5, 0.5), (0.9, 2.5), (T, 3.5)], [(0, 0.0), (0.85, 0.0), (0.95, 140), (1.1, 90), (T, 120)])
 
 
 def fx_T06_faces(c, T):
