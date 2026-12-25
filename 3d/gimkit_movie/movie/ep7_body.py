@@ -7,6 +7,68 @@ PETS = ["dagon", "axolotl", "finx"]; BOSSES = ["SlimeKing"]
 AR = SETS["ARENA"][1]; SW = SETS["SWAMP"][1]; BR = SETS["BRIDGE"][1]
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; ST_ = SW["stones"]
 PL = sorted(BR["planks"], key=lambda o: o.location.y); SAG = min(o.location.z for o in PL)
+# ---- temp 12-24 (ep7 worker): far-cliff floor tiles that unload in `collapse`; the cliff box is rebuilt round a hole
+HOLE = (-2.0, 2.0, 17.8, 21.0); TILE = 0.8; TILES = []
+def _far_cliff():
+    R = SETS["BRIDGE"][0]; old = [o for o in R.children if o.type == "MESH" and abs(o.location.y - 19.5) < 0.01 and abs(o.location.x) < 0.01]
+    for o in sorted(old, key=lambda o: o.location.z):
+        lo = tuple(o.location[i] - o.dimensions[i] / 2 for i in range(3)); hi = tuple(o.location[i] + o.dimensions[i] / 2 for i in range(3)); m = o.data.materials[0]
+        x0, x1, y0, y1 = HOLE
+        for a, b in (((lo[0], lo[1]), (x0, hi[1])), ((x1, lo[1]), (hi[0], hi[1])), ((x0, lo[1]), (x1, y0)), ((x0, y1), (x1, hi[1]))):
+            g3.box(R, (a[0], a[1], lo[2]), (b[0], b[1], hi[2]), m, 0.02 if hi[2] - lo[2] < 1 else 0.2)
+        bpy.data.objects.remove(o)
+    gone = [o for o in R.children if o.type == "MESH" and HOLE[0] - 0.3 < o.location.x < HOLE[1] + 0.3 and HOLE[2] < o.location.y < HOLE[3] and -0.6 < o.location.z < 3]
+    for o in gone: bpy.data.objects.remove(o)
+    tm = gs.noise_mat((0.5, 0.47, 0.52), (0.4, 0.38, 0.43), 6, 0.85, 0.2); rng = random.Random(77)
+    nx = int(round((HOLE[1] - HOLE[0]) / TILE)); ny = int(round((HOLE[3] - HOLE[2]) / TILE))
+    for i in range(nx):
+        for j in range(ny):
+            x = HOLE[0] + (i + 0.5) * TILE; y = HOLE[2] + (j + 0.5) * TILE
+            t = g3.box(R, (x - TILE / 2 + 0.02, y - TILE / 2 + 0.02, -0.3), (x + TILE / 2 - 0.02, y + TILE / 2 - 0.02, 0.02), tm, 0.025)
+            t.rotation_euler = (rng.uniform(-0.01, 0.01), rng.uniform(-0.01, 0.01), rng.uniform(-0.015, 0.015)); TILES.append(t)
+    fog = gs.glow((0.55, 0.4, 0.75), 0.6) if hasattr(gs, "glow") else None
+    for k in range(7): g3.prim("sphere", (rng.uniform(1.0, 1.8),) * 2 + (0.5,), (rng.uniform(-1.5, 1.5), rng.uniform(18, 21), rng.uniform(-5.5, -3.5)), fog, R, segs=10)
+    print("far cliff tiles", len(TILES), "removed dressing", len(gone), flush=True)
+_far_cliff()
+# ---- King skin: purple (fogged) <-> green (cured), wiped crown-down by one keyed value
+def _king_skin():
+    body = GIM["SlimeKing"]["body"]; m = body.data.materials[0].copy(); body.data.materials[0] = m; nt = m.node_tree; N_ = nt.nodes; L_ = nt.links.new
+    b = N_["Principled BSDF"]; at_ = next(n for n in N_ if n.type == "ATTRIBUTE")
+    hs = N_.new("ShaderNodeHueSaturation"); hs.inputs["Hue"].default_value = 0.0; hs.inputs["Saturation"].default_value = 1.15; hs.inputs["Value"].default_value = 1.2; L_(at_.outputs["Color"], hs.inputs["Color"])
+    sp = N_.new("ShaderNodeSeparateColor"); L_(at_.outputs["Color"], sp.inputs["Color"])
+    mk = N_.new("ShaderNodeMath"); mk.operation = "SUBTRACT"; L_(sp.outputs[2], mk.inputs[0]); L_(sp.outputs[1], mk.inputs[1])
+    mk2 = N_.new("ShaderNodeMath"); mk2.operation = "MULTIPLY"; mk2.use_clamp = True; mk2.inputs[1].default_value = 4.0; L_(mk.outputs[0], mk2.inputs[0])
+    tc = N_.new("ShaderNodeTexCoord"); sz = N_.new("ShaderNodeSeparateXYZ"); L_(tc.outputs["Object"], sz.inputs[0])
+    wv_ = N_.new("ShaderNodeValue"); wv_.name = "Wipe"; wv_.outputs[0].default_value = 1.4
+    d = N_.new("ShaderNodeMath"); d.operation = "SUBTRACT"; L_(sz.outputs[2], d.inputs[0]); L_(wv_.outputs[0], d.inputs[1])
+    f = N_.new("ShaderNodeMath"); f.operation = "MULTIPLY"; f.use_clamp = True; f.inputs[1].default_value = 6.0; L_(d.outputs[0], f.inputs[0])
+    ff = N_.new("ShaderNodeMath"); ff.operation = "MULTIPLY"; L_(f.outputs[0], ff.inputs[0]); L_(mk2.outputs[0], ff.inputs[1])
+    mx = N_.new("ShaderNodeMix"); mx.data_type = "RGBA"; L_(ff.outputs[0], mx.inputs["Factor"]); L_(at_.outputs["Color"], mx.inputs[6]); L_(hs.outputs["Color"], mx.inputs[7])
+    L_(mx.outputs[2], b.inputs["Base Color"]); L_(mx.outputs[2], b.inputs["Emission Color"])
+    ab = N_.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; L_(d.outputs[0], ab.inputs[0])
+    bd = N_.new("ShaderNodeMath"); bd.operation = "MULTIPLY_ADD"; bd.use_clamp = True; bd.inputs[1].default_value = -10.0; bd.inputs[2].default_value = 1.0; L_(ab.outputs[0], bd.inputs[0])
+    em = N_.new("ShaderNodeMath"); em.operation = "MULTIPLY_ADD"; em.inputs[1].default_value = 3.0; em.inputs[2].default_value = 0.15; L_(bd.outputs[0], em.inputs[0])
+    L_(em.outputs[0], b.inputs["Emission Strength"])
+    return wv_.outputs[0]
+KING_WIPE = _king_skin()
+def king_wipe(t0, t1):
+    """The King turns green from the crown down between shot times t0 and t1 (held purple before, green after, for the whole film)."""
+    KING_WIPE.default_value = 1.4; KING_WIPE.keyframe_insert("default_value", frame=ST.fr(t0))
+    KING_WIPE.default_value = -1.3; KING_WIPE.keyframe_insert("default_value", frame=ST.fr(t1))
+# ---- each shot shows only its own set (the other sets are hidden from render), so no set is ever seen from another
+_SETK = {}; _shot0 = shot
+def shot(name, secs, setk, *a, **k):
+    _SETK[name] = setk; return _shot0(name, secs, setk, *a, **k)
+def _hide_other_sets():
+    f = 1; prev = None; desc = {k: [SETS[k][0]] + list(SETS[k][0].children_recursive) for k in SETS}; n = 0
+    for name, secs in SHOTS:
+        cur = _SETK.get(name)
+        if cur != prev:
+            for k, obs in desc.items():
+                for o in obs: o.hide_render = (k != cur); o.keyframe_insert("hide_render", frame=f); n += 1
+            prev = cur
+        f += secs * 24
+    print("set hiding keys", n, flush=True)
 def zb(y):
     """Walking height on the bridge at set-local y (planks sag in the middle)."""
     p = min(PL, key=lambda o: abs(o.location.y - y)); return p.location.z + 0.03 if 5 <= y <= 17 else 0.0
@@ -353,13 +415,13 @@ A["SlimeKing"].pose(0, "scared").pose(12, "stand")
 def a():
     king_base(9.0); sk = GIM["SlimeKing"]["root"]; at(sk, "scale", 0, (0.75, 0.75, 0.75)); at(sk, "scale", 14, (0.75, 0.75, 0.75)); at(sk, "scale", 18, (1, 1, 1))
     at(CROWN, "location", 0, (0.6, 3.0, -0.6)); at(CROWN, "rotation_euler", 0, (1.2, 0.3, 0)); halo("BRIDGE", (0.75, 5.25, 0.35), 6, 11, (0.5, 1.0, 0.8), 0.12)
+    king_wipe(9.0, 14.2)                                       # purple -> green from the crown down, in one unbroken push-in
 scene("heal", 20, "BRIDGE", "night", A, [(1.0, "WILLIAM", "Go on, little doctor."), (7.6, "EMMA", "It is working. His eyes!"), (12.0, "SLIME", "Oh. Oh my. Oh, my head."),
       (15.6, "JACK", "He is green again!")],
       keys=K(20, (0, (3.7, 4.6, 0.5), (2.2, 3.3, 0.3), 40, (3.7, 4.6, 0.5), (1.0, 4.9, 0.3)),
              (5.6, (2.6, 3.4, 0.6), (0.5, 5.8, 0.7), 40),
              (7.4, (-2.6, 5.4, 0.9), (-1.2, 3.6, 0.6), 50),
-             (9.8, (-0.5, 4.5, 0.9), (0, 6.4, 1.1), 35),
-             (11.8, (0.7, 4.4, 0.8), (0, 6.4, 0.75), 24, (0.7, 4.4, 0.8), (0, 6.4, 0.95)),
+             (8.9, (1.9, 2.9, 0.75), (0, 6.4, 1.35), 32, (1.25, 3.9, 0.7), (0, 6.4, 0.95)),
              (16.0, (-2.2, 4.9, 0.8), (0, 3.6, 0.6), 45)), after=a)
 # 24. the apology
 A = face_off(6.4); A["SlimeKing"].hop(16.6, 0.2); A["Finx"] = Act(-1.7, 4.8, N).go(14, 16, -1.4, 5.4, "walk"); A["Axolotl"] = Act(1.0, 4.9, N + 0.5, "sit")
@@ -391,23 +453,47 @@ scene("crossing", 20, "BRIDGE", "night", A, [(1.0, "SLIME", "Go, go! Mind the th
              (6.4, (0.5, 14.6, 1.1), (0, 9.5, 0.2), 40),
              (10.4, (5.0, 10.0, 3.4), (0, 11.5, 0.2), 30),
              (15.2, (0.6, 5.6, 1.0), (3.6, 3.9, 1.0), 28)), after=lambda: (bridge(), king_mood(clean=True)))
-# 26. the collapse and the trapdoor
-A = {n: Act(x, y, So) for n, (x, y) in ENDS.items()}; A.update({"Finx": Act(-0.6, Y1 + 1.0, So), "Axolotl": Act(0.7, Y1 + 1.1, So), "Dagon": Act(0, Y1 + 1.6, So, "fly", z=0.9)})
-for n in KG: A[n].pose(3.5, "scared").go(12.0, 13.3, A[n].path[0][1].x, Y1 + 0.2, "walk", z=-6)
-for n in ("Finx", "Axolotl"): A[n].go(12.2, 13.5, A[n].path[0][1].x, Y1 + 1.0, "walk", z=-6)
-A["Dagon"].fly(12.3, 13.0, 0, Y1 + 0.8, -6)
+# 26. the collapse: the bridge goes behind them, then the floor tiles under the kids and pets unload into the fog (hand-off 7->8)
+TC = {}                                                         # tile -> drop time
+def _tile_at(x, y): return min(TILES, key=lambda o: (o.location.x - x) ** 2 + (o.location.y - y) ** 2)
+BACKTO = {"JackGim": (0.1, 19.9, 12.05), "WilliamGim": (1.15, 19.6, 11.85), "EmmaGim": (-1.2, 19.75, 11.95), "Finx": (-0.5, 20.45, 12.2), "Axolotl": (0.75, 20.5, 12.3)}
+A = {n: Act(x, y, So) for n, (x, y) in ENDS.items()}; A.update({"Finx": Act(-0.6, Y1 + 1.0, So, "sit"), "Axolotl": Act(0.7, Y1 + 1.1, So, "sit"), "Dagon": Act(0, Y1 + 1.6, So, "fly", z=0.9)})
+A["EmmaGim"].pose(0.9, "cheer").pose(2.9, "stand"); A["JackGim"].pose(1.3, "happy").pose(3.2, "stand"); A["WilliamGim"].pose(1.1, "happy").pose(3.0, "stand")
+for n, d in zip(KG, (0.25, 0.0, 0.4)): A[n].pose(3.4 + d, "scared")
+for n, d in (("Finx", 3.3), ("Axolotl", 3.9)): A[n].pose(d, "stand").pose(d + 0.6, "scared")
+STEP = {"JackGim": 7.9, "WilliamGim": 8.35, "EmmaGim": 8.1, "Finx": 8.6, "Axolotl": 9.0}
+for n, (x, y, tdrop) in BACKTO.items():                         # backing away from the edge, each on their own beat
+    t0 = STEP[n]; A[n].go(t0, t0 + 1.4, x, y, "walk").face(t0 + 1.6, So + (0.25 if x > 0 else -0.25))
+    A[n].hop(tdrop - 0.6, -0.05, 0.3)                           # knees give as the tile drops away (anticipation)
+    tl = _tile_at(x, y); TC[tl] = min(TC.get(tl, 99), tdrop - 0.12)
+    A[n].pose(tdrop, "fall").tilt(tdrop + 0.2, 0.5 if n in KG else 0.3, 0.25 * (1 if x > 0 else -1)).tilt(tdrop + 1.2, 1.1, 0.5 * (1 if x > 0 else -1))
+    g = 3.6 if n in KG else 3.9                                 # toon gravity: z = -g t^2, a slight drift outward
+    for k in range(1, 9):
+        u = k * 0.22; A[n].fly(tdrop + (k - 1) * 0.22, tdrop + u, x + 0.12 * u * (1 if x >= 0 else -1), y + 0.1 * u, -g * u * u)
+A["Dagon"].look(9.4, 11.6, 0, -0.5).fly(12.0, 12.5, 0, 20.1, 1.5).pose(12.5, "fly").fly(12.5, 13.4, 0.2, 19.9, -2.0).fly(13.4, 14.4, 0.3, 19.7, -7.5)    # flares up, then dives after them
 A["SlimeKing"] = Act(0, 4.2, N).pose(4, "scared")
 def a():
     bridge(); king_mood(clean=True)
     for i, p in enumerate(PL):
         t = 2.0 + 0.12 * (len(PL) - i); z0 = p.location.z; at(p, "location", t, tuple(p.location)); at(p, "location", t + 1.6, (p.location.x, p.location.y, z0 - 8)); at(p, "rotation_euler", t + 1.6, (0.6, 0.3, 0.2))
+    r = random.Random(5)
+    for tl in TILES:                                            # tremble, then unload in a ripple out from under the kids
+        c = Vector((0.1, 19.8, 0)); dd = (Vector((tl.location.x, tl.location.y, 0)) - c).length
+        td = TC.get(tl, 11.9 + 0.22 * dd + r.uniform(0, 0.2)); p0 = tuple(tl.location); r0 = tuple(tl.rotation_euler)
+        at(tl, "location", 0, p0); at(tl, "rotation_euler", 0, r0)
+        tt = 9.3 + r.uniform(0, 0.3)
+        while tt < td - 0.1:
+            at(tl, "location", tt, (p0[0], p0[1], p0[2] + r.uniform(-0.015, 0.02))); at(tl, "rotation_euler", tt, (r0[0] + r.uniform(-0.02, 0.02), r0[1] + r.uniform(-0.02, 0.02), r0[2])); tt += 0.13
+        at(tl, "location", td - 0.05, p0); at(tl, "rotation_euler", td - 0.05, r0)
+        for k in range(1, 8):
+            u = k * 0.25; at(tl, "location", td + u, (p0[0], p0[1], p0[2] - 4.0 * u * u)); at(tl, "rotation_euler", td + u, (r0[0] + 0.5 * u * r.uniform(-1, 1), r0[1] + 0.6 * u * r.uniform(-1, 1), r0[2]))
 scene("collapse", 18, "BRIDGE", "night", A, [(1.0, "EMMA", "We made it!"), (3.6, "WILLIAM", "The bridge! It is going!"), (7.6, "JACK", "Back from the edge! Back!"),
       (9.4, "EMMA", "The ground is opening!"), (11.0, "JACK", "Not again!")],
       keys=K(18, (0, (0.6, 15.4, 0.8), (0, Y1, 0.6), 35),
              (3.3, (4.0, 13.5, 1.4), (0.2, 18.2, 0.4), 45),
-             (7.4, (-0.9, 15.8, 0.9), (0, Y1, 0.6), 40),
-             (10.9, (0.4, 15.9, 1.0), (0, Y1 + 0.1, 0.6), 35),
-             (12.9, (0.9, 7.6, 1.0), (0, 4.2, 1.0), 40, (0.7, 7.0, 1.0), (0, 4.2, 1.0))), after=a)
+             (7.4, (-0.6, 16.2, 1.0), (0, 19.2, 0.6), 35, (-0.5, 16.6, 1.05), (0, 19.6, 0.55)),
+             (10.7, (0.7, 16.3, 3.6), (0.2, 19.8, 0.2), 30, (0.6, 16.7, 3.3), (0.2, 19.8, -3.4)),
+             (16.0, (0.9, 7.6, 1.0), (0, 4.2, 1.0), 40, (0.7, 7.0, 1.0), (0, 4.2, 1.0))), after=a)
 # 27. backstage landing (hand-off 7->8)
 A = {n: Act(x, 14, So, "stand", z=6).fly(0.4, 1.4, x, 14, 0).pose(1.4, "scared").pose(4, "stand") for n, x in zip(KG, (0, 1.2, -1.2))}
 A["JackGim"].tilt(1.4, 0.7).tilt((1.4) + 0.6, 0.0)
@@ -422,3 +508,4 @@ scene("landing", 16, "BACK", "backstage", A, [(2.0, "WILLIAM", "Ow. Where are we
              (7.0, (1.0, 10.4, 1.0), (5.2, 12.4, 0.6), 40, (1.0, 10.4, 1.0), (3.0, 13.6, 0.6)),
              (11.0, (0.9, 12.0, 0.9), (3.0, 13.6, 0.6), 50),
              (14.2, (4, 10, 1.25), (0, 14, 0.5), 35, (4, 10, 1.2), (0, 14, 0.5))), after=a)
+_hide_other_sets()
