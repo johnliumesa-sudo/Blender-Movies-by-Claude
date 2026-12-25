@@ -85,3 +85,34 @@ Faults the re-check still names (open):
 
 ## Check images
 `3d/gimkit_movie/reports/ep4_temp1224/`: small low-sample frame strips of the fixed shots, from the final build.
+
+## Second round (Nightshade's notes, 9:25-10:40 PM)
+- **Format:** ep4 now renders at **1920x804 (2.39:1), sensor fit horizontal**. This is set at the top of the shots section of
+  ep4_body.py. Framing was re-checked on the fixed shots, and patrol's end over-the-shoulder was re-laid so Ping is whole in the wider frame.
+- **Lamp blink:**
+  - The edge lamp is brighter (9-14 instead of 6).
+  - The stutter is slower and longer: off, on, off, on, then a long out and back (cant_sleep 12.0-17.6 s, patrol 14.0-17.6 s).
+- **Ping rim light:** a cool point light rides above and behind Ping. It is keyed on only in patrol and town_wakes (helper `rim()` in ep4_body).
+- **Legend push-in:** legend_island is now one eased move from the wide into the close (no cut, no snap), then a slow drift.
+- **Dot's line cross in cant_sleep:**
+  - Dot now ends east of Jack, so Dot stays screen-right in every angle.
+  - All four holds sit on the south side of the action line.
+  - Jack turns to Dot rather than away from him.
+- **Fog:** an ep4-only soft look (`_soft_fog()`). The fog cubes get Subdivision (round puffs), smooth shading and one new material:
+  grey with noise × edge-falloff alpha (max 0.55), so the puffs are see-through and fade at the edges. `gk_fx` is untouched.
+- **Crowd hops:** town_wakes hops are now 0.38-0.6 high, plus a second jump for a quarter of the crowd.
+- **dawn_meeting:**
+  - The grid rows are broken into loose clusters, every gim facing the Mayor with jitter.
+  - Each gim has 2-3 of its own looks, hops and turns.
+  - The closing top-down overhead is replaced by a low crane-up from the west end of the street, over the west crowd toward the Mayor.
+    (A first try sat inside a house roof; the second passed through a lamp globe. Both were fixed and checked.)
+- **Not done:** the foreground-head blocks in alarm, mayor_panic and truth. They come from the automatic `cover()` views and need per-shot plans.
+
+Second-round status: final full build checked with strips in `ep4_temp1224/`; `patrol_blink.jpg` has every 4th frame of the stutter.
+The critic was not re-run: the one allowed re-check was already used. My own read:
+- the push-in, Dot's screen side, the fog softness and the Ping framing are fixed;
+- the dawn crowd is looser;
+- the lamp stutter is visible but small in a wide frame;
+- the crowd hops are still modest in the wide;
+- the foreground blocks in the auto-covered shots remain.
+**Still WIP, still below 8/10.**

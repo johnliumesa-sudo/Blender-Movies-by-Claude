@@ -471,4 +471,4 @@ cover("dawn_meeting", 31, "TOWN", "dawn", A, [(2.0, "MAYOR", "Citizens. Please. 
       (11.6, "JACK", "Mister Mayor. We have to tell you something."), (15.4, "MAYOR", "Not now, young gim. The council meets at noon."), (19.6, "EMMA", "It is about where we came from."),
       (23.4, "MAYOR", "Noon! Everybody! Town hall!")],
       wnames=["MayorPip"] + KG, plan=[(0, "W", dict(ang=-pi / 2 - 0.9, h=1.5, lens=30)), (1.8, "MayorPip", {}), (7.2, ("MayorPip",) + tuple(KG), dict(ang=-pi / 2 + 0.9, h=1.5, spk="MayorPip")), (11.4, "JackGim", {}), (15.2, "MayorPip", dict(side=-1)),
-            (19.4, "EmmaGim", {}), (23.2, "K", dict(keys=[(23.2, (1.2, -9.6, 3.6), (0, -1.6, 0.7), 28), (31, (0.6, -9.0, 4.4), (0, -1.6, 0.7), 28)]))], after=a)
+            (19.4, "EmmaGim", {}), (23.2, "K", dict(keys=[(23.2, (-10.5, -1.4, 2.0), (0, -1.8, 0.6), 26), (31, (-10.0, -1.5, 2.6), (0, -1.8, 0.5), 26)]))], after=a)
