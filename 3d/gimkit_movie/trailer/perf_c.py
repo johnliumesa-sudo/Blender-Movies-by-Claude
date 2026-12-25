@@ -60,7 +60,7 @@ def bench_bounce(t0, h=0.06, d=0.22):
 # ---- T10_booth: diner booth, everyone jumps. The punchline lands on Dot; the laugh ripples Dot -> Emma -> Jack -> William.
 HIT10 = 0.50                                                     # Jack's bounce lands on the bench and the table jolts
 def act_T10_booth(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)),
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)).do(bench_bounce(HIT10 - 0.2, 0.07, 0.2)),
             "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
             "JackGim": Act(4.30, 1.05, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)).do(clamp_fwd(0.26)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.18))),
             "WilliamGim": Act(6.22, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
@@ -70,15 +70,15 @@ def act_T10_booth(T):
 # and a bounce that jolts the table at HIT11; Emma's laugh comes back after it, a beat late.
 HIT11 = 0.62
 def act_T11_shakes(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4, blinks=False).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)).do(clamp_fwd(0.02)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.12))).do(eyes_track(0.30, 1.0)),
-            "EmmaGim": Act(5.92, 0.34, N + 0.35, "stand", z=0.25).calm(0.4, blinks=False).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.15), side=min(D["side"], 0.04))).do(eyes_track(0.10, 0.92))}   # squash width stays clear of Dot
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4, blinks=False).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)).do(clamp_fwd(0.02)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.12))).do(eyes_track(0.22, HIT11 + 0.04)),
+            "EmmaGim": Act(5.92, 0.34, N + 0.35, "stand", z=0.14).calm(0.4, blinks=False).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.15), side=min(D["side"], 0.04))).do(eyes_track(0.10, 1.10))}   # squash width stays clear of Dot
 
 
 # ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
-PAD_B = (-1.2, 2.6); TO, LAND = 1.20, 1.72                       # take-off and touch-down (shot seconds)
+PAD_B = (-1.2, 2.6); TO, LAND = 1.22, 1.68                       # take-off and touch-down (shot seconds)
 def jack_leap(D, t, k):
-    if 0.80 <= t < TO:                                           # plant: the last stride brakes into a deep crouch, weight forward
-        u = ease((t - 0.80) / (TO - 0.80)); D["sq"] += 0.03 * u; D["dz"] -= 0.07 * u; D["fwd"] += 0.12 * u; D["acc_p"] += 0.2 * u
+    if TO - 0.25 <= t < TO:                                           # plant: the last stride brakes into a deep crouch, weight forward
+        u = ease((t - TO + 0.25) / 0.25); D["sq"] += 0.03 * u; D["dz"] -= 0.07 * u; D["fwd"] += 0.12 * u; D["acc_p"] += 0.2 * u
     if TO <= t < LAND:                                           # air: stretch on the way up, tuck, feet reach for the pad
         u = (t - TO) / (LAND - TO); D["sq"] += -0.10 * (1 - u) + 0.04 * u; D["fwd"] += 0.22 * (1 - u) - 0.08 * u; D["acc_p"] += -0.35 * (1 - u) + 0.1 * u
         for i, ft in enumerate(D["feet"]): ft.update(fwd=(-0.05 + 0.10 * u) * (1 + 0.15 * i), out=0.05, lift=0.13 * math.sin(pi * min(1.0, u * 1.25)) + 0.01, pitch=0.5 * (1 - u) - 0.25 * u, yaw=0.2)
@@ -87,7 +87,7 @@ def jack_leap(D, t, k):
         D["dz"] -= 0.06 * math.exp(-v * 3.2); D["fwd"] += 0.22 * math.exp(-v * 3.0) * math.cos(v * 5.0); D["acc_p"] += 0.45 * spring(t, LAND + 0.04, 1.0, 10, 4.5)
         D["side"] += 0.05 * spring(t, LAND + 0.1, 1.0, 7, 4)
         for i, ft in enumerate(D["feet"]): ft.update(out=0.06 + 0.03 * math.exp(-v * 5), yaw=0.35)
-    if 0.7 <= t < LAND + 0.7: D["sq"] = max(-0.10, min(0.15 if t < LAND else 0.24, D["sq"]))   # the stock hop squash stacks with the crouch: keep the volume readable
+    if TO - 0.3 <= t < LAND + 0.7: D["sq"] = max(-0.10, min(0.15 if t < LAND else 0.24, D["sq"]))   # the stock hop squash stacks with the crouch: keep the volume readable
     if t >= 2.0: D["expr"] = "happy"
 
 
@@ -111,17 +111,17 @@ def arrive_brake(t1, amt=1.0):
 def act_T12_arena(T):
     def jack_dash(u): return u ** 1.35                           # slow first steps, then flat out into the plant
     J = (Act(-3.4, -1.6, N - 0.35, "stand").calm(0.2).eyes(0.0, 0.2, 0.2, 0.15)
-         .go(0.05, 0.92, -2.08, 1.0, "run", warp=jack_dash)
-         .fly(0.92, TO, -1.98, 1.16, 0.0)
-         .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.62, LAND - TO)
+         .go(0.05, 1.02, -2.06, 1.04, "run", warp=jack_dash)
+         .fly(1.02, TO, -1.98, 1.16, 0.0)
+         .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.55, LAND - TO)
          .look(2.08, T, -0.9, 0.05).do(jack_leap))
-    Em = (Act(0.05, -0.9, N + 0.2, "stand").calm(0.3).look(0.0, 0.12, -0.3)
-          .go(0.12, 1.95, 0.0, 2.7, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(1.95, 0.7)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
+    Em = (Act(2.9, 0.2, W - 0.4, "stand").calm(0.3)
+          .go(0.95, 1.95, 0.0, 2.7, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(1.95, 0.7)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
     Wi = (Act(-5.8, 1.0, N - 0.9, "stand").calm(0.3)
           .go(0.45, 2.26, -2.2, 3.45, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 0.4)).do(lambda D, t, k: D.update(fwd=max(D["fwd"], -0.1))))
     return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
             "QuizmasterQ": Act(1.35, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
-            "Astro": Act(3.6, 2.4, N + 0.3, "stand", z=0.24).calm(0.7).look(1.5, T, 0.55, 0.0).hop(1.92, 0.14, 0.3),
+            "Astro": Act(6.0, 1.2, W - 0.5, "stand").calm(0.7).go(1.45, 2.3, 3.6, 2.4, "run", z=0.24).face(2.35, N + 0.3).do(arrive_brake(2.3, 0.5)),
             "Pumpkin": Act(-6.6, 3.4, E, "stand").calm(0.7).go(1.35, 2.25, -3.6, 2.5, "run", z=0.24).face(2.3, N - 0.4).do(arrive_brake(2.25, 0.5)).look(2.3, T, -0.65, 0.0),
             "Rocketeer": Act(3.9, -1.2, N + 0.6).go(0.0, 2.0, 1.4, 1.55, "run").do(arrive_brake(2.0, 0.8))}
 
@@ -195,6 +195,7 @@ def fx_T10_booth(c, T):
 
 
 def fx_T11_shakes(c, T):
+    _aimed(c, "T11_EmmaKicker", "SPOT", (6.7, 0.05, 1.05), (5.92, 0.34, 0.5), 140, (1.0, 0.9, 0.78), 0.2, 40)   # separates Emma from the red booth
     _blur(c); _shakes_jump(c, HIT11, [(0.10, 0.04, -0.18), (0.08, 0.00, 0.15), (0.12, 0.02, 0.20)], {2: 0.19})  # pink slid off Dot's face for this angle; _diner_lights(c, "T11")
 
 
@@ -209,15 +210,15 @@ def _follow_cam(c, cam, f0, f1):
     d = (P[f1] - P[f0]).xy.normalized(); D = Vector((d.x, d.y, 0)); R = Vector((d.y, -d.x, 0)); fl = 0.7 * 24; fh = 1.3 * 24
     def tau(f):                                                  # camera clock: Jack's time until 0.7 s, eased to a stop at 1.0 s
         t = (f - f0) / 24.0                                     # the dolly runs at 0.6x Jack's pace, so he pulls away from the lens
-        if t <= 0.7: return 0.6 * t
-        u = min(1.0, (t - 0.7) / 0.6); return 0.42 + 0.36 * (u - u * u / 2)
+        if t <= 0.55: return 0.6 * t
+        u = min(1.0, (t - 0.55) / 0.9); return 0.33 + 0.54 * (u - u * u / 2)      # a long ease-out into the stop
     def at(t): f = f0 + t * 24.0; a = int(f); b = min(f1, a + 1); return P[max(f0, min(f1, a))].lerp(P[b], f - a) if a < f1 else P[f1].copy()
     cd = cam.data; cam.animation_data_clear(); cd.animation_data_clear(); cd.lens = 28; prev = None; aim = None
     for f in range(f0 - 12, f1 + 13):
         ff = max(f0, min(f1, f)); j = at(tau(ff)); j.z = 0.0
-        t = (ff - f0) / 24.0; back = 3.6 - 1.0 * life.ease((t - 0.6) / 0.7)
+        t = (ff - f0) / 24.0; back = 3.6 - 1.0 * life.ease((t - 0.55) / 0.9)
         loc = j - D * back + R * 0.6 + Vector((0, 0, 0.55))
-        hold = P[f1] + Vector((0, 0, 1.0)); want = (P[ff] + D * 1.2).lerp(hold, life.ease((t - 0.6) / 0.6)); want.z = P[f1].z + 1.0
+        hold = P[f1] + Vector((0, 0, 1.12)); w_ = life.ease((t - 0.55) / 0.9); want = (P[ff] + D * 1.2).lerp(hold, w_); want.z = P[f1].z + 0.8 + 0.32 * w_   # tilt rises once with the stop, to take in the board
         aim = want if aim is None else aim.lerp(want, 0.35)
         cam.location = loc; q = (aim - loc).to_track_quat("-Z", "Y"); e = q.to_euler("XYZ", prev) if prev else q.to_euler("XYZ"); prev = e; cam.rotation_euler = e
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
