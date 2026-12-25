@@ -199,13 +199,13 @@ shot("caught", 22, "BACK", cut([(0, (2.6, 10.6, 0.7), (-0.2, 7.8, 0.45), 32), (6
       (17, "SPROCKET", "Eyebrows! Never mind. Run. The gate closes in two minutes.")], after=lambda: bk_lights(0.6, 0.25))
 # 3. the clock-out gate
 A = {"Sprocket": Act(1.5, -7, N).go(0, 3.2, 6.6, 8.3, "run").face(3.4, E * 0.3 + N * 0.6).hop(4.0, 0.2).face(5.6, -2.3).look(7.2, 8.6, 0.35).hop(9.3, 0.18).look(12.4, 13.6, -0.3).hop(14.2, 0.12)
-     .go(15.5, 17.5, 0.6, 9.35, "walk").face(17.6, So)}           # he punches out, turns round to the kids (they are south-west of him) and talks to them, not to the wall
-GK_END = {"JackGim": (5.0, 5.25), "WilliamGim": (4.5, 6.6), "EmmaGim": (4.0, 7.95)}     # >= 1.16 m between body centres (2 x 0.565 + 3 cm), checked every frame
-for i, (n, x0_) in enumerate((("JackGim", 1.3), ("WilliamGim", 0.0), ("EmmaGim", -1.3))): A[n] = Act(x0_, -8.5, N).go(0.6 + 0.15 * i, 4.6 + 0.15 * i, *GK_END[n], "run")
+     .go(15.4, 15.9, 6.4, 9.35, "walk").go(15.9, 17.7, 0.6, 9.35, "walk").face(17.8, So)}           # he punches out, turns round to the kids (they are south-west of him) and talks to them, not to the wall
+GK_END = {"JackGim": (6.0, 5.2), "WilliamGim": (4.7, 6.5), "EmmaGim": (3.4, 7.85)}     # >= 1.16 m between body centres (2 x 0.565 + 3 cm), checked every frame
+for i, (n, x0_) in enumerate((("JackGim", 6.2), ("WilliamGim", 4.85), ("EmmaGim", 3.5))): A[n] = Act(x0_, -8.5, N).go(0.6 + 0.15 * i, 4.6 + 0.15 * i, *GK_END[n], "run")   # parallel lanes 1.3 m apart, clear of the low crates
 for i, n in enumerate(KG):                                       # each turns to face Sprocket as it arrives, on its own beat
     x_, y_ = GK_END[n]; A[n].face(4.9 + 0.25 * i, math.atan2(8.3 - y_, 6.6 - x_))
 A["WilliamGim"].look(6.9, 8.2, -0.25, 0.1).hop(7.0, 0.1); A["EmmaGim"].hop(11.9, 0.22).look(12.0, 13.4, 0.2, 0.08); A["JackGim"].look(9.4, 11.0, 0.5).hop(14.6, 0.12)
-for n, t0_, t1_, x_, y_ in (("EmmaGim", 15.75, 17.9, -1.5, 7.75), ("WilliamGim", 16.2, 18.7, 0.0, 6.6), ("JackGim", 16.6, 18.6, 1.5, 5.6)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
+for n, t0_, t1_, x_, y_ in (("EmmaGim", 15.75, 17.9, -1.5, 7.9), ("WilliamGim", 16.2, 18.7, 0.0, 6.5), ("JackGim", 16.6, 18.6, 1.5, 5.25)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
 for n in KG: A[n].face(18, N)
 A["JackGim"].look(19, 23, 1.4).pose(19.5, "peek"); A["EmmaGim"].look(19.5, 23, 1.2).pose(19.7, "peek"); A["WilliamGim"].look(20, 23, 1.6).pose(20, "peek")
 for sc_, lo_ in (((12.3, 11.1, 0.12), (0, 3, 9.1)), ((12.3, 0.15, 4.6), (0, -8.15, 4.5))):        # a ceiling and a south wall: no black void
@@ -219,9 +219,9 @@ def a():
     glowk(GT["clock_light"], 0, 0.3); glowk(GT["clock_light"], 4.0, 0.3); glowk(GT["clock_light"], 4.2, 8); glowk(GT["clock_light"], 24, 8); glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 18, 3); glowk(GT["door_glow"], 21, 9)
     at(GT["clock_hand"], "rotation_euler", 0, (0, 0, 0)); at(GT["clock_hand"], "rotation_euler", 24, (0, 2.5, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
 shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-0.8, 2.4, 1.5), (4.6, 6.2, 0.5), 28), None, (4.53, (5.55, 2.6, 1.55), (5.9, 7.6, 0.5), 32), (11.6, (5.7, 2.9, 1.5), (5.95, 7.65, 0.5), 32), None,
-                             (11.63, (6.3, 7.65, 0.75), (4.6, 6.6, 0.5), 30), (15.4, (6.28, 7.6, 0.74), (4.6, 6.6, 0.5), 30), None, (15.43, (5.2, 4.0, 1.0), (2.6, 8.0, 0.5), 28), (17.8, (4.6, 3.8, 1.0), (1.6, 8.3, 0.55), 28), None,
+                             (11.63, (7.4, 7.2, 0.8), (4.64, 6.03, 0.5), 24), (15.4, (7.35, 7.15, 0.79), (4.64, 6.03, 0.5), 24), None, (15.43, (5.2, 4.0, 1.0), (2.6, 8.0, 0.5), 28), (17.8, (4.6, 3.8, 1.0), (1.6, 8.3, 0.55), 28), None,
                              (17.83, (2.5, 3.0, 0.9), (0, 10.2, 1.2), 28), (24, (2.0, 4.0, 0.8), (0, 10.2, 1.2), 28)]), A, "backstage",
-     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), shot_light("GateKidRim", "GATE", (7.0, 9.2, 2.1), (4.7, 6.6, 0.5), 320, 1.5, (1.0, 0.85, 0.7)), dof([(0, 6, 0), (4.53, 5.3, 5.6), (11.63, 2.1, 4.0), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
+     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), shot_light("GateKidRim", "GATE", (7.0, 9.2, 2.1), (4.7, 6.6, 0.5), 320, 1.5, (1.0, 0.85, 0.7)), dof([(0, 6, 0), (4.53, 5.3, 5.6), (11.63, 2.8, 0), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
 
 # =================================================================== CHAPTER 4: GIMTOPIA AFTER HOURS
 def town_base(lamp_e=6.0, win=2.5, night=False):
