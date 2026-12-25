@@ -320,11 +320,11 @@ def _two(t0, t1, a_, b_, lens=30): return dict(keys=[(t0, a_[0], a_[1], lens), (
 def a_co():
     hall(); glowk(CO["table_glow"], 0, 0.6)                    # the table no longer burns out the foreground
     shotlight("COUNCIL", (-1.4, 0.4, 3.0), (-1.4, 1.6, 0.5), 450, (1.0, 0.82, 0.6))       # warm rim from behind the group (cameras look south from the north side)
-    shotlight("COUNCIL", (-2.8, 4.6, 2.2), (-1.4, 1.4, 0.6), 160, (0.75, 0.82, 1.0), 2.5)  # soft cool key from the camera side
+    shotlight("COUNCIL", (-3.2, 4.2, 2.0), (-1.4, 1.4, 0.6), 80, (0.75, 0.82, 1.0), 1.5)  # soft cool key from the camera side
 alive(A, 18, 11)
 cover("coinz_offer", 18, "COUNCIL", "indoor", A, [(1.0, "COINZ", "Lend? Ha. You will need boots, shields, maps."), (5.4, "COINZ", "Best gear in Gimtopia. Coinz Upgrades. Cash only."), (10.2, "JACK", "Cash?"),
       (11.6, "COINZ", "Energy, kid. How much you got?"), (14.6, "WILLIAM", "Zero. We have zero.")], wnames=KG + ["Coinz"],
-      plan=[(0, "K", _two(0, 5.1, ((-2.3, 5.6, 1.45), (-1.6, 1.4, 0.45)), ((-2.0, 5.45, 1.4), (-1.3, 1.4, 0.45)), 24)),
+      plan=[(0, "K", _two(0, 5.1, ((-4.3, 4.7, 1.5), (-1.7, 1.4, 0.45)), ((-4.0, 4.5, 1.45), (-1.3, 1.4, 0.45)), 26)),
             (5.1, "K", _two(5.13, 9.9, ((-1.0, 3.3, 1.1), (-3.0, 1.4, 0.5)), ((-1.45, 2.8, 1.0), (-3.0, 1.4, 0.5)), 30)),
             (9.9, "K", _two(9.93, 11.4, ((-1.6, 2.9, 1.05), (0.1, 1.6, 0.45)), ((-1.5, 2.85, 1.05), (0.1, 1.6, 0.45)), 28)),
             (11.4, "K", _two(11.43, 14.3, ((-1.5, 2.75, 0.95), (-3.0, 1.4, 0.5)), ((-1.2, 3.1, 1.05), (-3.0, 1.4, 0.5)), 34)),
@@ -347,7 +347,7 @@ cover("broke", 16, "TOWN", "day", A, [(1.0, "WILLIAM", "Total energy: zero."), (
 A = {"JackGim": Act(-0.7, 0.6, N), "WilliamGim": Act(0.6, 0.5, N), "EmmaGim": Act(0.0, 0.2, N), "Coinz": Act(0.3, 7.4, So, z=0.5)}
 A["JackGim"].go(0.9, 3.0, -3.0, 1.7, "walk").go(3.0, 5.6, -3.0, 3.9, "walk").face(5.8, N + 0.25).look(3.2, 5.6, -0.5, 0.25)
 A["WilliamGim"].go(1.4, 3.6, 3.0, 1.7, "walk").go(3.6, 6.4, 3.0, 3.9, "walk").face(6.6, N - 0.3).look(4.0, 6.2, 0.5, 0.25)
-A["EmmaGim"].go(1.1, 5.9, 0.0, 4.5, "walk").face(6.1, N).look(6.4, 12.6, 0.0, 0.2).look(12.8, 15.6, 0.7, 0.25)
+A["EmmaGim"].go(1.1, 5.9, 0.8, 4.5, "walk").face(6.1, N).look(6.4, 12.6, 0.0, 0.2).look(12.8, 15.6, 0.7, 0.25)
 A["JackGim"].hop(6.3, 0.12, 0.3).tilt(6.6, 0.15).tilt(8.0, 0.0).hop(8.6, 0.08, 0.3); A["WilliamGim"].look(9.6, 12.4, -0.2, 0.2).pose(9.4, "think").tilt(10.4, 0.12).tilt(12.0, 0.0).pose(12.4, "stand")
 A["EmmaGim"].tilt(12.9, 0.16).pose(14.3, "scared").tilt(14.4, -0.12).hop(14.5, 0.1, 0.3).tilt(15.6, 0.0).pose(16.0, "stand"); A["Coinz"].tilt(1.0, 0.1).tilt(2.6, 0.0).hop(16.5, 0.1, 0.3).tilt(17.4, 0.12).tilt(19.0, 0.0)
 A["Coinz"].face(1.0, So + 0.3).face(6.0, So - 0.2).face(16.0, So).pose(16.6, "happy")
@@ -357,17 +357,17 @@ def a():
         z0 = o.location.z; ph_ = hash(nm) % 7
         for f in range(ST.f0, ST.f1 + 1, 12): keyv(o, "location", f, (o.location.x, o.location.y, z0 + 0.06 * math.sin(f * 0.06 + ph_))); keyv(o, "rotation_euler", f, (o.rotation_euler.x, o.rotation_euler.y, f * 0.02))
 def shop_lights():
-    shotlight("SHOP", (0.0, 1.2, 3.0), (0.0, 4.4, 0.5), 500, (1.0, 0.85, 0.65), 2.0)      # warm rim on the kids from the door side (counter-side lenses)
+    shotlight("SHOP", (0.0, 0.4, 3.2), (0.0, 5.2, 0.9), 260, (1.0, 0.85, 0.65), 1.2)      # warm rim on the kids from the door side (counter-side lenses)
     shotlight("SHOP", (0.3, 8.8, 2.8), (0.3, 7.4, 1.0), 220, (0.7, 0.85, 1.0), 1.0)       # cool rim behind Coinz
-    shotlight("SHOP", (-2.4, 5.6, 2.4), (0.0, 4.0, 0.6), 180, (1.0, 0.95, 0.9), 2.5)      # key from the counter side
+    shotlight("SHOP", (-2.4, 5.6, 2.4), (0.0, 4.6, 0.6), 110, (1.0, 0.95, 0.9), 2.5)      # key from the counter side
 _a_shop = a
 def a(): _a_shop(); shop_lights()
 alive(A, 22, 14)
 cover("shop", 22, "SHOP", "indoor", A, [(1.0, "COINZ", "Welcome, welcome. Touch nothing you cannot afford."), (6.4, "JACK", "Speed boots. One hundred twenty."), (9.6, "WILLIAM", "Shield, two hundred. Map, sixty."),
       (13.0, "EMMA", "Mega Bolt, nine hundred ninety nine?"), (16.4, "COINZ", "That one is for show. Like my smile.")], wide=-pi / 2 + 0.2, wh=1.6, wlens=24, kcam=KS,
-      plan=[(0, "K", dict(keys=[(0, (-1.8, 6.4, 2.4), (0.0, 1.2, 0.35), 28), (6.2, (-1.4, 6.35, 2.0), (0.0, 3.4, 0.45), 30)])), (6.2, "JackGim", {}), (9.4, "WilliamGim", {}), (12.8, "EmmaGim", {}),
+      plan=[(0, "K", dict(keys=[(0, (-1.8, 6.4, 2.4), (0.0, 1.2, 0.35), 28), (6.2, (-1.5, 6.35, 2.1), (0.0, 3.9, 0.4), 26)])), (6.2, "JackGim", {}), (9.4, "WilliamGim", {}), (12.8, "EmmaGim", {}),
             (16.2, "K", dict(keys=[(16.23, (-1.6, 5.35, 1.5), (0.3, 7.4, 1.15), 34), (19.3, (-1.35, 5.45, 1.45), (0.3, 7.4, 1.15), 38)])),
-            (19.3, "K", dict(keys=[(19.33, (-3.6, 1.0, 2.5), (0.3, 6.2, 0.9), 26), (22, (-3.3, 1.4, 2.35), (0.3, 6.2, 0.9), 27)]))], after=a)
+            (19.3, "K", dict(keys=[(19.33, (-1.0, 0.5, 2.9), (0.6, 6.4, 0.8), 26), (22, (-0.8, 0.8, 2.75), (0.6, 6.4, 0.8), 27)]))], after=a)
 # 15. haggling
 A = trio(0, 4.6, N); A["Coinz"] = Act(0, 7.5, So, z=0.5)
 A["JackGim"].go(0.5, 2, 0, 5.4, "walk"); A["Coinz"].pose(8, "point")
@@ -435,26 +435,32 @@ cover("buy", 26, "SHOP", "indoor", A, [(0.6, "WILLIAM", "Three hundred eighty. C
             (12.0, "K", dict(keys=[(12.03, (-0.4, 6.5, 1.4), (1.35, 3.9, 0.45), 28), (15.3, (-0.2, 6.5, 1.35), (1.2, 4.3, 0.4), 30)])), (15.3, "EmmaGim", {}),
             (17.9, "K", dict(keys=[(17.93, (-0.9, 5.2, 1.6), (0.3, 7.4, 1.15), 36), (22.9, (-0.7, 5.35, 1.55), (0.3, 7.4, 1.15), 40)])),
             (22.9, "K", dict(keys=[(22.93, (-1.2, 6.5, 1.35), (-2.9, 4.6, 0.45), 30), (26, (-1.4, 6.5, 1.3), (-2.9, 4.6, 0.45), 32)]))], after=a)
-# 21. Captain Flag's drill
-A = {"CaptainFlag": Act(0, 2.6, So, "point")}; A.update(trio(0, -1.6, N, dx=1.4))
-for i, n in enumerate(KG):
-    A[n].go(6 + i * 0.3, 9 + i * 0.3, -4 + 2 * i, -2.6, "run").go(9.5 + i * 0.3, 12 + i * 0.3, -4 + 2 * i, 0.4, "run").hop(13 + i * 0.4, 0.35).go(15, 18, (-1.4 + 1.4 * i), -1.6, "run").face(18.2, N)
+# 21. Captain Flag's drill  (temp-ep5 1224: each kid runs it their own way: Jack fast and overshooting, William late and careful, Emma steady)
+A = {"CaptainFlag": Act(0, 2.6, So, "point")}; A.update({"JackGim": Act(0, -1.6, N), "WilliamGim": Act(1.45, -1.75, N + 0.15), "EmmaGim": Act(-1.4, -1.5, N - 0.1)})
+A["JackGim"].go(5.7, 7.9, -1.9, -2.9, "run").go(8.2, 10.0, -1.6, 0.6, "run").hop(11.0, 0.45, 0.45).go(14.6, 16.6, -0.1, -1.7, "run").face(16.9, N).tilt(17.0, -0.15).tilt(17.6, 0.0)
+A["EmmaGim"].go(6.1, 8.8, -4.0, -2.6, "run").go(9.3, 11.9, -4.0, 0.4, "run").hop(12.9, 0.32, 0.42).go(15.0, 17.8, -1.5, -1.5, "run").face(18.1, N + 0.1)
+A["WilliamGim"].go(6.7, 9.9, 2.1, -2.6, "run").go(10.6, 13.4, 2.1, 0.4, "run").hop(14.1, 0.2, 0.36).tilt(14.8, 0.18).tilt(15.6, 0.0).go(16.0, 19.2, 1.4, -1.8, "run").face(19.5, N - 0.15).tilt(19.6, 0.15, 0.05).tilt(21.0, 0.0)
 A["CaptainFlag"].pose(6, "stand").face(8, W_).face(14, So)
+alive(A, 28, 29)
 cover("drill", 28, "TOWN", "day", A, [(0.6, "FLAG", "You want to cross the work maps? Then you move like workers."), (4.0, "FLAG", "Sprint! Turn! Jump! Again!"), (19.0, "FLAG", "The fog does not care if you are tired."),
       (23.0, "FLAG", "It only cares if you are slow.")],
-      plan=[(0, "W", dict(ang=-0.35, h=1.5, lens=28)), (2.6, "CaptainFlag", {}), (5.6, tuple(KG), dict(ang=-pi / 2 - 0.3, h=1.0)), (9.3, tuple(KG), dict(ang=pi / 2 - 0.9, h=1.0)), (12.8, tuple(KG), dict(ang=0.9, h=0.9)),
+      plan=[(0, "W", dict(ang=-0.35, h=1.5, lens=28)), (2.6, "CaptainFlag", {}), (5.6, tuple(KG), dict(ang=-pi / 2 + 0.25, h=1.3)), (9.3, tuple(KG), dict(ang=pi / 2 - 0.9, h=1.0)), (12.8, tuple(KG), dict(ang=0.9, h=0.9)),
             (15.0, tuple(KG), dict(ang=-pi / 2 + 0.4, h=1.0)), (18.6, "CaptainFlag", dict(side=-1)), (22.6, "W", dict(ang=-0.5, h=1.5, lens=28))], after=lambda: (town_base(), fog_show()))
 # 22. Jack showboats and trips
 A = {"CaptainFlag": Act(0, 2.6, So)}; A.update(trio(0, -1.6, N, dx=1.4))
 A["JackGim"].go(1, 3, 2.6, 0.4, "run").hop(3, 0.6).tilt(3.8, 0.7).tilt((3.8) + 0.6, 0.0).pose(5.2, "stand"); A["EmmaGim"].hop(4.5, 0.1); A["WilliamGim"].pose(4, "scared").pose(6, "stand")
 cover("trip", 18, "TOWN", "day", A, [(0.4, "JACK", "Watch this. Speed boots plus a flip."), (6.0, "FLAG", "Showing off is a good way to fall off."), (10.4, "EMMA", "Are you okay?"),
       (12.2, "JACK", "Totally planned. Totally.")], wide=-0.5, wh=1.2, wlens=30, after=lambda: (town_base(), fog_show()))
-# 23. the last dinner
-A = {"Mama": Act(1.4, 3.4, E, "sit"), "Pops": Act(3.4, 3.4, W_, "sit"), "Dot": Act(2.4, 4.3, So, "sit"), "JackGim": Act(2.0, 2.5, N, "sit"), "WilliamGim": Act(2.8, 2.5, N, "sit"), "EmmaGim": Act(1.4, 2.6, E + 0.3, "sit")}
-A["Dot"].look(8, 20, 0.5, -0.2)
+# 23. the last dinner  (temp-ep5 1224: six round the table on a 1.15 m circle, each facing in; was crowded, Emma inside Mama)
+def _ring(a_): return (2.4 + 1.15 * math.cos(a_), 3.4 + 1.15 * math.sin(a_), a_ + pi, "sit")
+A = {n: Act(*_ring(math.radians(d))) for n, d in (("Dot", 90), ("Pops", 30), ("WilliamGim", -30), ("JackGim", -90), ("EmmaGim", -150), ("Mama", 150))}
+A["Pops"].tilt(0.8, 0.15).tilt(2.2, 0.0).tilt(19.4, 0.12).tilt(21.0, 0.0); A["Mama"].tilt(5.8, -0.1, 0.06).tilt(7.4, 0.0); A["Dot"].tilt(10.4, 0.18).tilt(13.0, 0.06)
+A["JackGim"].pose(14.2, "sad").tilt(14.4, 0.12).tilt(16.0, 0.0).pose(19.8, "sit"); A["EmmaGim"].tilt(16.0, 0.1, -0.06).tilt(17.6, 0.0)
+A["Dot"].look(8, 10.2, 0.5, -0.2); alive(A, 24, 33)
 cover("dinner", 24, "HOME", "dusk", A, [(1.0, "POPS", "Eat. Heroes run on energy, and energy runs on soup."), (6.0, "MAMA", "When I was champion, I never left without a hot meal."),
       (10.6, "DOT", "Will you come back? After you go home?"), (14.4, "JACK", "Dot..."), (16.2, "EMMA", "We will visit. Somehow."), (19.6, "POPS", "The door is always open. That is how doors should be.")],
-      wide=-0.5, ch=1.2, after=lambda: lights(HM["lights"], 150) if "lights" in HM else None)
+      wide=-0.5, ch=1.4, after=lambda: (lights(HM["lights"], 150), shotlight("HOME", (2.4, 5.4, 2.0), (2.4, 3.4, 0.4), 220, (1.0, 0.8, 0.55), 1.5)),
+      plan=[(0, "K", dict(keys=[(0, (5.6, 0.9, 2.2), (2.4, 3.4, 0.35), 26), (5.8, (5.2, 1.2, 1.95), (2.4, 3.4, 0.35), 28)]))] + [(t_, n_, {}) for t_, n_ in ((5.8, "Mama"), (10.4, "Dot"), (14.2, "JackGim"), (16.0, "EmmaGim"), (19.4, "Pops"))])
 # 24. Dot's gift
 A = {"Dot": Act(5.4, 4.0, W_).go(0.4, 3, 3.6, 3.0, "walk").face(3.2, W_), "JackGim": Act(2.6, 3.0, E)}
 A["Dot"].hop(12.8, 0.2); A["JackGim"].hop(14, 0.15)
@@ -486,5 +492,5 @@ alive(A, 24, 26)
 cover("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
       (17.2, "WILLIAM", "Statistically, we will be fine."), (19.8, "EMMA", "Did you calculate that?"), (21.6, "WILLIAM", "No.")],
       plan=[(0, "K", dict(keys=[(0, (-3.8, -6.6, 1.6), (0.2, -1.2, 0.6), 28), (8, (-3.4, 1.8, 1.4), (0.0, 9.0, 1.2), 26)])),   # temp-ep5 1224: crane follow toward the gate (was a 180-degree whip over empty floor)
- (8.0, "K", dict(keys=[(8.03, (-2.3, 4.0, 1.05), (0.8, 9.2, 1.2), 26), (14.5, (-2.0, 4.4, 1.0), (0.8, 9.4, 1.2), 26)])),   # same side of the line as the opening (was a ~90-degree jump)
+ (8.0, "K", dict(keys=[(8.03, (-4.4, 5.2, 1.3), (0.5, 8.6, 1.1), 24), (14.5, (-4.1, 5.5, 1.25), (0.5, 8.8, 1.1), 24)])),   # same side of the line as the opening (was a ~90-degree jump)
             (14.5, "K", dict(keys=[(14.53, (0.3, 1.8, 1.0), (0.3, 7.4, 0.5), 32), (24, (0.3, 2.1, 1.0), (0.3, 7.4, 0.5), 32)]))], after=a)   # hand-off: lens 35->32, x +0.3 so all four fit
