@@ -2,6 +2,9 @@
 import gk_sets3 as g3
 SET_LIST = [("TOWN", g2.town, (0, 0, 0)), ("COUNCIL", g3.council, (300, 0, 0)), ("SHOP", g3.shop, (600, 0, 0)), ("HOME", g2.home, (900, 0, 0)), ("GATE", g2.gate, (1200, 0, 0))]
 EXN = [e[0] for e in gc.EXTRAS]
+# 2.39:1 inside the 1920x1080 master: render only the centre band (letterbox bars stay black), any lens, any camera.
+S.render.use_border = True; S.render.use_crop_to_border = False; S.render.border_min_x, S.render.border_max_x = 0.0, 1.0
+S.render.border_min_y, S.render.border_max_y = 0.5 - 0.5 * (1920 / 2.39) / 1080, 0.5 + 0.5 * (1920 / 2.39) / 1080
 GIMS = [gc.JACK_GIM, gc.WILL_GIM, gc.EMMA_GIM] + gc.NAMED + [g for g in gc.NAMED2 if g[0] in ("ElderKilo", "JudgeRam", "CouncilorMeg", "OfficerPing", "PostgimZip", "BakerCrumb")] + gc.EXTRAS[:24] + gc.EXTRAS2[:4]
 # ==== SHOTS
 import gk_fx as fx
@@ -270,11 +273,20 @@ cover("blessing", 24, "COUNCIL", "indoor", A, [(6.6, "NANA", "The founders faded
       (19.0, "EMMA", "We will.")], wide=-pi / 2 - 0.4, wh=1.6, wlens=24, kcam=KCL,
       plan=[(0, "K", dict(keys=[(0, (-3.4, 0.8, 1.7), (0.9, 4.6, 0.8), 24), (6.4, (-3.0, 1.0, 1.6), (0.9, 4.2, 0.8), 24)])), (6.4, "NanaGloop", {}), (11.8, "WilliamGim", {}), (13.8, "NanaGloop", dict(side=-1)), (18.8, "EmmaGim", {}),
             (20.6, "K", dict(keys=[(20.6, (-3.2, 0.9, 1.6), (0.9, 3.4, 0.7), 28), (24, (-3.0, 1.0, 1.6), (0.9, 3.4, 0.7), 28)]))], after=hall)
-# 11. Coinz's offer
-A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update(trio(0, 1.6, N, dx=1.1)); A["Coinz"] = Act(-4.5, 0.6, E).go(0, 3, -2.4, 1.4, "walk").face(3.2, E)
-for n in KG: A[n].face(3.6, W_ + 0.3)
+# 11. Coinz's offer  (temp-ep5 1224: eye-level coverage from the north side of the Coinz-kids line, clear of the table and of each other; was high cameras on the floor)
+A = {n: Act(*v) for n, v in COUNCIL.items()}; A.update({"JackGim": Act(0, 1.6, N), "WilliamGim": Act(0.95, 2.15, N + 0.2), "EmmaGim": Act(-0.7, 1.0, N - 0.15)})
+A["Coinz"] = Act(-5.6, 1.2, E).go(0.2, 3.1, -3.0, 1.4, "walk").face(3.3, E + 0.05)
+for n, t_, y_ in (("EmmaGim", 1.0, W_ + 0.15), ("JackGim", 1.25, W_ + 0.3), ("WilliamGim", 1.6, W_ + 0.45)): A[n].face(t_, y_)     # heads turn one after another
+A["Coinz"].hop(5.3, 0.08, 0.3).pose(5.6, "happy").pose(9.6, "stand"); A["JackGim"].tilt(10.0, -0.12).tilt(11.0, 0.0)
+A["WilliamGim"].look(12.0, 14.2, 0.3, -0.35).pose(14.4, "sad"); A["EmmaGim"].look(14.8, 18, -0.5, -0.2); A["JackGim"].look(15.2, 18, -0.6, -0.1)
+def _two(t0, t1, a_, b_, lens=30): return dict(keys=[(t0, a_[0], a_[1], lens), (t1, b_[0], b_[1], lens)])
 cover("coinz_offer", 18, "COUNCIL", "indoor", A, [(1.0, "COINZ", "Lend? Ha. You will need boots, shields, maps."), (5.4, "COINZ", "Best gear in Gimtopia. Coinz Upgrades. Cash only."), (10.2, "JACK", "Cash?"),
-      (11.6, "COINZ", "Energy, kid. How much you got?"), (14.6, "WILLIAM", "Zero. We have zero.")], wide=pi / 2 - 0.3, wh=1.3, wlens=28, wnames=KG + ["Coinz"], after=hall)
+      (11.6, "COINZ", "Energy, kid. How much you got?"), (14.6, "WILLIAM", "Zero. We have zero.")], wnames=KG + ["Coinz"],
+      plan=[(0, "K", _two(0, 5.1, ((-2.9, 4.8, 1.25), (-2.4, 1.3, 0.55)), ((-2.6, 4.6, 1.15), (-1.4, 1.4, 0.55)), 28)),
+            (5.1, "K", _two(5.13, 9.9, ((-1.7, 2.75, 0.85), (-3.0, 1.4, 0.6)), ((-1.75, 2.7, 0.85), (-3.0, 1.4, 0.6)), 50)),
+            (9.9, "K", _two(9.93, 11.4, ((-1.4, 2.6, 0.85), (0.0, 1.6, 0.6)), ((-1.38, 2.62, 0.85), (0.0, 1.6, 0.6)), 50)),
+            (11.4, "K", _two(11.43, 14.3, ((-1.7, 2.75, 0.85), (-3.0, 1.4, 0.6)), ((-1.8, 2.7, 0.85), (-3.0, 1.4, 0.6)), 55)),
+            (14.3, "K", _two(14.33, 18, ((-2.4, 3.5, 1.0), (0.2, 1.6, 0.5)), ((-2.6, 3.3, 1.0), (0.0, 1.6, 0.5)), 35))], after=hall)
 # 12. outside the hall
 A = stand({"JackGim": (26.4, 1.9, So), "WilliamGim": (27.7, 1.9, So), "EmmaGim": (25.1, 1.9, So)})
 A["Sprocket"] = Act(20, 0.0, E).go(0, 4, 26.0, -0.3, "run").face(4.2, N)
@@ -289,17 +301,22 @@ cover("broke", 16, "TOWN", "day", A, [(1.0, "WILLIAM", "Total energy: zero."), (
       wide=-pi / 2 + 0.3, after=a)
 
 # =================================================================== CHAPTER 10: GEARING UP
-# 14. the shop
-A = trio(0, 1.2, N); A["Coinz"] = Act(0, 7.5, So, z=0.5)
-A["JackGim"].go(1, 6, -3.0, 3.6, "walk").face(6.2, N); A["WilliamGim"].go(1.5, 7, 3.0, 3.6, "walk").face(7.2, N); A["EmmaGim"].go(1.2, 6.5, 0, 4.4, "walk").face(6.7, N)
+# 14. the shop  (temp-ep5 1224: kids walk in down the aisles between the pedestals, toward a lens behind the counter; items visible)
+A = {"JackGim": Act(-0.7, 0.6, N), "WilliamGim": Act(0.6, 0.5, N), "EmmaGim": Act(0.0, 0.2, N), "Coinz": Act(0.3, 7.4, So, z=0.5)}
+A["JackGim"].go(0.9, 3.0, -3.0, 1.7, "walk").go(3.0, 5.6, -3.0, 3.9, "walk").face(5.8, N + 0.25).look(3.2, 5.6, -0.5, 0.25)
+A["WilliamGim"].go(1.4, 3.6, 3.0, 1.7, "walk").go(3.6, 6.4, 3.0, 3.9, "walk").face(6.6, N - 0.3).look(4.0, 6.2, 0.5, 0.25)
+A["EmmaGim"].go(1.1, 5.9, 0.0, 4.5, "walk").face(6.1, N).look(6.4, 12.6, 0.0, 0.2).look(12.8, 15.6, 0.7, 0.25)
+A["JackGim"].hop(6.3, 0.12, 0.3); A["WilliamGim"].look(9.6, 12.4, -0.2, 0.2); A["Coinz"].face(1.0, So + 0.3).face(6.0, So - 0.2).face(16.0, So).pose(16.6, "happy")
 def a():
     lights(SH["lights"], 500)
     for nm, o in SH["items"].items():
-        z0 = o.location.z
-        for f in range(ST.f0, ST.f1 + 1, 12): keyv(o, "location", f, (o.location.x, o.location.y, z0 + 0.06 * math.sin(f * 0.06))); keyv(o, "rotation_euler", f, (0, 0, f * 0.02))
+        z0 = o.location.z; ph_ = hash(nm) % 7
+        for f in range(ST.f0, ST.f1 + 1, 12): keyv(o, "location", f, (o.location.x, o.location.y, z0 + 0.06 * math.sin(f * 0.06 + ph_))); keyv(o, "rotation_euler", f, (o.rotation_euler.x, o.rotation_euler.y, f * 0.02))
 cover("shop", 22, "SHOP", "indoor", A, [(1.0, "COINZ", "Welcome, welcome. Touch nothing you cannot afford."), (6.4, "JACK", "Speed boots. One hundred twenty."), (9.6, "WILLIAM", "Shield, two hundred. Map, sixty."),
       (13.0, "EMMA", "Mega Bolt, nine hundred ninety nine?"), (16.4, "COINZ", "That one is for show. Like my smile.")], wide=-pi / 2 + 0.2, wh=1.6, wlens=24, kcam=KS,
-      plan=[(0, "K", dict(keys=[(0, (-4.6, 0.7, 1.9), (0.4, 5.6, 0.8), 24), (6.2, (-4.2, 0.9, 1.8), (0.4, 5.6, 0.8), 24)])), (6.2, "JackGim", {}), (9.4, "WilliamGim", {}), (12.8, "EmmaGim", {}), (16.2, "Coinz", {}), (19.3, "K", dict(keys=[(19.3, (4.4, 0.8, 1.8), (-0.4, 5.6, 0.8), 24), (22, (4.2, 0.9, 1.8), (-0.4, 5.6, 0.8), 24)]))], after=a)
+      plan=[(0, "K", dict(keys=[(0, (-2.6, 8.5, 2.0), (0.0, 1.6, 0.6), 24), (6.2, (-2.2, 8.4, 1.8), (0.0, 3.6, 0.6), 24)])), (6.2, "JackGim", {}), (9.4, "WilliamGim", {}), (12.8, "EmmaGim", {}),
+            (16.2, "K", dict(keys=[(16.23, (0.9, 3.9, 0.95), (0.3, 7.4, 1.05), 50), (19.3, (0.8, 4.1, 0.95), (0.3, 7.4, 1.05), 50)])),
+            (19.3, "K", dict(keys=[(19.33, (5.4, 3.4, 1.5), (-0.6, 5.0, 0.8), 26), (22, (5.1, 3.7, 1.45), (-0.6, 5.0, 0.8), 26)]))], after=a)
 # 15. haggling
 A = trio(0, 4.6, N); A["Coinz"] = Act(0, 7.5, So, z=0.5)
 A["JackGim"].go(0.5, 2, 0, 5.4, "walk"); A["Coinz"].pose(8, "point")
@@ -332,18 +349,32 @@ for n in KG: A[n].hop(7.2, 0.3)
 def a(): town_base(); counter("TOWN", (-4.5, 0.4, 1.9), [(0, 215), (3, 290), (5, 340), (6.8, 385)], 0.5)
 cover("tally", 14, "TOWN", "dusk", A, [(0.4, "WILLIAM", "Plus the diner. Plus the dishes. Plus Sprocket's crates."), (7.4, "JACK", "Three eighty five! We are rich!"), (10.4, "WILLIAM", "We are exactly five energy rich.")],
       wide=-pi / 2 - 0.15, wh=0.9, wlens=28, plan=[(0, "W", dict(tz=1.1)), (5.0, "W", dict(ang=-pi / 2 + 0.35, tz=1.1)), (9.0, "JackGim", {}), (10.6, "WilliamGim", {})], after=a)
-# 20. buying
-A = trio(0, 4.8, N); A["Coinz"] = Act(0, 7.5, So, z=0.5)
-A["Coinz"].hop(4, 0.2).pose(12, "cheer")
+# 20. buying  (temp-ep5 1224: each item flies to one kid and puffs into inventory; lens behind the counter; no unison line-up)
+A = {"JackGim": Act(0.0, 4.8, N), "WilliamGim": Act(1.3, 4.6, N - 0.25), "EmmaGim": Act(-1.25, 4.65, N + 0.2), "Coinz": Act(0.3, 7.4, So, z=0.5)}
+A["Coinz"].hop(4, 0.2).pose(12, "cheer").pose(14.5, "stand")
+GIVE = (("SPEED BOOTS", "JackGim", 6.0), ("SHIELD", "WilliamGim", 9.0), ("MAP", "EmmaGim", 12.0))
+for nm, kid, t0 in GIVE:
+    A[kid].hop(t0 + 1.5, 0.22, 0.42)                             # the item lands: crouch, hop, settle
+for n, d_ in (("JackGim", 0.0), ("WilliamGim", 0.12), ("EmmaGim", 0.25)):     # everyone's eyes follow each item, a few frames apart
+    for nm, kid, t0 in GIVE:
+        x_ = SH["items"][nm].location.x; k_ = A[n].pos(0); yaw_ = math.atan2(SH["items"][nm].location.y - k_.y, x_ - k_.x) - A[n].yaw(0)
+        A[n].look(t0 - 0.3 + d_, t0 + 0.8 + d_, max(-0.9, min(0.9, ga.wrap(yaw_))), 0.1)
+A["EmmaGim"].look(15.4, 18.0, -0.4, 0.1); A["JackGim"].pose(23.0, "happy")
 def a():
     lights(SH["lights"], 500); glowk(SH["till"], 0, 3); glowk(SH["till"], 3, 9); glowk(SH["till"], 4, 3)
-    for k, nm in enumerate(("SPEED BOOTS", "SHIELD", "MAP")):
-        o = SH["items"][nm]; z0 = o.location.z; t0 = 6 + 3 * k; at(o, "location", 0, tuple(o.location)); at(o, "location", t0, tuple(o.location))
-        at(o, "location", t0 + 1.5, (o.location.x, 5.4, 1.6)); appear(o, 0, t0 + 1.6)
+    for nm, kid, t0 in GIVE:
+        o = SH["items"][nm]; p0 = tuple(o.location); k_ = A[kid].pos(t0 + 1.4); p1 = (k_.x, k_.y, 0.95)
+        at(o, "location", 0, p0); at(o, "location", t0, p0)
+        for u in (0.25, 0.5, 0.75): at(o, "location", t0 + 1.4 * u, tuple(p0[i] + (p1[i] - p0[i]) * (u * u * (3 - 2 * u)) + (0.7 * math.sin(math.pi * u) if i == 2 else 0) for i in range(3)))
+        at(o, "location", t0 + 1.4, p1)
+        for f, v in ((1, (1, 1, 1)), (ST.fr(t0 + 1.35), (1, 1, 1)), (ST.fr(t0 + 1.5), (1.4, 1.4, 1.4)), (ST.fr(t0 + 1.65), (0, 0, 0))): keyv(o, "scale", f, v)
+        for f in (ST.f1 + 1,): keyv(o, "scale", f, (1, 1, 1)); keyv(o, "location", f, p0)          # back on its pedestal for later shots
     counter("SHOP", (0, 6.0, 2.2), [(0, 385), (3, 5)], 0.4)
 cover("buy", 26, "SHOP", "indoor", A, [(0.6, "WILLIAM", "Three hundred eighty. Counted twice."), (3.4, "COINZ", "Pleasure doing business."), (6.2, "COINZ", "Speed boots. Shield. Map."),
       (15.6, "EMMA", "Where do they go? We do not have pockets."), (18.6, "COINZ", "Inventory, kid. It is a server. Everything is in your inventory."), (23.0, "JACK", "Cool. Cool cool cool.")], wide=-pi / 2 + 0.5, wh=1.4, wlens=28, kcam=KS,
-      plan=[(0, "WilliamGim", {}), (3.2, "Coinz", {}), (6.0, "K", dict(keys=[(6.0, (0.3, 0.9, 1.8), (0.0, 6.0, 1.0), 30), (15.3, (-0.2, 1.3, 1.7), (0.0, 6.0, 1.0), 30)])), (15.3, "EmmaGim", {}), (17.9, "Coinz", dict(side=-1)), (22.9, "JackGim", {})], after=a)
+      plan=[(0, "WilliamGim", {}), (3.2, "K", dict(keys=[(3.23, (0.9, 4.1, 0.95), (0.3, 7.4, 1.05), 50), (6.0, (0.8, 4.2, 0.95), (0.3, 7.4, 1.05), 50)])),
+            (6.0, "K", dict(keys=[(6.03, (-2.4, 8.4, 1.7), (0.0, 4.4, 0.7), 26), (15.3, (-1.6, 8.3, 1.5), (0.0, 4.6, 0.6), 30)])), (15.3, "EmmaGim", {}),
+            (17.9, "K", dict(keys=[(17.93, (1.0, 4.0, 0.95), (0.3, 7.4, 1.05), 50), (22.9, (0.85, 4.15, 0.95), (0.3, 7.4, 1.05), 52)])), (22.9, "JackGim", {})], after=a)
 # 21. Captain Flag's drill
 A = {"CaptainFlag": Act(0, 2.6, So, "point")}; A.update(trio(0, -1.6, N, dx=1.4))
 for i, n in enumerate(KG):
@@ -388,5 +419,6 @@ def a():
     glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 9, 3); glowk(GT["door_glow"], 12, 9); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
 cover("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
       (17.2, "WILLIAM", "Statistically, we will be fine."), (19.8, "EMMA", "Did you calculate that?"), (21.6, "WILLIAM", "No.")],
-      plan=[(0, "K", dict(keys=[(0, (-3, 2, 2.6), (1, -4, 0.4), 28), (8, (-2, 3, 1.6), (0, 7, 0.6), 28)])), (8.0, "K", dict(keys=[(8.03, (2.4, 4.0, 0.8), (0, 9.6, 1.2), 32), (14.5, (2.2, 3.8, 0.8), (0, 9.6, 1.2), 32)])),
+      plan=[(0, "K", dict(keys=[(0, (-4.2, -10.5, 1.5), (0.4, -5.5, 0.6), 28), (8, (-3.4, 1.8, 1.4), (0.0, 9.0, 1.2), 24)])),   # temp-ep5 1224: crane follow toward the gate (was a 180-degree whip over empty floor)
+ (8.0, "K", dict(keys=[(8.03, (2.4, 4.0, 0.8), (0, 9.6, 1.2), 32), (14.5, (2.2, 3.8, 0.8), (0, 9.6, 1.2), 32)])),
             (14.5, "K", dict(keys=[(14.53, (0, 2, 1.0), (0, 7.4, 0.5), 35), (24, (0, 2, 1.0), (0, 7.4, 0.5), 35)]))], after=a)
