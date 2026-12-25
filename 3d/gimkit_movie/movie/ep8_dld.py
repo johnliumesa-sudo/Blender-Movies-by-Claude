@@ -23,8 +23,8 @@ def emberwall(O):
     iron = mat((0.12, 0.12, 0.13), 0.55)
     # back wall in courses of blocks (staggered so the mortar lines read), with dark arrow slits and warm windows
     for row in range(19):
-        z0 = -3.0 + row * 0.9; off = 0.6 if row % 2 else 0.0; x = -8.0 + off
-        while x < 30:
+        z0 = -3.0 + row * 0.9; off = 0.6 if row % 2 else 0.0; x = -14.0 + off
+        while x < 42:
             w = rng.uniform(1.0, 1.6); sh = rng.uniform(-0.04, 0.04)
             box(R, (x + 0.03, WALL_Y + sh, z0 + 0.03), (x + w - 0.03, WALL_Y + 1.0, z0 + 0.87), stone if rng.random() > 0.25 else stone_dk, 0.04)
             x += w
@@ -32,7 +32,7 @@ def emberwall(O):
         box(R, (x - 0.3, WALL_Y - 0.06, z), (x + 0.3, WALL_Y + 0.02, z + 1.3), glow((1.0, 0.55, 0.2), 1.2 if k % 2 else 0.6), 0.02)
         prim("cyl", (0.3, 0.3, 0.05), (x, WALL_Y - 0.05, z + 1.3), stone_dk, R, rot=(math.pi / 2, 0, 0), segs=16)
     # crenellated top of the wall, far above
-    for k in range(20): box(R, (-8 + k * 1.9, WALL_Y - 0.2, 14.1), (-7 + k * 1.9, WALL_Y + 1.0, 15.0), stone, 0.04)
+    for k in range(28): box(R, (-14 + k * 1.9, WALL_Y - 0.2, 14.1), (-7 + k * 1.9, WALL_Y + 1.0, 15.0), stone, 0.04)
     # banners between the windows (cloth sways in the shots)
     for x, z, col in ((5.0, 9.0, (0.6, 0.08, 0.1)), (12.0, 11.0, (0.12, 0.2, 0.55)), (22.5, 13.0, (0.6, 0.08, 0.1)), (-1.5, 10.5, (0.12, 0.2, 0.55))):
         prim("cube", (0.5, 0.02, 1.4), (x, WALL_Y - 0.08, z - 1.4), mat(col, 0.9), R)
@@ -63,7 +63,7 @@ def emberwall(O):
     for x, y in ((-2.6, -3.2), (7.8, -2.8), (24.0, -3.4)):
         for k in range(14): prim("torus", (0.09, 0.09, 0.09), (x, y, 12.0 - k * 0.17), iron, R, rot=(0, (k % 2) * math.pi / 2, 0), minor=0.25, segs=5)
     # the ember pit (the Virus's addition): a glowing floor far below, with a few dark rocks crossing it
-    H["pit"] = box(R, (-12, -8, PIT_Z - 0.2), (32, 8, PIT_Z), mat((1.0, 0.33, 0.06), 0.5, emit=4.0), 0)
+    H["pit"] = box(R, (-20, -8, PIT_Z - 0.2), (45, 8, PIT_Z), mat((0.9, 0.26, 0.05), 0.6, emit=1.3), 0)
     for k in range(14):
         x = rng.uniform(-8, 28); y = rng.uniform(-4, 2.5); s = rng.uniform(0.4, 1.2)
         prim("sphere", (s, s, s * 0.4), (x, y, PIT_Z + 0.05), stone_dk, R, segs=7)
@@ -72,7 +72,7 @@ def emberwall(O):
     H["lights"].append(area(R, (12, 1.6, 16), 14, 700, (0.75, 0.7, 1.0), rot=(math.radians(-25), 0, 0)))                 # top-back rim between wall and ledges
     # ember sparks (positions animated per shot) and purple fog voxels rising from the pit
     for k in range(18): H["embers"].append(prim("sphere", (0.035,) * 3, (rng.uniform(-3, 24), rng.uniform(-1.5, 1.5), PIT_Z), glow((1.0, 0.55, 0.15), 14), R, segs=6))
-    for k in range(26): H["fog"].append(prim("cube", (0.09,) * 3, (rng.uniform(-6, 26), rng.uniform(-2.5, 2.5), PIT_Z + rng.uniform(0.2, 1.6)), glow((0.55, 0.15, 0.9), 5), R))
+    for k in range(26): H["fog"].append(prim("cube", (0.09,) * 3, (rng.uniform(-6, 26), rng.uniform(0.9, 2.8), PIT_Z + rng.uniform(0.2, 1.6)), glow((0.55, 0.15, 0.9), 5), R))
     # in-world height meter on the left: a rail with a marker that rides up with the climber (the real mode shows a height meter)
     box(R, (-4.6, -0.2, 0.0), (-4.45, -0.05, 9.0), mat((0.15, 0.13, 0.2), 0.4), 0.01)
     for k in range(10): box(R, (-4.75, -0.22, k), (-4.45, -0.2, k + 0.04), glow((0.9, 0.85, 1.0), 1.0), 0)

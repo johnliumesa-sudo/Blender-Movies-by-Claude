@@ -293,31 +293,47 @@ def dfocus(holds):
     k(ST.f0 - 1, False); k(ST.f1 + 1, False)
     for t0, t1, dist, fs in holds:
         k(ST.fr(t0), fs is not None, dist, fs or 2.8); k(ST.fr(t1), fs is not None, dist, fs or 2.8)
+def dease(keys, n=10):
+    """Each camera hold (a pair of keys between cuts) becomes a smooth ease-in / ease-out move, sampled so the exact keys are kept."""
+    out = []; holds = []; cur = []
+    for k in keys + [None]:
+        if k is None: holds.append(cur); cur = []
+        else: cur.append(k)
+    for i, h in enumerate(holds):
+        if i: out.append(None)
+        for (t0, p0, q0, l0), (t1, p1, q1, l1) in zip(h, h[1:]):
+            for j in range(n + (1 if (t1, p1) == (h[-1][0], h[-1][1]) else 0)):
+                u = j / n; w = u * u * (3 - 2 * u); V = lambda a_, b_: tuple(a_[c] + (b_[c] - a_[c]) * w for c in range(3))
+                out.append((t0 + (t1 - t0) * u, V(p0, p1), V(q0, q1), l0 + (l1 - l0) * w))
+    return out
 def dscene(name, secs, A, lines, keys, after):
+    """Cameras used exactly as written (no auto-direction), eased within each hold."""
     if not (ONLY and name not in ONLY): dlock(A, secs)
-    scene(name, secs, "DLD", "game", A, lines, keys=keys, after=after)
+    ST.cam_linear = True
+    try: scene(name, secs, "DLD", "game", A, lines, keys=dease(keys), after=after)
+    finally: ST.cam_linear = False
 
 # 17. the climb starts (Emberwall: the first five ledges; the Virus speaks from the fog)
 A = {"JackGim": Act(DPF[0][0], 0, E, z=DPF[0][1]), "Dagon": Act(DPF[0][0] - 1.3, 0.35, E, "fly", z=DPF[0][1] + 1.3)}
 J = A["JackGim"]
 J.look(1.0, 2.6, 0, -0.45).look(2.8, 4.2, 0, 0.35)              # looks down at the pit, then up the wall: "Rising lava. Sure."
 djump(J, 5.0, *DPF[1]); djump(J, 6.9, *DPF[2]); djump(J, 8.6, *DPF[3]); djump(J, 10.2, *DPF[4], h=0.9, d=0.75, dbl=True)
-J.pose(12.4, "startle").look(12.6, 14.0, -0.6, 0.1).look(14.2, 15.8, 0.7, 0.2).face(15.2, So).pose(16.6, "angry").pose(19.2, "stand").face(21.8, E)
+J.pose(12.4, "startle").face(12.75, So + 0.5).look(13.0, 14.3, -0.5, 0.15).look(14.5, 15.9, 0.55, 0.25).face(15.6, So).pose(16.6, "angry").pose(19.2, "stand").face(21.8, E)
 djump(J, 23.4, *DPF[5])
 D = A["Dagon"]                                                  # Dagon trails him up the wall with its own timing, never in his silhouette
 for t, k in ((5.3, 1), (7.3, 2), (9.0, 3), (10.8, 4)): D.go(t, t + 0.9, DPF[k][0] - 1.25, 0.35, "fly", z=DPF[k][1] + 1.25 + 0.15 * (k % 2))
 D.face(12.6, 0.4).face(15.6, -0.3).go(23.8, 24.8, DPF[5][0] - 1.3, 0.35, "fly", z=DPF[5][1] + 1.2)
 def a():
     dlife(17, END(), 0.0, 0.35); energy_tag(A, "JackGim", [(0, 12), (5.0, 11), (6.9, 10), (8.6, 9), (10.2, 7), (23.4, 6)], END())
-    fogpix("DLD", (DPF[4][0], 0, DPF[4][1] + 0.8), 12.2, 22.0, 18, 1.6, 7)
+    fogpix("DLD", (DPF[4][0], 2.2, DPF[4][1] + 1.0), 12.2, 22.0, 14, 0.9, 7)
     dfocus([(0, 4.6, 10, None), (4.63, 11.4, 7.5, None), (11.43, 19.0, 3.9, 2.8), (19.03, 26, 6, None)])
 X0, Z0 = DPF[0]; X4, Z4 = DPF[4]; X5, Z5 = DPF[5]
 dscene("lava_climb", 26, A, [(1.0, "JACK", "Rising lava. Sure. Why not."), (6.6, "JACK", "One platform. Two. Easy."), (12.4, "VIRUS", "Alone at last."),
        (17.0, "JACK", "Go away."), (20.6, "VIRUS", "You are the only one who is not afraid of me. You let me in.")],
-       cut([(0, (3.2, -10.5, -1.2), (4.8, 0, 2.6), 24), (4.6, (3.0, -9.8, -1.0), (4.8, 0, 2.7), 24), None,
+       cut([(0, (4.6, -10.5, -1.0), (4.6, 0, 2.6), 24), (4.6, (4.4, -9.8, -0.8), (4.4, 0, 2.7), 24), None,
             (4.63, (1.6, -7.6, 1.7), (1.4, 0, 1.0), 35), (11.4, (8.2, -7.6, 4.7), (8.8, 0, 4.0), 35), None,
             (11.43, (X4 - 1.5, -3.7, Z4 + 0.85), (X4, 0, Z4 + 0.55), 50), (19.0, (X4 - 1.3, -3.25, Z4 + 0.8), (X4, 0, Z4 + 0.55), 52), None,
-            (19.03, (X4 - 0.6, -3.2, Z4 + 5.0), (X4 + 0.4, 0.2, Z4 - 2.2), 26), (26, (X5 - 0.4, -3.4, Z5 + 4.8), (X5 + 0.2, 0.2, Z5 - 2.0), 26)]), a)
+            (19.03, (X4 + 0.3, -4.6, Z4 + 3.6), (X4 + 0.3, 0.6, Z4 - 2.4), 26), (26, (X5 - 0.2, -4.8, Z5 + 3.4), (X5 - 0.2, 0.6, Z5 - 2.4), 26)]), a)
 
 # 18. the slip: a short jump, he hangs on the lip, drops, Dagon dives under him and lifts him onto the ledge
 X6, Z6 = DPF[6]
@@ -333,13 +349,13 @@ J.look(8.4, 12.2, 0, -0.1).pose(12.4, "sad").pose(15.0, "stand").hop(16.6, 0.18,
 D.look(12.5, 15.5, 0, 0.2).hop(16.9, 0.12, 0.3)
 def a():
     dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
-    dfocus([(0, 3.1, 6.5, None), (3.13, 6.6, 4.5, None), (6.63, 12.4, 3.9, 3.2), (12.43, 16.2, 2.4, 2.2), (16.23, 20, 7, None)])
+    dfocus([(0, 3.1, 6.5, None), (3.13, 6.6, 4.5, None), (6.63, 12.4, 3.9, 3.2), (12.43, 16.2, 3.0, 2.8), (16.23, 20, 7, None)])
 dscene("lava_slip", 20, A, [(1.4, "JACK", "Whoa! Whoa!"), (4.0, "JACK", "Dagon!"), (8.6, "JACK", "You came. Even after all that."), (12.6, "JACK", "Pets pick you. Not the other way round."),
        (16.4, "JACK", "Thanks, buddy.")],
        cut([(0, (X6 - 1.6, -6.6, Z6 - 0.2), (X6 - 1.0, 0, Z6 - 0.3), 40), (3.1, (X6 - 1.4, -6.4, Z6 - 0.5), (X6 - 0.9, 0, Z6 - 0.8), 40), None,
-            (3.13, (X6 - 2.0, -4.6, Z6 - 3.9), (X6 - 1.0, 0, Z6 - 2.0), 30), (6.6, (X6 - 1.6, -4.4, Z6 - 3.2), (X6 - 0.3, 0, Z6 + 0.2), 30), None,
+            (3.13, (X6 - 0.9, -5.2, Z6 - 3.6), (X6 - 0.9, 0, Z6 - 1.9), 30), (6.6, (X6 - 0.6, -5.0, Z6 - 2.9), (X6 - 0.6, 0, Z6 + 0.2), 30), None,
             (6.63, (X6 - 1.9, -3.7, Z6 + 1.1), (X6 - 0.65, 0.15, Z6 + 0.5), 45), (12.4, (X6 - 1.8, -3.4, Z6 + 1.05), (X6 - 0.65, 0.15, Z6 + 0.5), 46), None,
-            (12.43, (X6 + 0.85, -2.1, Z6 + 0.95), (X6 - 1.3, 0.3, Z6 + 0.55), 60), (16.2, (X6 + 0.8, -1.95, Z6 + 0.95), (X6 - 1.3, 0.3, Z6 + 0.55), 62), None,
+            (12.43, (X6 + 1.5, -3.7, Z6 + 1.1), (X6 - 0.8, 0.3, Z6 + 0.7), 42), (16.2, (X6 + 1.4, -3.5, Z6 + 1.1), (X6 - 0.8, 0.3, Z6 + 0.7), 43), None,
             (16.23, (X6 - 0.2, -6.0, Z6 + 0.8), (X6 + 0.6, 0, Z6 + 1.0), 32), (20, (X6 + 0.8, -9.0, Z6 + 2.2), (X6 + 2.2, 0, Z6 + 1.6), 30)]), a)
 
 # 19. the top of summit 1: two jumps and a double jump onto the landing, the checkpoint lights, and nobody to tell
@@ -357,7 +373,7 @@ def a():
 dscene("lava_top", 18, A, [(8.6, "JACK", "Lava Climb, clear. Nobody to tell."), (13.0, "JACK", "That is what I wanted, right? To do it alone.")],
        cut([(0, (X6 + 0.6, -8.2, Z6 + 0.9), (X6 + 1.4, 0, Z6 + 0.8), 32), (5.6, (X9 - 1.6, -8.6, Z9 + 0.9), (X9 - 0.8, 0, Z9 + 0.7), 32), None,
             (5.63, (X9 - 0.7, -4.3, Z9 + 0.55), (X9, 0, Z9 + 0.62), 45), (12.8, (X9 - 0.6, -3.75, Z9 + 0.6), (X9, 0, Z9 + 0.62), 47), None,
-            (12.83, (X9 - 5.5, -12.5, Z9 + 4.6), (X9 - 2.0, 0, Z9 - 1.8), 28), (18, (X9 - 6.6, -14.5, Z9 + 5.6), (X9 - 2.2, 0, Z9 - 2.0), 28)]), a)
+            (12.83, (X9 - 3.0, -12.5, Z9 + 3.6), (X9 - 3.0, 0, Z9 - 1.6), 28), (18, (X9 - 3.4, -14.5, Z9 + 4.4), (X9 - 3.4, 0, Z9 - 1.8), 28)]), a)
 # 20. Snow Scrap
 def snow_team(pose="stand"):
     A = stand({"WilliamGim": (91.2, 2.6, N), "EmmaGim": (89.2, 2.8, N), "Sprocket": (93, 2.8, N)}); A.update({"Finx": Act(88.0, 2.0, N, pose), "Axolotl": Act(91.9, 1.7, N, pose)}); return A
