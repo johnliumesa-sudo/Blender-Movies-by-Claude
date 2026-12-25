@@ -26,6 +26,12 @@ Pass 1: T13 5, T14 6, T15 4, T16 6, T17 6, T18 6, T19 3.
 Re-check: T13 4, T14 4, T15 3, T16 5, T17 4, T18 5, T19 4.
 Final pass after the second round: T13 5, T14 6, T15 4, T16 4, T17 5, T18 5, T19 4.
 
+## Floor check (trailer/floorcheck.py, T13-T19)
+- Before: 118 of 170 samples under the floor. After: 94 of 130, all on town ground ("Cube" up to -0.038 m in T15/T16/T18, "TownIsland" -0.08 m in T19); that is the central gk_sets2 ground fix, so gims are not raised here.
+- Planters, kerbs and steps: 0 faults (the T18 planter "Cyl" has 2 samples, both 1 cm above).
+- The other hits were my own per-shot props (T15 fog fingers, Dot's shadow disc) that are render-hidden outside their shot but still seen by the ray-cast. They are now hidden in the viewport too.
+- Found on the way: the per-shot visibility, the flicker rekey and the T17 warm-light dim all ended one frame late, on the next shot's first frame (a T15 fog finger showed in T16 frame 865). Fixed.
+
 ## Fourth round (after trailer-joined)
 - T15: a soft contact-shadow disc follows Dot, and low fog fingers creep in at both lower corners to fill the foreground.
 - T16: contact-shadow discs under all three. The fog fingers made it worse (they covered navy and the feet; the critic went 5 -> 4), so they are reverted.

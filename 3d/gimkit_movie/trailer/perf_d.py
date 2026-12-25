@@ -140,8 +140,8 @@ def _pt(c, name, loc, energy, col, r=0.05, parent=None):
     o.location = loc; o.visible_camera = False; return o
 def _vis(c, o, T):
     """Only on inside this shot (the timeline is shared by every shot)."""
-    f0 = c.f0; f1 = c.f0 + int(round(T * FPS))
-    for f, v in ((f0 - 1, True), (f0, False), (f1, False), (f1 + 1, True)): o.hide_render = v; o.keyframe_insert("hide_render", frame=f)
+    f0 = c.f0; f1 = c.f0 + int(round(T * FPS)) - 1
+    for f, v in ((f0 - 1, True), (f0, False), (f1, False), (f1 + 1, True)): o.hide_render = v; o.keyframe_insert("hide_render", frame=f); o.hide_viewport = v; o.keyframe_insert("hide_viewport", frame=f)  # viewport too, so ray-cast checks skip it
 def _eye_lights(c, T, name, energy, col, keys=None):
     """A small point light in front of each eye of gim `name`, riding the eyes."""
     g = c.ST.G[name]["g"]; ey = g.eyes; out = []
@@ -163,7 +163,7 @@ def _fog_lights(c, T, n=4):
 STUTTER = ((0, 120), (0.17, 120), (0.21, 4), (0.25, 115), (0.29, 6), (0.33, 100), (0.46, 90), (0.50, 30), (0.54, 75), (0.58, 20), (0.62, 60), (0.67, 0), (0.75, 0), (0.79, 170), (0.83, 2), (0.88, 0))
 def _rekey(c, owner, path, T, keys, scale=1.0, index=-1):
     """Replace the keys of owner.path inside this shot with keys [(shot s, value)] (constant steps: a dying bulb does not fade)."""
-    f0, f1 = c.f0, c.f0 + int(round(T * FPS)); idb = owner.id_data; fp = owner.path_from_id(path) if owner != idb else path; ad = idb.animation_data
+    f0, f1 = c.f0, c.f0 + int(round(T * FPS)) - 1; idb = owner.id_data; fp = owner.path_from_id(path) if owner != idb else path; ad = idb.animation_data
     if ad and ad.action:
         for fc in ad.action.fcurves:
             if fc.data_path == fp:
@@ -208,7 +208,7 @@ def _puffs(c, T, spots, mat=None, name="ShotPuff"):
         _vis(c, o, T); out.append(o)
     return out
 def _hide_in_shot(c, T, objs):
-    f0 = c.f0; f1 = c.f0 + int(round(T * FPS))
+    f0 = c.f0; f1 = c.f0 + int(round(T * FPS)) - 1
     for o in objs:
         for f, v in ((f0 - 1, o.hide_render), (f0, True), (f1, True), (f1 + 1, o.hide_render)): o.hide_render = v; o.keyframe_insert("hide_render", frame=f)
         o.hide_render = False
@@ -302,7 +302,7 @@ def fx_T17_fogged(c, T):
            + [(35.35 + r.uniform(-0.1, 0.1), r.uniform(-0.45, 0.45), r.uniform(0.1, 0.9), r.uniform(0.06, 0.1), [(0, 0.6, 0, 0, 0), (T, 0.9, 0.0, r.uniform(-0.2, 0.2), 0.25)]) for i in range(8)])   # curls rising off the body
     for n in ("WarmKey", "WarmFill"):                                     # in the smoke the eyes are the light: the warm town key drops away
         L = next(o for o in c.new if o.name.split(".")[0] == n).data; e = L.energy
-        for f, v in ((c.f0 - 1, e), (c.f0, e * 0.15), (c.f0 + int(round(T * FPS)), e * 0.15), (c.f0 + int(round(T * FPS)) + 1, e)): L.energy = v; L.keyframe_insert("energy", frame=f)
+        for f, v in ((c.f0 - 1, e), (c.f0, e * 0.15), (c.f0 + int(round(T * FPS)) - 1, e * 0.15), (c.f0 + int(round(T * FPS)), e)): L.energy = v; L.keyframe_insert("energy", frame=f)
         L.energy = e
 def fx_T18_stand(c, T):
     _blur(c); _fog_lights(c, T)
