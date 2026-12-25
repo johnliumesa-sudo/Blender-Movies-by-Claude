@@ -54,15 +54,15 @@ def act_T10_booth(T):
     return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)),
             "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
             "JackGim": Act(4.30, 1.05, 0.25, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)),
-            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.75, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18))}
+            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.75, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18)).do(clamp_fwd(0.08))}
 
 
 # ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
 # and a bounce that jolts the table at HIT11; Emma's laugh comes back after it, a beat late.
 HIT11 = 0.62
 def act_T11_shakes(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)),
-            "EmmaGim": Act(5.84, 0.34, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4))}
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4, blinks=False).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)).do(clamp_fwd(0.02)),
+            "EmmaGim": Act(5.84, 0.34, N + 0.35, "stand", z=0.25).calm(0.4, blinks=False).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4))}
 
 
 # ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
@@ -82,6 +82,12 @@ def jack_leap(D, t, k):
     if t >= 2.0: D["expr"] = "happy"
 
 
+def clamp_fwd(m):
+    """Limit how far the body tips forward (keeps a visor or face off the table)."""
+    def fn(D, t, k): D["fwd"] = min(D["fwd"], m)
+    return fn
+
+
 def arrive_brake(t1, amt=1.0):
     """Braking out of a run at t1: lean back as the feet dig in, then a forward rock and a settle."""
     def fn(D, t, k):
@@ -99,10 +105,10 @@ def act_T12_arena(T):
          .look(2.08, T, -0.9, 0.05).do(jack_leap))
     Em = (Act(0.35, -2.0, N + 0.35, "stand").calm(0.3).look(0.0, 0.3, -0.3)
           .go(0.32, 2.12, 0.15, 1.85, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(2.12, 0.9)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
-    Wi = (Act(-4.15, 0.05, N - 0.7, "stand").calm(0.3)
-          .go(0.5, 2.26, -2.45, 1.7, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 1.0)))
+    Wi = (Act(-5.3, -0.2, N - 0.75, "stand").calm(0.3)
+          .go(0.45, 2.26, -3.0, 2.05, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 1.0)))
     return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
-            "QuizmasterQ": Act(0.3, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
+            "QuizmasterQ": Act(1.35, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
             "Astro": Act(3.6, 2.4, N + 0.3, "stand", z=0.24).calm(0.7).look(1.5, T, 0.55, 0.0).hop(1.92, 0.14, 0.3),
             "Pumpkin": Act(-3.6, 2.5, N - 0.4, "stand", z=0.24).calm(0.7).look(1.62, T, -0.65, 0.0),
             "Rocketeer": Act(3.9, -1.2, N + 0.6).go(0.0, 2.0, 1.4, 1.55, "run").do(arrive_brake(2.0, 0.8))}
@@ -133,16 +139,16 @@ def _emis_col(o, default=(1, 1, 1)):
 def _blur(c): c.S.render.motion_blur_position = "START"
 
 
-def _shakes_jump(c, hit, kicks):
+def _shakes_jump(c, hit, kicks, shift=None):
     """The shakes hop on the table when it is hit: each its own height and delay, a small tilt, a bounce and a settle."""
     ST = c.ST
     for i, o in enumerate(c.H["shakes"]):
         if "_home" not in o: o["_home"] = tuple(o.location); o["_rot"] = tuple(o.rotation_euler)
-        hx, hy, hz = o["_home"]; h, dl, tl = kicks[i]
+        hx, hy, hz = o["_home"]; h, dl, tl = kicks[i]; hx += (shift or {}).get(i, 0.0)
         for f in range(ST.f0, ST.f1 + 1):
             t = (f - ST.f0) / 24.0; v = t - hit - dl; z = 0.0; rx = ry = 0.0
-            if 0 <= v < 0.20: z = 4 * h * (v / 0.20) * (1 - v / 0.20)
-            elif 0.20 <= v < 0.30: u = (v - 0.20) / 0.10; z = 4 * h * 0.18 * u * (1 - u)
+            if 0 <= v < 0.26: z = 4 * h * (v / 0.26) * (1 - v / 0.26)
+            elif 0.26 <= v < 0.38: u = (v - 0.26) / 0.12; z = 4 * h * 0.2 * u * (1 - u)
             if v >= 0: rx = tl * math.exp(-v * 7) * math.sin(v * 30); ry = -0.6 * tl * math.exp(-v * 7) * math.sin(v * 30 + 1.0)
             o.location = (hx, hy, hz + z); o.rotation_euler = (o["_rot"][0] + rx, o["_rot"][1] + ry, o["_rot"][2])
             o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
@@ -161,17 +167,54 @@ def _diner_lights(c, tag):
 
 
 def fx_T10_booth(c, T):
-    _blur(c); _shakes_jump(c, HIT10, [(0.075, 0.00, 0.16), (0.06, 0.04, -0.13), (0.09, 0.02, 0.18)]); _diner_lights(c, "T10")
+    _blur(c); _shakes_jump(c, HIT10, [(0.12, 0.00, 0.20), (0.10, 0.05, -0.16), (0.14, 0.025, 0.22)]); _diner_lights(c, "T10")
 
 
 def fx_T11_shakes(c, T):
-    _blur(c); _shakes_jump(c, HIT11, [(0.065, 0.03, -0.14), (0.05, 0.00, 0.12), (0.08, 0.015, 0.16)]); _diner_lights(c, "T11")
+    _blur(c); _shakes_jump(c, HIT11, [(0.10, 0.04, -0.18), (0.08, 0.00, 0.15), (0.12, 0.02, 0.20)], {2: 0.11})  # pink slid off Dot's face for this angle; _diner_lights(c, "T11")
+
+
+def _follow_cam(c, cam, f0, f1):
+    """T12 camera: a trailing dolly keyed on every frame from Jack's real path (sampled from his keyed root), smoothed,
+    easing to a stop before the leap so he jumps up and across a still frame; the aim filters toward him (a motivated tilt
+    up on the leap). Low lens height and look-ahead keep the board's question in frame."""
+    import bpy
+    from mathutils import Vector
+    S = c.S; root = c.GIM["JackGim"]["root"]; P = {}
+    for f in range(f0, f1 + 1): S.frame_set(f); P[f] = root.matrix_world.translation.copy()
+    d = (P[f1] - P[f0]).xy.normalized(); D = Vector((d.x, d.y, 0)); R = Vector((d.y, -d.x, 0)); fl = 0.7 * 24; fh = 1.3 * 24
+    def tau(f):                                                  # camera clock: Jack's time until 0.7 s, eased to a stop at 1.0 s
+        t = (f - f0) / 24.0
+        if t <= 0.7: return t
+        u = min(1.0, (t - 0.7) / 0.6); return 0.7 + 0.6 * (u - u * u / 2)
+    def at(t): f = f0 + t * 24.0; a = int(f); b = min(f1, a + 1); return P[max(f0, min(f1, a))].lerp(P[b], f - a) if a < f1 else P[f1].copy()
+    cd = cam.data; cam.animation_data_clear(); cd.animation_data_clear(); cd.lens = 28; prev = None; aim = None
+    for f in range(f0 - 12, f1 + 13):
+        ff = max(f0, min(f1, f)); j = at(tau(ff)); j.z = 0.0
+        loc = j - D * 3.9 + R * 0.85 + Vector((0, 0, 0.62)); want = P[ff] + D * 1.2 + Vector((0, 0, 0.95))
+        aim = want if aim is None else aim.lerp(want, 0.35)
+        cam.location = loc; q = (aim - loc).to_track_quat("-Z", "Y"); e = q.to_euler("XYZ", prev) if prev else q.to_euler("XYZ"); prev = e; cam.rotation_euler = e
+        cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
+    cd.dof.use_dof = True; cd.dof.focus_object = root; cd.dof.aperture_fstop = 5.6
+
+
+def _patch_camera(c):
+    """The shot cameras are made after the fx hooks run, so wrap the builder once: for T12 only, re-key its camera."""
+    import sys
+    for m in list(sys.modules.values()):
+        f = getattr(m, "camera", None)
+        if not (callable(f) and hasattr(m, "TRAILER") and hasattr(m, "build_timeline")) or getattr(f, "_c_wrapped", False): continue
+        def wrapped(cc, name, O, keys, f0, f1, focus, fstop, _f=f):
+            o = _f(cc, name, O, keys, f0, f1, focus, fstop)
+            if name == "T12_arena": _follow_cam(cc, o, f0, f1)
+            return o
+        wrapped._c_wrapped = True; m.camera = wrapped
 
 
 def fx_T12_arena(c, T):
     import bpy
     from mathutils import Vector
-    _blur(c); ST = c.ST; f0, f1 = ST.f0, ST.f1; bpy.context.view_layer.update()
+    _patch_camera(c); _blur(c); ST = c.ST; f0, f1 = ST.f0, ST.f1; bpy.context.view_layer.update()
     for i, p in enumerate(c.H["pads"]):                          # answer pads glow up on whoever stands on them
         w = p.matrix_world.translation; _light(c, "T12_PadGlow%d" % i, "POINT", (w.x, w.y, w.z + 0.22), 45, _emis_col(p), 0.6, False, f0, f1)
     for i, b in enumerate(c.H.get("bolts", [])[:6]):
