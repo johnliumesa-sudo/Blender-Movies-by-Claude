@@ -85,9 +85,9 @@ def faces(*seq):
 
 
 def act_T10_booth(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.62, 0.8, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42))
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.30).calm(0.4).do(laugh(0.62, 0.8, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42))
                    .do(bench_bounce(HIT10 + 0.04, 0.07, 0.2)).do(faces((0.0, "neutral"), (HIT10 + 0.02, "wide"), (0.62, "happy"))),
-            "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.80, 0.6, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5))
+            "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.30).calm(0.4).do(laugh(0.80, 0.6, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5))
                    .do(faces((0.0, "happy"), (HIT10 + 0.05, "wide"), (0.78, "wink"))),
             "JackGim": Act(4.27, 1.08, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(-0.3, 0.9, 0.8, 4.2, 0.4, 1.1, 2.3, fold=0.36))
                    .do(slam(HIT10, 1.0)).do(clamp_fwd(0.40)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.2)))
@@ -101,8 +101,8 @@ def act_T10_booth(T):
 # and a bounce that jolts the table at HIT11; Emma's laugh comes back after it, a beat late.
 HIT11 = 0.62
 def act_T11_shakes(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4, blinks=False).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)).do(clamp_fwd(0.02)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.12))).do(eyes_track(0.22, HIT11 + 0.04)),
-            "EmmaGim": Act(5.92, 0.34, N + 0.35, "stand", z=0.14).calm(0.4, blinks=False).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.15), side=min(D["side"], 0.04))).do(eyes_track(0.10, 1.10))}   # squash width stays clear of Dot
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.30).calm(0.4, blinks=False).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)).do(clamp_fwd(0.02)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.12))).do(eyes_track(0.22, HIT11 + 0.04)),
+            "EmmaGim": Act(5.92, 0.34, N + 0.35, "stand", z=0.30).calm(0.4, blinks=False).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.15), side=min(D["side"], 0.04))).do(eyes_track(0.10, 1.10))}   # squash width stays clear of Dot
 
 
 # ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
@@ -221,14 +221,31 @@ def _diner_lights(c, tag):
     _aimed(c, tag + "_RimR", "SPOT", (4.2, 0.15, 1.7), (5.0, 0.6, 0.75), 240, (0.75, 0.85, 1.0), 0.25, 55)
 
 
+def _back_bench(c, tag, top=0.292):
+    """A booth bench on the far side of the table for Dot and Emma to stand on (they were perched in the air), in the
+    booth's own material, shown only in this shot."""
+    import bpy
+    O = c.ST.O; x0, x1, y0, y1 = 4.62, 6.32, 0.12, 0.62
+    v = [(x, y, z) for z in (0.0, top) for y in (y0, y1) for x in (x0, x1)]
+    fcs = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    me = bpy.data.meshes.new(tag + "_BackBench"); me.from_pydata([(O.x + a, O.y + b, O.z + z) for a, b, z in v], [], fcs); me.update()
+    ob = bpy.data.objects.new(tag + "_BackBench", me); c.S.collection.objects.link(ob)
+    src = bpy.data.objects.get("Cube.019")
+    if src and src.active_material: me.materials.append(src.active_material)
+    for f, h in ((c.ST.f0 - 1, True), (c.ST.f0, False), (c.ST.f1 + 1, True)):
+        ob.hide_render = h; ob.hide_viewport = h; ob.keyframe_insert("hide_render", frame=f); ob.keyframe_insert("hide_viewport", frame=f)
+
+
 def fx_T10_booth(c, T):
     _blur(c); _shakes_jump(c, HIT10, [(0.14, 0.00, 0.22), (0.12, 0.03, -0.18), (0.15, 0.015, 0.24)], {0: (-0.12, 0.2), 1: (0.12, 0.24), 2: (0.0, 0.3)}); _diner_lights(c, "T10")
+    _back_bench(c, "T10")
     for o in [o for o in c.S.objects if o.name.startswith("JackGim_hood_string")]:   # the hoodie strings poke out under his body when seated: hidden for this shot only
         for f, h in ((c.ST.f0 - 1, False), (c.ST.f0, True), (c.ST.f1 + 1, False)): o.hide_render = h; o.hide_viewport = h; o.keyframe_insert("hide_render", frame=f); o.keyframe_insert("hide_viewport", frame=f)
     _aimed(c, "T10_TablePool", "SPOT", (5.3, 0.75, 2.4), (5.3, 0.75, 0.75), 220, (1.0, 0.86, 0.62), 0.15, 38)   # warm pool on the tabletop: lifts it off the white tiles
 
 
 def fx_T11_shakes(c, T):
+    _back_bench(c, "T11")
     _aimed(c, "T11_EmmaKicker", "SPOT", (6.7, 0.05, 1.05), (5.92, 0.34, 0.5), 140, (1.0, 0.9, 0.78), 0.2, 40)   # separates Emma from the red booth
     _blur(c); _shakes_jump(c, HIT11, [(0.10, 0.04, -0.18), (0.08, 0.00, 0.15), (0.12, 0.02, 0.20)], {2: 0.19})  # pink slid off Dot's face for this angle; _diner_lights(c, "T11")
 
