@@ -1,4 +1,4 @@
-# Episode 3: temp worker report, Thu 24 Dec (WIP, not passing)
+# Episode 3: temp worker report, Thu 24 Dec (WIP, not passing; updated 10 PM after Nightshade's second brief)
 
 Branch `temp-ep3`, base `gimkit-movie` c330c40. Only `movie/ep3_body.py` was edited. No shared code was changed and no hook is needed.
 
@@ -68,3 +68,46 @@ The stills and my own look at the strips show clear improvements: no more interp
   - speech and bolt_day still put the Mayor at (0, -1.05, z 0.4), standing on the fountain water.
   - The Chef is behind/inside the counter in `rush` (y 5.4).
 - **Other sets visible in shots**: none seen in the 108 stills of this episode.
+
+## Second pass (Nightshade's brief, 9:15-10:40 PM)
+Done in ep3_body.py:
+- **2.39:1**: 1920x804 with sensor fit horizontal, set at the top of the shots section. The full episode was rebuilt and re-checked at 804.
+- **Per-shot key and rim area lights**: `shot()` is wrapped for ep3 only, because `cover()` and `scene()` call it by global name.
+  - For each shot, a key light is placed on the lens side (40 deg off, 2.6 m up) and a rim light behind the subjects.
+  - Both are keyed on only for that shot. Energy per look is in `KR_E`; indoor is halved after a test showed blow-out.
+- **Mayor off the fountain water** in `bolt_day` and `speech`: he now stands on the ground in front of the fountain, at (0.3, -1.95).
+- **Chef out of the counter** in `rush`: he now stands in front of the counter, at (7.7, 3.0).
+- **Diner wide**: now keyed from the far corner at 30-32 mm (was 24 mm), on the same side of the room as the singles.
+- **setup**: the folk who start near the Mayor now enter from the north, so they do not walk between him and the lens.
+- **porridge and energy_rule**: the wides now come from the far side of the table.
+  - I also tested planned singles from the faces' side, but Pops and the kids still read from behind (the shared turn-to-speaker logic and the room walls win). I reverted that, so it is **not fixed**.
+
+Final critic pass, at 2.39:1:
+
+| shot | score |
+|---|---|
+| dark_lamp | 3 |
+| system | 4 |
+| setup | 5 |
+| race | 3 |
+
+All FAIL. Strips are in `reports/ep3_temp1224/*_239.jpg`.
+
+New faults from the final pass:
+- **dark_lamp**:
+  - The lamp head still glows warm, which contradicts "dead". `dark_edge()` only zeroes the edge-lamp glow material, so the warm glow comes from something else on the lamp; check it in the set.
+  - The lamp head touches the top of the 2.39 frame.
+  - The pole base is never seen.
+  - A small dark rectangle floats on the horizon.
+- **system**: the back wall and window still blow out (indoor key plus the set's own lights). The Chef single holds 3 s frozen.
+- **setup**: the lamp globe and the bolt sculpture are cut by the top of the 2.39 frame. The Mayor's singles are near-repeats with only a blink.
+- **race**: the start still reads as lockstep. There is interpenetration in the (JackGim, Astro) hold.
+
+**Hand-off break:** episode 2's last frame is camera (36.4, -1.2, 0.9) -> (38.5, 0, 1.5), lens 40. Episode 3's `dark_lamp` now starts at (34.2, -1.9, 1.05) -> (38.5, 0, 1.55), lens 35. Episode 2 was not changed, so this seam jumps until one side is changed.
+
+Checked in the full 1920x804 rebuild (stills every 5 s):
+- **rush**: the Chef stands clear of the counter.
+- **bolt_day and speech**: the Mayor is off the water, but at (0.3, -1.95) he now stands at the front edge of the crowd box (y -4.0 to -2.2), so he blends into the crowd.
+  - Better: a small podium or crate beside the fountain, a set prop for the Sets team; or move the crowd box south by 1 m. Not done tonight.
+- **porridge and energy_rule**: still mostly backs of heads (see above).
+- **bolt_day**: in one hold the floating bolt sculpture sits big in the foreground.
