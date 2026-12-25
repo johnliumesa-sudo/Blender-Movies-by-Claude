@@ -26,6 +26,7 @@ def _chasm_fog():
     dn = nt.nodes.new("ShaderNodeMath"); dn.operation = "MULTIPLY"; nt.links.new(pw.outputs[0], dn.inputs[0]); nt.links.new(mp.outputs[0], dn.inputs[1])
     d2 = nt.nodes.new("ShaderNodeMath"); d2.operation = "MULTIPLY"; d2.inputs[1].default_value = 0.9; nt.links.new(dn.outputs[0], d2.inputs[0]); nt.links.new(d2.outputs[0], v.inputs["Density"])
     out = next(n_ for n_ in nt.nodes if n_.type == "OUTPUT_MATERIAL"); nt.links.new(v.outputs[0], out.inputs["Volume"])
+    tr_ = nt.nodes.new("ShaderNodeBsdfTransparent"); nt.links.new(tr_.outputs[0], out.inputs["Surface"])      # no surface: fog only
     o = g3.box(R, (-14, 4.9, -7.5), (14, 21.5, -0.25), m, 0); o.visible_shadow = False; o.data.materials[0] = m; return o
 _chasm_fog()
 def _far_cliff():
@@ -345,6 +346,7 @@ def _rise():
     rr = nt.nodes.new("ShaderNodeMath"); rr.operation = "MULTIPLY"; nt.links.new(dn.outputs[0], rr.inputs[0]); nt.links.new(rf.outputs[0], rr.inputs[1])
     k_ = nt.nodes.new("ShaderNodeMath"); k_.operation = "MULTIPLY"; nt.links.new(rr.outputs[0], k_.inputs[0]); nt.links.new(k_.outputs[0], v.inputs["Density"])
     out = next(n_ for n_ in nt.nodes if n_.type == "OUTPUT_MATERIAL"); nt.links.new(v.outputs[0], out.inputs["Volume"])
+    tr_ = nt.nodes.new("ShaderNodeBsdfTransparent"); nt.links.new(tr_.outputs[0], out.inputs["Surface"])      # no surface: fog only
     o = g3.prim("sphere", (1.9, 1.6, 1.6), (0, 15.0, -0.6), m, SETS["BRIDGE"][0], segs=24); o.data.materials[0] = m; o.visible_shadow = False
     for t_, d_, zz in ((0.0, 0.0, -1.6), (0.3, 1.0, -1.2), (3.2, 1.2, -0.3), (5.2, 0.45, 0.1), (7.0, 0.0, 0.3), (13.9, 0.0, 0.3)):
         k_.inputs[1].default_value = d_; k_.inputs[1].keyframe_insert("default_value", frame=ST.fr(t_)); at(o, "location", t_, (0, 15.0, zz))
