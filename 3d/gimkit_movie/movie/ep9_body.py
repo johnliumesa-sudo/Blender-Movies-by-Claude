@@ -353,7 +353,7 @@ SCR = min(CL["screens"], key=lambda o: (o.matrix_world.translation - Vector((ORG
 SP = (SCR.matrix_world.translation - Vector(ORG["CLASS"])) if SCR else Vector((SEAT[0], SEAT[1] + 0.3, 0.8))
 SX, SY = SEAT[0], SEAT[1] - 0.02                        # ep9 fix: on the chair (was 0.45 behind it, so the chair back hid every face)
 A = {"Jack": Act(SX, SY, N, "sit"), "Emma": Act(SX - 2.0, SY, N - 0.35, "sit"), "William": Act(SX + 2.0, SY, N + 0.35, "sit")}      # the two neighbours half-turned toward Jack
-A["Emma"].face(7.5, N - 0.75).pose(11.8, "happy"); A["William"].face(7.9, N + 0.75).tilt(7.9, 0.1).tilt(9.0, 0.0).pose(12.4, "happy")         # they lean round to his screen, each on their own beat
+A["Emma"].face(7.5, N - 0.75).tilt(7.5, 0.08).tilt(8.4, 0.0); A["William"].face(7.9, N + 0.75).tilt(7.9, 0.1).tilt(9.0, 0.0)         # they lean round to his screen, each on their own beat
 A["Dot"] = Act(SP.x, SP.y - 0.02, So, z=SP.z - 0.08).hop(9, 0.04).hop(10, 0.04).hop(11, 0.04)
 A["Jack"].look(6, 20, 0, -0.2)
 def a():
@@ -361,19 +361,31 @@ def a():
     for f in range(ST.f0, ST.f1 + 1): keyv(r, "scale", f, (0.14 * s0,) * 3)
 cscene("stinger", 20, "CLASS", "dawn_in", A, [(1.0, "EMMA", "Did that really happen?"), (3.6, "WILLIAM", "My calculator says yes."), (7.0, "JACK", "Guys. Guys, look at my screen."),
        (11.4, "DOT", "Hi Jack! It is a day off! Come visit!"), (15.6, "JACK", "...Same time next week?")],
-       [(0, 2.4, "Emma", ("p", SX - 1.1, SY + 1.65, 1.2), 45, 0.85), (2.4, 6.6, "William", ("p", SX + 1.1, SY + 1.65, 1.2), 45, 0.85), (6.6, 9.9, "Jack", ("p", SX + 0.95, SY + 1.6, 1.2), 50, 0.85),
-        (9.9, 15.6, (SP.x, SP.y, SP.z), ("p", SP.x + 0.05, SP.y - 0.7, SP.z + 0.05), 45), (15.6, 20, (SX, SY + 0.05, 0.8), ("p", SX + 2.9, SY + 1.9, 1.4), 40)], after=a)
+       [(0, 2.4, "Emma", ("p", SX - 1.1, SY + 1.65, 1.05), 45, 0.7), (2.4, 6.6, "William", ("p", SX + 1.1, SY + 1.65, 1.05), 45, 0.7), (6.6, 9.9, "Jack", ("p", SX + 0.95, SY + 1.6, 1.05), 50, 0.7),
+        (9.9, 15.6, (SP.x, SP.y, SP.z), ("p", SP.x + 0.02, SP.y - 0.21, SP.z + 0.02), 20),          # the screen insert sits between Jack's face and the lid (he is on his chair now)
+        (15.6, 20, (SX, SY, 0.72), ("p", SX + 0.6, SY + 3.2, 1.3), 28)], after=a)                    # last wide: all three in frame across the row
 # 25. end credits (the only credits in the movie besides the opening): Gimtopia waves goodbye by the open ring
+# ep9 fix: restaged south of the heart, close to the lens, in a loose arc facing a three-quarter camera; the heart and the ring glow
+# (dimmed, so the white titles read) behind them. Everyone waves on their own beat.
+CF = -2.03                                              # facing the credits camera
+CRED = {"Mama": (-2.43, 11.18), "Pops": (-1.27, 10.61), "NanaGloop": (0.07, 10.17), "MayorPip": (1.24, 9.37), "Sprocket": (2.49, 8.75), "Glitch": (3.70, 8.16), "Dot": (-0.64, 8.96)}
 A = {}
-for n, (x, y) in BYE_SIDE.items(): A[n] = Act(x * 1.15 + (0.6 if x > 0 else -0.6), y, So, "cheer").hop(2 + abs(x), 0.3).hop(9 + abs(x), 0.3).hop(16 + abs(x), 0.3).hop(23 + abs(x), 0.3)
-A["Golem"] = Act(8.2, 24.0, So - 0.3).pose(3, "cheer").pose(8, "stand").pose(18, "cheer").pose(23, "stand")
-A.update({"Dagon": Act(-2.6, 20.6, So, "fly", z=1.6), "Axolotl": Act(2.6, 20.4, So, "happy"), "Finx": Act(-2.9, 21.6, So, "sit")})
+for i, (n, (x, y)) in enumerate(CRED.items()):
+    A[n] = Act(x, y, CF + (0.12 if i % 2 else -0.1), ("stand", "happy", "cheer")[i % 3])
+    for k in range(4): A[n].hop(1.3 + 1.37 * i % 5.5 + k * (6.3 + 0.55 * (i % 3)), 0.18 + 0.05 * ((i + k) % 3))
+    A[n].pose(5.5 + 1.9 * i % 7, "cheer").pose(11 + 1.3 * i % 6, "happy").pose(19 + 1.7 * i % 7, "cheer").pose(27.5 + 0.4 * i, "happy")
+A["SlimeKing"] = Act(-0.61, 12.85, CF, "happy").pose(7, "cheer").pose(12, "happy").pose(22, "cheer").pose(27, "happy")
+A["Golem"] = Act(4.14, 10.5, CF + 0.15).pose(3, "cheer").pose(8, "stand").pose(18, "cheer").pose(23, "stand")
+A.update({"Dagon": Act(-3.55, 11.18, CF, "fly", z=1.5), "Axolotl": Act(1.29, 7.9, CF, "happy"), "Finx": Act(-2.29, 9.67, CF, "sit")})
+A["Finx"].pose(9, "happy").pose(16, "sit"); A["Dagon"].go(10, 13, -4.3, 10.2, "fly", z=1.9).go(20, 23, -3.55, 11.18, "fly", z=1.5); A["Axolotl"].hop(6.2, 0.15).hop(14.8, 0.15).hop(24.1, 0.15)
+import gk_direct; gk_direct.KEEP.add(("end_credits", 0))
 def a():
-    core("clean", portal=PORTAL_ON)
+    core("clean", portal=0.5); glowk(CR["heart"], 0, 1.0)
+    for p_ in CR["pillars"]: glowk(p_, 0, 0.6)
     credit([("GIMKIT: THE MOVIE", 2.0)], 1, 7, size=0.075, y=0.13)
     credit([("A Nightshade Entertainment film", 1.0)], 8, 13, size=0.075, y=0.15)
     credit(size=0.075, lines=[("Directed by", 0.7), ("Aaron Liu", 1.2)], t0=14, t1=20, y=0.17)
     credit([("A fan film  -  not affiliated with Gimkit", 0.8)], 21, 26, size=0.075, y=0.15)
     credit([("The End", 1.6)], 27, 31.9, size=0.075, y=0.15)
-shot("end_credits", 32, "CORE", [(0, (0.0, 13.0, 6.0), (0.8, 22.5, 2.4), 24), (32, (0.25, 13.8, 5.75), (0.8, 22.5, 2.4), 24)], A, "void", [], after=a)     # ep9 fix: a crane view over the heart, the whole cast and the ring in frame (was 14 m away and cut by the heart)
+shot("end_credits", 32, "CORE", [(0, (-3.5, 1.8, 1.25), (0.3, 9.5, 1.5), 26), (32, (-2.9, 2.7, 1.3), (0.3, 9.5, 1.5), 26)], A, "void", [], after=a)     # slow eased push-in on the cast (was 14 m away, cast tiny behind the heart)
 S.render.resolution_y = 804                             # ep9: 2.39:1 (1920x804); cameras fit horizontally, so the frame is the old one cropped top and bottom
