@@ -111,3 +111,33 @@ Checked in the full 1920x804 rebuild (stills every 5 s):
   - Better: a small podium or crate beside the fountain, a set prop for the Sets team; or move the crowd box south by 1 m. Not done tonight.
 - **porridge and energy_rule**: still mostly backs of heads (see above).
 - **bolt_day**: in one hold the floating bolt sculpture sits big in the foreground.
+
+## Third pass (Nightshade, 10:15-10:50 PM)
+- **Floor fix**: `movie/gk_sets2.py` and `trailer/floorcheck.py` were checked out from `trailer-joined`. With them, the town has a day board; ep3 sets it to FRIDAY / DAY OFF.
+- **Floor check** (`floorcheck.py`, adapted to an ep3 blend and a shot list; feet in frame, sampled every 6 frames):
+
+  | shot | before fixes | after fixes |
+  |---|---|---|
+  | race | 1,586 of 5,651 samples under the floor (worst -0.43 m) | 12 of 4,873 |
+  | setup | 107 (worst -1.42 m) | 43 |
+  | speech | 169 | not re-measured |
+  | bolt_day | 418 | not re-measured |
+
+  - The -1.42 m readings are the ray hitting awnings above people, not real faults.
+  - The race culprits were real. Emma stood inside the kerb in all 1,038 samples (-0.10 m); she now stands at y 2.8. Runners finished inside the fountain rim (-0.40 m); the finish line is now at x -2.6.
+  - setup's remaining 43: Sprinkle walks into a bush (34 samples), and a few feet clip kerbs. Still open.
+- **race (start)**:
+  - Launch beats are now 0 to 0.95 s apart.
+  - Each runner does a crouch-and-spring hop before launching, glances at its neighbour, and runs at its own pace.
+  - The start line is ragged.
+  - Jack has his own lane; he shared Astro's lane, so they overlapped.
+  - Critic: 3 -> **5/10**. Open: the pack still reads as one block in the wide, the close-up is too tight and cuts the head, and William strolls with no lean.
+- **setup**:
+  - The Mayor stands on a wooden podium in front of the fountain, also in bolt_day and speech, and the crowd there is 0.7 m further back. He now reads clearly in the wides.
+  - Critic: **4/10** (the previous 5 was at 2.39 before the podium). Open:
+    - The cuts between wide and medium are unmotivated.
+    - The Mayor's acting reads as a frozen hold: hops and looks are too small, and gims have no arms.
+    - The lamp globes blow out.
+    - The bolt sculpture is cut by the top of the frame.
+  - The podium contact (the Mayor sinking into it) was fixed after the critic, by lifting him to z 0.33.
+- **The day board text cannot be keyed** (Blender text body), so it shows one day per episode build.

@@ -306,7 +306,7 @@ for i, n in enumerate(FOLK[:18]):
     x = -16 + i * 1.8; tx = x + r_.uniform(-1, 1); tx = tx if abs(tx) > 2.4 else math.copysign(2.6, tx or 1)
     y0 = 3.2 if abs(x) < 4.5 else r_.choice((-3.2, 3.2)); A[n] = Act(x, y0, N if i % 2 else So).go(1 + r_.uniform(0, 3), 6 + r_.uniform(0, 4), tx, r_.uniform(-1.5, 1.5), "walk").hop(12 + r_.uniform(0, 4), r_.uniform(0.15, 0.32))
 A["Sprocket"] = Act(-6, 0.3, E).go(0, 6, -2.2, 1.9, "run").go(8, 13, -4, 1, "run").go(14, 19, 6, -1.9, "run")
-A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.3).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand").hop(7.6, 0.12).look(7.4, 9.6, -0.5).hop(15.0, 0.15)    # ep3 fix 12/24: was inside the fountain
+A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.33).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand").hop(7.6, 0.12).look(7.4, 9.6, -0.5).hop(15.0, 0.15)    # ep3 fix 12/24: was inside the fountain
 cover("setup", 19, "TOWN", "dusk", A, [(2.0, "MAYOR", "Lanterns left! Bunting right! Confetti, wait for it!"), (7.0, "SPROCKET", "Which right? Your right or my right?"),
       (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: (town_base(4.5), podium(19)), wnames=["MayorPip", "Sprocket"],
       plan=[(0, "K", dict(keys=[(0, (2.5, -4.8, 1.95), (-0.9, 0.3, 0.7), 22), (1.8, (2.35, -4.75, 1.95), (-1.0, 0.3, 0.7), 22)])), (1.8, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)),
@@ -328,7 +328,7 @@ cover("window", 20, "HOME", "night", A, [(0.8, "WILLIAM", "You are counting some
 # =================================================================== CHAPTER 6: DAY OFF
 # 15. Bolt Day opens
 A = {}; crowd(A, FOLK[:26], 15, (-8, 8, -4.7, -2.9), face=N, cheer_at=(4, 15))
-A.update(trio(-2.4, -1.6, N + 0.3)); A["Dot"] = Act(-3.4, -1.4, N); A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.3); A["Sprocket"] = Act(3.0, -1.4, N)
+A.update(trio(-2.4, -1.6, N + 0.3)); A["Dot"] = Act(-3.4, -1.4, N); A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.33); A["Sprocket"] = Act(3.0, -1.4, N)
 A["MayorPip"].pose(3, "cheer").pose(6, "stand")
 def a(): town_base(2.0); podium(26); burst(4, -4, 3, 6, (1.0, 0.8, 0.3)); burst(4.6, 4, 3, 6.5, (0.4, 0.9, 1.0))
 scene("bolt_day", 26, "TOWN", "day", A, [(1.0, "MAYOR", "Citizens of Gimtopia! Happy Bolt Day!"), (5.6, "SPROCKET", "Confetti! Now! Was that now?"),
@@ -336,7 +336,7 @@ scene("bolt_day", 26, "TOWN", "day", A, [(1.0, "MAYOR", "Citizens of Gimtopia! H
       (19.4, "EMMA", "Look at them. Nobody is wearing a game face."), (23.0, "JACK", "No eyebrows. Just vibes.")], view=-pi / 2 - 0.2, dist=8, after=a)
 # 16. the Mayor's speech
 A = {}; crowd(A, FOLK[:26], 16, (-8, 8, -4.7, -2.9), face=N)
-A.update(trio(-2.4, -1.6, N + 0.3)); A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.3); A["NanaGloop"] = Act(4.4, -2.6, N)
+A.update(trio(-2.4, -1.6, N + 0.3)); A["MayorPip"] = Act(0.3, -2.0, So, "stand", 0.33); A["NanaGloop"] = Act(4.4, -2.6, N)
 A["MayorPip"].pose(6, "point").pose(9, "stand").hop(17, 0.2).pose(17.2, "cheer").pose(20, "stand")
 cover("speech", 22, "TOWN", "day", A, [(0.6, "MAYOR", "One year ago, the server crashed for an hour."), (4.0, "MAYOR", "And we survived! Mostly! Ahem."),
       (7.2, "MAYOR", "Today, we celebrate not crashing!"), (10.0, "NANA", "He gives this speech every week."), (12.6, "EMMA", "Does it ever change?"),
@@ -366,10 +366,10 @@ racers = ["JackGim", "Astro", "Orbit", "Glorb", "Rocketeer"]
 for i, n in enumerate(racers):
     st_ = (0.0, 0.55, 0.2, 0.95, 0.4)[i]; sp_ = (0.0, 0.9, -0.5, 1.6, 0.4)[i]      # ep3 fix 12/24: launch beats 0-0.95 s apart, uneven paces, crouch-and-spring starts
     A[n] = Act(-25 - (0.0, 0.35, -0.15, 0.5, 0.1)[i], -1.6 + i * 0.6 + (0.0, 0.08, -0.06, 0.1, -0.04)[i], E + (-0.15, 0.1, 0.0, 0.2, -0.08)[i]).look(0.4 + 0.1 * i, 1.2 + st_, 0.25 * (-1) ** i)
-    A[n].hop(1.75 + st_, 0.16 + 0.04 * (i % 3), 0.45).go(2.0 + st_, 9.0 + sp_ + i * 0.3, -9.0 + 0.5 * i - 0.6 * (i % 2), -1.6 + i * 0.6, "run").go(9.6 + sp_ + i * 0.3, 27.4 + i * 0.5, -1.6, -1.6 + i * 0.6, "run")
+    A[n].hop(1.75 + st_, 0.16 + 0.04 * (i % 3), 0.45).go(2.0 + st_, 9.0 + sp_ + i * 0.3, -9.0 + 0.5 * i - 0.6 * (i % 2), -1.6 + i * 0.6, "run").go(9.6 + sp_ + i * 0.3, 27.4 + i * 0.5, -2.6, -1.6 + i * 0.6, "run")      # finish short of the fountain rim (floorcheck)
 A["JackGim"] = Act(-25.2, -1.6, E).hop(1.55, 0.22, 0.45).go(1.8, 7.6, -15, -1.6, "run").go(8, 13, -12, -2.0, "run").hop(13.2, 0.4).go(14, 27, -1.6, -1.6, "run")    # ep3 fix 12/24: own lane (shared Astro's)
 A["WilliamGim"] = Act(-25, 0.6, E).go(2.0, 6, -23, 0.6, "walk").face(6.2, E - 0.25).go(7, 26, -1.4, 1.4, "run").pose(26.6, "stand")
-A["EmmaGim"] = Act(-1.0, 2.4, So, "cheer")
+A["EmmaGim"] = Act(-1.0, 2.8, So, "cheer")      # ep3 fix 12/24: was standing in the kerb (floorcheck)
 A["Pumpkin"].pose(0, "stand")
 cover("race", 32, "TOWN", "day", A, [(0.6, "FLAG", "Ready! Set! Dash!"), (5.0, "JACK", "See you at the finish, slowpoke!"), (9.0, "WILLIAM", "The street curves. I do not."),
       (13.4, "JACK", "Who put a bench there?"), (17.4, "EMMA", "William is cutting across the plaza!"), (21.0, "JACK", "That is cheating!"),
