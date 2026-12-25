@@ -15,7 +15,22 @@ Files: `perf_a.py` (all act_/fx_ hooks for T01-T06); `shots.py` changes only the
 ## Critic (one pass + one re-check, Cycles strips)
 First pass: T01 6, T02 4, T03 7, T04 4, T05 6, T06 5. Re-check: T01 7, T02 5, T03 7, T04 6, T05 7, T06 6. None pass.
 
+## Final pass (after Nightshade's notes; cameras for T01-T06 may change, same frame ranges)
+- T04: the hand is locked to one pointing pose (copy rotation of its pose at 1.2 s, roll locked). The fist curls toward the palm. The index stays extended through the press. The hand enters earlier.
+- T03: blinks are full and two-sided (the wide-eyed shape gives way during a blink). Stronger temptation: one brow up, a lip press, the chin dips and holds on the button. Camera moved left about 0.33 m with an 80 mm end, so the clock clears his hair and his chin stays in frame.
+- T06: a dragged pull: the bodies tip toward the portal. Hair and accessories stream toward it with lag and flutter (a Warp modifier on the hair meshes, keyed to this shot only). Hands go out wide. The foreground button is dimmed for this shot.
+- T02: William has a weight shift, his arms are in, and he has a cool rim spot. T01: the camera pushes closer past the board and the kids are spread. T05: lens 22 mm.
+- Final critic (one pass on these strips): T01 7, T02 6, T03 8 (composition 1), T04 5, T05 6, T06 5. None pass.
+  The T04 "camera jump" it reported is not real: the button holds the same frame position in every tile, and the camera keys did not change. After the critic I made the hand enter earlier, stopped Emma's shield hand short of her face (T05), and reduced the forward drag (T06), so nobody reaches the console.
+
 ## Open faults (WIP)
+- T04: the fingertip may still look slightly into the cap at 334-346; the hand enters only at about 298.
+- T03: the desk edge crosses his chin early in the push and the clock is bright (set).
+- T02: the boy at the keypad is still squeezed between the girl and the lockers; William's shoulder check is small.
+- T05: the hoodie boy is centred in front of the ignition; legs are cut at the shins (camera/blocking).
+- T06: the heads sit in one flat row with dead shelf space above; the boy on the right stays stiff until about 440.
+
+## Older notes (first pass)
 - T04: from about frame 329 the hand rotates into a palm-like press. Ring and pinky splay during the hover. The aim offset should follow the approach. The arm entry path changes direction at 304-307.
 - T02: William stands in a stiff A-pose. The girl still overlaps Jack in some frames. Jack's head is close to the keypad and wall. William's face is dim in EEVEE.
 - T03: blinks may read one-sided (check the face rig's blink keys). No clear temptation beat at 258-264 in the strip.

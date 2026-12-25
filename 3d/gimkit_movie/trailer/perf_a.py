@@ -172,9 +172,9 @@ def btn_top(depth=0.0):
 def tip_path(t):
     """Where the index fingertip is (set-local) at shot time t: in from below the frame, a hesitant hover, a small lift, the press."""
     top = btn_top(); hover = top + NRM * 0.06 + Vector((-0.012, -0.02, 0)); start = Vector((5.36, 3.36, 0.80))
-    if t < 0.2: return start
+    if t < 0.04: return start
     if t < 0.95:
-        u = smooth((t - 0.2) / 0.75); p = start.lerp(hover, u); p.z += 0.05 * math.sin(pi * u); return p
+        u = smooth((t - 0.04) / 0.91); p = start.lerp(hover, u); p.z += 0.05 * math.sin(pi * u); return p
     if t < 1.45:                                                  # hover: a doubtful pull back and a tremor
         back = bell(t, 1.0, 1.42); tr = 0.004 * math.sin(t * 37) + 0.003 * math.sin(t * 23 + 1)
         return hover + NRM * (0.035 * back + tr) + Vector((0, -0.012 * back, 0)) + NRM * 0.004 * spring(t, 0.95, 1, 10, 6)
@@ -291,7 +291,7 @@ def recoil(t0, amt, shield, side_lean, look_away=0.0):
         for sd in "LR": add(P, "Thigh_" + sd, 0.22 * a, 0, 0); add(P, "Shin_" + sd, -0.4 * a, 0, 0); add(P, "Foot_" + sd, 0.18 * a, 0, 0)
         P["lift"] -= 0.035 * a
         sh = env(t, t0 + 0.06, t0 + 9, 0.25, 0.3, shaped=True) * shield       # one forearm comes up against the light
-        add(P, "UpperArm_R", 1.35 * sh, 0, -0.45 * sh); add(P, "ForeArm_R", 0, 1.8 * sh, 0)
+        add(P, "UpperArm_R", 1.3 * sh, 0, -0.5 * sh); add(P, "ForeArm_R", 0, 1.5 * sh, 0)
         add(P, "UpperArm_L", (0.9 * sh + 0.25) * a, 0, 0.15 * sh * a); add(P, "ForeArm_L", 0, -(1.5 * sh + 0.4) * a, 0)
     return fn
 
@@ -325,8 +325,8 @@ def pulled(t0, strength, lift, flail_ph):
         add(P, "UpperArm_L", -0.9 * g + 0.25 * fl, 0, 0.3 * g); add(P, "UpperArm_R", -0.9 * g - 0.25 * fl, 0, -0.3 * g)    # arms dragged behind
         add(P, "ForeArm_L", 0, -0.3 * g, 0); add(P, "ForeArm_R", 0, 0.3 * g, 0)
         for sd, o in (("L", 0), ("R", 1.7)): add(P, "Thigh_" + sd, -0.25 * g + 0.2 * math.sin(t * 8 + o + flail_ph) * g, 0, 0); add(P, "Shin_" + sd, -0.5 * g, 0, 0)
-        u = smooth((t - t0 - 0.2) / 1.4); k["root"]["dy"] += 0.4 * strength * u * u; k["root"]["dz"] += lift * u * u
-        k["root"]["pitch"] += 0.22 * g                                # the whole body tips toward the portal: dragged, not standing up
+        u = smooth((t - t0 - 0.2) / 1.4); k["root"]["dy"] += 0.28 * strength * u * u; k["root"]["dz"] += lift * u * u
+        k["root"]["pitch"] += 0.18 * g                                # the whole body tips toward the portal: dragged, not standing up
         add(P, "UpperArm_L", 0, 0, 0.15 * g); add(P, "UpperArm_R", 0, 0, -0.15 * g)   # hands out wide, clear of the console
     return fn
 
