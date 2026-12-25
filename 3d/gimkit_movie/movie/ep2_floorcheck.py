@@ -3,7 +3,8 @@ import bpy, sys, json, os
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view as w2c
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1]); S=bpy.context.scene
-ONLY=sys.argv[2].split(",") if len(sys.argv)>2 else None
+ONLY=sys.argv[2].split(",") if len(sys.argv)>2 and sys.argv[2] != "-" else None
+PROBE=float(sys.argv[3]) if len(sys.argv)>3 else 1.5     # probe height above the lowest foot vertex; 1.5 (trailer default) can hit bunting, lamps and table tops overhead
 L=dict(json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])),"ep2_cues.json")))["shots"])
 ms=sorted(S.timeline_markers,key=lambda m:m.frame)
 feet=[o for o in S.objects if o.name.endswith(("_footL","_footR")) or "foot_L" in o.name or "foot_R" in o.name]
@@ -23,7 +24,7 @@ for i,m in enumerate(ms):
             p=w2c(S,cam,low)
             if not (0<p.x<1 and 0<p.y<1 and p.z>0): continue
             pre=o.name.split("_")[0]
-            org=Vector((low.x,low.y,low.z+1.5)); g=None
+            org=Vector((low.x,low.y,low.z+PROBE)); g=None
             for _ in range(12):
                 hit,loc,n,idx,ob,mx=S.ray_cast(dg,org,Vector((0,0,-1)),distance=6)
                 if not hit: break

@@ -307,24 +307,42 @@ shot("dot", 28, "TOWN", cut([(0, (-13.6, -1.6, 1.2), (-10.3, 1.0, 0.45), 22), (3
       (22, "SPROCKET", "Players?!"), (24, "MAMA", "Not out here. Inside. All of you.")], after=lambda: town_base(7.5))
 # 10. Chef Byte's diner. Camera spots: M master from the north-east, CH chef over the counter, KW/KE over a booth back at the faces on the other bench, CT from the table at whoever stands at its end, PO Pops, SP Sprocket on his stool
 bo = DN["booths"][1]
-A = {"ChefByte": Act(5.6, 5.3, So, z=0.4).fly(8.7, 9.5, 6.9, 3.5, 0.0).go(9.9, 10.9, 5.2, 2.9, "walk").face(11.0, So).go(13.2, 14.2, 6.6, 3.5, "walk").fly(14.2, 15.2, 5.6, 5.3, 0.4).face(15.3, So).look(40, 44, 0.3).hop(58, 0.2),
-     "JackGim": Act(1.2, 0.6, N).go(0, 3.5, 4.3, 1.9, "walk").fly(3.5, 4.2, bo[0][0], bo[0][1] + 0.15, 0.22).face(4.3, E).tilt(0, 0.15, 0.1).tilt(12, 0, 0).hop(11.5, 0.2).hop(12.3, 0.25),
-     "EmmaGim": Act(1.2, 0.0, N).go(0.5, 4.2, 4.4, 2.2, "walk").fly(4.2, 4.9, bo[0][0], bo[0][1] - 0.25, 0.22).face(5, E),
-     "WilliamGim": Act(1.2, -0.6, N).go(1, 5, 6.0, 2.1, "walk").fly(5, 5.7, bo[1][0], bo[1][1] + 0.15, 0.22).face(5.8, W_),
-     "Mama": Act(1.2, -1.4, N).go(1.6, 6, 6.2, 2.4, "walk").fly(6, 6.7, bo[1][0], bo[1][1] - 0.25, 0.22).face(6.8, W_),
-     "Dot": Act(1.2, -2.0, N).go(2.2, 7, 4.2, 2.7, "run").face(7.2, N * 0.7).face(10.6, So * 0.6).hop(20, 0.3).hop(48, 0.3),
-     "Sprocket": Act(1.2, -2.6, N).go(2.8, 8, 3.1, 3.0, "walk").fly(8, 8.7, 3.1, 3.8, 0.42).face(8.8, So * 0.8 + E * 0.2),
-     "Pops": Act(1.2, -3.0, N).go(33.3, 36.6, 2.2, 2.4, "walk").face(38.2, E * 0.4).look(46, 50, 0.4)}
+# The booth was built for smaller bodies: two gims (0.565 m radius) per 0.9 m bench overlapped by 0.7 m. For this shot the middle booth is
+# widened (benches out 0.4 m, backrests out 0.62 m; the neighbouring booths' near halves are hidden), one kid sits on each bench, Emma pulls up
+# at the aisle end of the table and Mama stands at the aisle. Every pair of bodies keeps >= 1.16 m between centres.
+def _dn_parts():
+    R_ = SETS["DINER"][0]; Oo = Vector(ORG["DINER"]); out = []
+    for o in R_.children_recursive:
+        if o.type != "MESH": continue
+        w = [o.matrix_world @ Vector(c) for c in o.bound_box]; c = sum(w, Vector()) / 8 - Oo
+        out.append((o, c, max(v.z for v in w) - Oo.z))
+    return out
+for o, c, top in _dn_parts():
+    if abs(c.y - 1.05) > 0.1 or top > 0.8: continue
+    for cx, dx in ((4.25, -0.4), (4.06, -0.62), (6.15, 0.4), (6.34, 0.62)):
+        if abs(c.x - cx) < 0.04: o.location.x += dx
+    for cx in (3.55, 3.74, 6.85, 6.66):
+        if abs(c.x - cx) < 0.04: o.location.z -= 50.0             # out of the room (hiding breaks gk_resolve ray casts)
+SEAT_W, SEAT_E, EMMA_END, MAMA_AT = (3.85, 1.05), (6.55, 1.05), (5.2, 1.95), (6.65, 2.25)
+A = {"ChefByte": Act(5.6, 5.3, So, z=0.4).fly(8.7, 9.5, 6.9, 3.5, 0.0).go(9.9, 10.9, 5.75, 3.25, "walk").face(11.0, So).go(13.2, 14.2, 6.6, 3.5, "walk").fly(14.2, 15.2, 5.6, 5.3, 0.4).face(15.3, So).look(40, 44, 0.3).hop(58, 0.2),
+     "JackGim": Act(1.2, -3.15, N).go(1.0, 4.4, 3.85, 2.0, "walk").fly(4.4, 5.1, SEAT_W[0], SEAT_W[1], 0.22).face(5.2, E).tilt(0, 0.15, 0.1).tilt(12, 0, 0).hop(11.5, 0.2).hop(12.3, 0.25),
+     "EmmaGim": Act(1.2, -0.65, N).go(2.6, 6.4, *EMMA_END, "walk").face(6.5, So),
+     "WilliamGim": Act(1.2, -1.9, N).go(1.4, 5.4, 6.55, 2.05, "walk").fly(5.4, 6.1, SEAT_E[0], SEAT_E[1], 0.22).face(6.2, W_),
+     "Mama": Act(1.2, 0.6, N).go(0.3, 3.9, *MAMA_AT, "walk").face(4.0, -2.45),
+     "Dot": Act(1.2, -4.4, N).go(2.2, 7, 4.2, 2.7, "run").face(7.2, N * 0.7).face(10.6, So * 0.6).hop(20, 0.3).hop(48, 0.3),
+     "Sprocket": Act(1.2, -5.65, N).go(2.8, 8, 3.1, 3.0, "walk").fly(8, 8.7, 3.1, 3.8, 0.42).face(8.8, So * 0.8 + E * 0.2),
+     "Pops": Act(1.2, -6.9, N).go(33.3, 36.6, 2.2, 2.4, "walk").face(38.2, E * 0.4).look(46, 50, 0.4)}
 def a():
     lights(DN["lights"], 120)
-    for i, s_ in enumerate(DN["shakes"]):
-        r0 = tuple(s_.location); keyv(s_, "scale", 1, (0, 0, 0)); at(s_, "scale", 11.0, (0, 0, 0)); at(s_, "scale", 11.3, (1, 1, 1)); at(s_, "scale", 13 + i * 2.5, (1, 1, 1)); at(s_, "scale", 18 + i * 2.5, (1, 1, 0.15))
+    for i, (s_, (sx_, sy_)) in enumerate(zip(DN["shakes"], ((4.95, 1.05), (6.1, 1.05), (5.2, 1.27)))):     # Jack's, William's, Emma's: standing on the table top (z 0.45)
+        def put(t, k): at(s_, "scale", t, (k, k, k) if k == 0 else (1, 1, k)); at(s_, "location", t, (sx_ - 5.2 + 5.2, sy_, 0.45 + 0.12 * k))
+        keyv(s_, "scale", 1, (0, 0, 0)); put(11.0, 0); put(11.3, 1); put(13 + i * 2.5, 1); put(18 + i * 2.5, 0.15); put(80, 0.15)
     for t, o in ((0, 0), (0.3, 1.3), (3, 1.3), (4.5, 0), (32.5, 0), (33.2, 1.3), (36, 1.3), (37, 0)): at(DN["door"], "rotation_euler", t, (0, 0, o))
 CH = ((5.2, 2.45, 1.45), (5.6, 5.3, 1.15), 28); CH2 = ((5.45, 2.7, 1.42), (5.6, 5.3, 1.15), 32)
-KW = ((6.75, 3.0, 1.1), (4.3, 1.0, 0.64), 42); KE = ((3.65, 3.0, 1.1), (6.1, 1.0, 0.64), 42)   # clean singles from the aisle: the near pair stays out of frame, no head blobs
+KW = ((7.0, 0.55, 1.15), (3.85, 1.1, 0.72), 42); KE = ((3.4, 0.55, 1.15), (6.55, 1.1, 0.72), 42)   # singles from the window corners, the other kid out of frame   # clean singles from the aisle: the near pair stays out of frame, no head blobs
 PO = ((3.9, 3.4, 1.05), (2.2, 2.4, 0.6), 32); SP = ((3.6, 2.2, 1.0), (3.1, 3.8, 0.95), 30)
-DSEQ = [(0, [(0, (7.6, 3.4, 1.3), (2.0, 0.8, 0.5), 26), (6.0, (7.9, 3.25, 1.25), (4.0, 1.2, 0.5), 26)]), (6.0, CH), (8.6, ((5.0, 4.0, 0.75), (4.2, 2.7, 0.45), 26)), (10.3, ((5.3, 0.85, 1.2), (5.45, 2.9, 0.88), 24)),
-                                  (13.0, KW), (16.5, KE), (20.0, CH2), (26.0, ((6.85, 2.75, 1.1), (4.3, 1.0, 0.55), 45)),
+DSEQ = [(0, [(0, (7.6, 3.4, 1.3), (2.0, 0.8, 0.5), 26), (6.0, (7.9, 3.25, 1.25), (4.0, 1.2, 0.5), 26)]), (6.0, CH), (8.6, ((5.0, 4.0, 0.75), (4.2, 2.7, 0.45), 26)), (10.3, ((3.6, 2.2, 1.1), (5.6, 3.05, 0.88), 32)),
+                                  (13.0, KW), (16.5, KE), (20.0, CH2), (26.0, ((5.2, 0.45, 1.1), (5.2, 1.95, 0.72), 40)),
                                   (33.0, ((7.8, 3.3, 1.25), (3.0, 1.0, 0.5), 26)), (35.0, [(35.0, (3.7, 3.3, 0.8), (1.5, 0.9, 0.5), 30), (36.8, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 30), (43.7, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 32)]), (43.7, KE), (46.3, PO), (49.8, KE),
                                   (51.0, ((3.9, 3.5, 0.9), (2.3, 2.4, 0.5), 30)), (55.6, ((7.0, 1.6, 1.5), (4.2, 2.7, 0.4), 40)), (57.0, KE), (59.2, SP), (66.1, KE), (69.3, KW), (71.8, CH), (76.2, KE), (77.6, CH2)]
 def drift(seq, end, k=0.05):
