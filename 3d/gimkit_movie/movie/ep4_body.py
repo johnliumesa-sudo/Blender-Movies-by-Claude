@@ -453,7 +453,7 @@ def a(): town_base(5.0, night=True); fog_show(0.0)
 cover("truth", 22, "TOWN", "night", A, [(1.0, "JACK", "A door to the outside. The storm is listening."), (5.4, "EMMA", "You are thinking about the lab."),
       (8.6, "JACK", "I pressed it twice, Emma. The big red one."), (12.0, "EMMA", "We all walked in there. Tyler dared all of us."), (15.6, "JACK", "But I pressed it."),
       (18.4, "EMMA", "Then tomorrow we tell them. Together.")], wide=0.0, plan=[(0, "W", {}), (0.8, "JackGim", {}), (5.2, "EmmaGim", {}), (8.4, ("JackGim", "EmmaGim"), dict(ang=-0.2, spk="JackGim")), (11.8, "EmmaGim", dict(side=-1)), (15.4, "JackGim", dict(side=-1)), (18.2, ("JackGim", "EmmaGim"), dict(ang=0.3, spk="EmmaGim"))], after=a)
-# 18. dawn: the whole town at the fountain (hand-off 4->5)
+# 18. dawn: the whole town at the fountain (hand-off 4->5); ep4 fix: the closing move is a low crane-up, not a top-down grid
 fogs()
 A = {}; crowd(A, FOLK[:12], 5, (-7.4, -2.6, -4.0, -1.0), face=0.35); crowd(A, FOLK[12:24], 6, (2.6, 7.4, -4.0, -1.0), face=pi - 0.35)
 r_ = random.Random(31)                                          # ep4 fix: break the grid rows - loose clusters, each gim facing, fidgeting and reacting on its own
@@ -471,4 +471,4 @@ cover("dawn_meeting", 31, "TOWN", "dawn", A, [(2.0, "MAYOR", "Citizens. Please. 
       (11.6, "JACK", "Mister Mayor. We have to tell you something."), (15.4, "MAYOR", "Not now, young gim. The council meets at noon."), (19.6, "EMMA", "It is about where we came from."),
       (23.4, "MAYOR", "Noon! Everybody! Town hall!")],
       wnames=["MayorPip"] + KG, plan=[(0, "W", dict(ang=-pi / 2 - 0.9, h=1.5, lens=30)), (1.8, "MayorPip", {}), (7.2, ("MayorPip",) + tuple(KG), dict(ang=-pi / 2 + 0.9, h=1.5, spk="MayorPip")), (11.4, "JackGim", {}), (15.2, "MayorPip", dict(side=-1)),
-            (19.4, "EmmaGim", {}), (23.2, "K", dict(keys=[(23.2, (1.2, -9.6, 3.6), (0, -1.6, 0.7), 28), (31, (0.6, -9.0, 4.4), (0, -1.6, 0.7), 28)]))]   # low crane-up instead of a top-down grid, after=a)
+            (19.4, "EmmaGim", {}), (23.2, "K", dict(keys=[(23.2, (1.2, -9.6, 3.6), (0, -1.6, 0.7), 28), (31, (0.6, -9.0, 4.4), (0, -1.6, 0.7), 28)]))], after=a)
