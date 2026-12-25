@@ -105,8 +105,8 @@ def act_T08_clock_out(T):
     a = {}
     # hero pair, left third: Chef Byte strolls toward the street exit, Dot skips beside him on the screen-left (far) side, looking
     # up at him (paths ~0.75 m apart, clear of the fountain rim).
-    a["ChefByte"] = Act(-3.15, 1.93, -0.85).go(0.0, T, -2.05, 0.68, "walk").calm(0.6).look(1.2, 2.0, 0.5, 0.0)
-    a["Dot"] = (Act(-3.85, 2.6, -0.85).go(0.1, T, -2.7, 1.35, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
+    a["ChefByte"] = Act(-2.75, 1.5, -0.85).go(0.0, T, -1.9, 0.55, "walk").calm(0.6).look(1.2, 2.0, 0.5, 0.0)
+    a["Dot"] = (Act(-3.45, 2.17, -0.85).go(0.1, T, -2.55, 1.22, "walk").hop(0.6, 0.12, 0.3).hop(1.45, 0.1, 0.28)
                 .look(0.2, 1.3, -0.6, 0.25))
     # Mayor Pip right of the day board, seeing people off: two little bows (squash dips) and a turn toward Sprocket.
     a["MayorPip"] = (Act(2.0, 4.05, So - 0.6, "happy").look(0.3, 1.4, -0.4, 0.0).face(1.3, So - 1.0).look(1.5, T, 0.3, 0.0)
@@ -124,7 +124,7 @@ def act_T08_clock_out(T):
     a["Towngim5"] = Act(2.6, 1.55, E - 0.1).go(0.15, T, 4.8, 1.3, "walk")
     a["Towngim9"] = Act(9.5, 0.6, E).go(0.0, T, 11.6, 0.9, "walk")
     # near the lens, right: one more on the way home crosses close and leaves frame right (foreground layer)
-    a["Towngim2"] = Act(-3.35, -1.05, -0.85).go(0.0, T, -1.55, -3.0, "walk").calm(0.3)
+    a["Towngim2"] = Act(-2.15, -1.85, -0.85).go(0.0, 1.3, -1.2, -2.95, "walk").calm(0.3)
     return a
 
 
@@ -143,8 +143,8 @@ def act_T09_chase(T):
             .do(sprint(0.35, 0.2, 0.08)))
     def eroute(t):                                           # right lane, wide of William, eases in once clear of the house fronts
         u = max(0.0, min(1.0, t / T)); x = 1.1 - 5.6 * (u - 0.03 * math.sin(pi * u))
-        q = max(0.0, min(1.0, (-1.2 - x) / 1.5)); return Vector((x, -4.15 + 0.75 * q * q * (3 - 2 * q), 0.0))
-    emma = bend(Act(1.1, -4.15, W).go(0, T, -4.5, -3.4, "run").look(0.9, 1.5, -0.9, 0.0).do(sprint(0.35, 0.18, 0.07)), T, eroute)
+        q = max(0.0, min(1.0, (-1.2 - x) / 1.5)); return Vector((x, -4.15 + 0.95 * q * q * (3 - 2 * q), 0.0))
+    emma = bend(Act(1.1, -4.15, W).go(0, T, -4.5, -3.2, "run").look(0.9, 1.5, -0.9, 0.0).do(sprint(0.35, 0.18, 0.07)), T, eroute)
     # William: starts abreast, between Jack and Emma; slower, he drops back, trips, and once past the fountain cuts left behind
     # Jack (more than a metre behind him, so they never touch) and finishes on the left, in the clear. He trips at ~1.05 s (a pitch
     # forward, a short hop), recovers and pushes to catch up.
