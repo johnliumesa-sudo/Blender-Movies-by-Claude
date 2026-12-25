@@ -8,7 +8,7 @@ T04: an IK constraint on Jack's right arm follows a fingertip path that is solve
 touches the LINK button and pushes it down."""
 import math
 import bpy
-from mathutils import Vector, Quaternion
+from mathutils import Vector, Quaternion, Matrix
 from gk_anim import Act
 import gk_life as life
 
@@ -74,10 +74,13 @@ def act_T02_lab_door(T):
         r = env(t, 0.35, T + 1, 0.55, 0.3, shaped=True); add(P, "Chest", 0, 0.1 * r, 0); add(P, "Spine", -0.05 * r, 0, -0.04 * r)
         fl = spring(t, 3.25, 1.0, 10, 5); add(P, "Spine", 0.03 * fl, 0, 0); add(P, "Head", 0.06 * fl, 0, 0)
     J.do(keypad).look(0.2, 2.9, 0.3, 0.25).look(3.2, T, -0.9, 0.1)
-    Em = Act(23.4, 2.78, 0.35, "stand").look(0.0, 1.5, 0.3).look(1.55, 3.1, -1.0, 0.05).look(3.3, T, 0.35, 0.1).calm(1.0)
+    Em = Act(23.1, 2.62, 0.35, "stand").look(0.0, 1.5, 0.3).look(1.55, 3.1, -1.0, 0.05).look(3.3, T, 0.35, 0.1).calm(1.0)
     Wl = Act(25.75, 2.4, W - 0.25, "stand").look(0.2, 0.9, 0.2).look(1.4, 2.9, 1.3, 0.05).look(3.1, T, 0.15).calm(0.7)
     def check(P, t, k):                                           # a quick shoulder check: the chest twists with the head, weight shifts
-        e = env(t, 1.35, 3.0, 0.45, 0.5, shaped=True); d = bell(t, 1.2, 1.5); add(P, "Chest", 0, 0.4 * e, 0); add(P, "Spine", 0.04 * d, 0.2 * e, 0); P["lift"] -= 0.02 * d; k["root"]["dx"] += 0.03 * e
+        e = env(t, 1.35, 3.0, 0.4, 0.5, shaped=True); d = bell(t, 1.15, 1.55); add(P, "Chest", 0.05 * e, 0.7 * e, 0); add(P, "Spine", 0.06 * d, 0.35 * e, 0); P["lift"] -= 0.035 * d
+        k["root"]["dx"] += 0.06 * e; k["root"]["yaw"] += 0.45 * e                     # a real look back: he turns from the hips, half a step
+        add(P, "Thigh_R", 0.25 * bell(t, 1.3, 1.75), 0, 0); add(P, "Shin_R", -0.4 * bell(t, 1.3, 1.75), 0, 0)
+        add(P, "UpperArm_L", 0.25 * e, 0, 0.2 * e); add(P, "Clavicle_L", 0, 0, 0.12 * e)                 # shoulders up, tense
     def stance(P, t, k):                                          # weight on the right leg, arms in to the body, hands half in his pockets
         add(P, "UpperArm_L", 0.12, 0, -0.18); add(P, "UpperArm_R", 0.12, 0, 0.18); add(P, "ForeArm_L", 0, -0.45, 0); add(P, "ForeArm_R", 0, 0.45, 0)
         sw = 0.05 + 0.015 * math.sin(t * 1.3); add(P, "Hips", 0, 0, sw); add(P, "Spine", 0, 0, -sw * 0.8); add(P, "Thigh_L", 0.06, 0, 0); add(P, "Shin_L", -0.12, 0, 0)
@@ -155,7 +158,25 @@ def lab_lights(c, T):
     return b
 
 
-def fx_T03_button_face(c, T): blur(c); lab_lights(c, T)
+def fx_T03_button_face(c, T):
+    blur(c); lab_lights(c, T); f0 = c.f0; f1 = f0 + int(round(T * FPS)) - 1
+    # the wall clock pulled down about 1.5 stops for this shot only: its spot and its self-glow
+    def dim(owner, path, k):
+        v = getattr(owner, path); v = tuple(v) if hasattr(v, "__len__") else v
+        vk = tuple(x * k for x in v[:3]) + v[3:] if isinstance(v, tuple) else v * k
+        for f, x in ((f0 - 1, v), (f0, vk), (f1, vk), (f1 + 1, v)): setattr(owner, path, x); owner.keyframe_insert(path, frame=f)
+        for fc in owner.id_data.animation_data.action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
+    for o in bpy.data.objects:
+        if o.type == "LIGHT" and o.data.type == "SPOT" and abs(o.data.energy - 9) < 0.01 and tuple(round(x, 2) for x in o.data.color) == (1.0, 0.8, 0.55): dim(o.data, "energy", 0.3)
+    done = set()
+    for o in bpy.data.objects:
+        if o.type != "MESH": continue
+        for m in o.data.materials:
+            if m and m.name not in done and m.node_tree:
+                bs = m.node_tree.nodes.get("Principled BSDF")
+                if bs and tuple(round(x, 2) for x in bs.inputs["Base Color"].default_value[:3]) == (0.93, 0.9, 0.8) and bs.inputs["Emission Strength"].default_value > 0:
+                    done.add(m.name); dim(bs.inputs["Emission Strength"], "default_value", 0.25); dim(bs.inputs["Base Color"], "default_value", 0.55)
 
 
 # ================================================================== T04_press: the finger comes in, hovers, presses; the button goes down
@@ -268,17 +289,37 @@ def fx_T04_press(c, T):
     sc = emis_input(c.H["console_screen"]); sc.default_value = 1.0; sc.keyframe_insert("default_value", frame=c.f0 - 1)
     sc.default_value = 0.4; sc.keyframe_insert("default_value", frame=c.f0)                      # the screen down ~1.5 stops for the insert
     S = c.S; H = c.H; R = set_root(c); jack = c.HUM["Jack"]["root"]; f0 = c.f0; f1 = f0 + int(round(T * FPS)) - 1
-    # the button: rest, then pushed down 22 mm as the finger arrives; its light flares
-    btn = H["button"]; ei = emis_input(btn); z0 = btn.location.z
+    finger_ik(c, T, tip_path, Vector((0.0, 0.3, -0.16)), "T04", t_ref=1.2)
+    # the button cap is driven from the solved finger skin: it goes down only as far as the fingertip pushes it (never through)
+    btn = H["button"]; ei = emis_input(btn); z0 = btn.location.z; S.frame_set(f0)
+    dg = bpy.context.evaluated_depsgraph_get(); be = btn.evaluated_get(dg); bm = be.matrix_world.copy()
+    nrm = (bm.to_3x3() @ Vector((0, 0, 1))).normalized()
+    top = max((bm @ v.co).dot(nrm) for v in be.data.vertices); cen = sum((bm @ v.co for v in be.data.vertices), Vector()) / len(be.data.vertices)
+    pm = btn.parent.matrix_world @ btn.matrix_parent_inverse if btn.parent else Matrix(); L = (pm.to_3x3() @ Vector((0, 0, 1))).length
+    skin = [o for o in bpy.data.objects if o.type == "MESH" and o.find_armature() == jack and o.name.endswith(("_Skin", "_Top"))]
+    pressed = None; worst = 0.0
     for f in range(f0, f1 + 1):
-        t = (f - f0) / FPS; tip = tip_path(t); d = max(0.0, min(0.03, (btn_top() - tip).dot(NRM) + 0.008))
-        btn.location.z = z0 - d; btn.keyframe_insert("location", index=2, frame=f)
-        ei.default_value = 0.55 + 0.6 * smooth((t - 1.66) / 0.2) if t > 1.66 else 0.55; ei.keyframe_insert("default_value", frame=f)
+        t = (f - f0) / FPS; d = 0.0
+        if t > 1.3:
+            S.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); low = 9.0
+            for m in skin:
+                me = m.evaluated_get(dg).to_mesh(); mw = m.matrix_world
+                for v in me.vertices:
+                    q = mw @ v.co - cen; h = q.dot(nrm)
+                    if (q - h * nrm).length < 0.035: low = min(low, h + cen.dot(nrm))
+                m.evaluated_get(dg).to_mesh_clear()
+            d = max(0.0, top - low + 0.0005)
+            if d > 0.03: worst = max(worst, d - 0.03); d = 0.03
+            if d > 0.004 and pressed is None: pressed = t
+        btn.location.z = z0 - d / L; btn.keyframe_insert("location", index=2, frame=f)
+        tp = pressed if pressed is not None else 99
+        ei.default_value = 0.55 + 0.6 * smooth((t - tp) / 0.2) if t > tp else 0.55; ei.keyframe_insert("default_value", frame=f)
     gl = bpy.data.objects.get("A_ButtonGlow")
     if gl:
+        tp = pressed if pressed is not None else 99
         for f in range(f0, f1 + 1, 2):
-            t = (f - f0) / FPS; gl.data.energy = 1.2 + 2.5 * smooth((t - 1.66) / 0.2); gl.data.keyframe_insert("energy", frame=f)
-    finger_ik(c, T, tip_path, Vector((0.0, 0.3, -0.16)), "T04", t_ref=1.2)
+            t = (f - f0) / FPS; gl.data.energy = 1.2 + 2.5 * smooth((t - tp) / 0.2); gl.data.keyframe_insert("energy", frame=f)
+    print("T04 cap: press at t=%s, finger past full travel %.1f mm" % (pressed, worst * 1000), flush=True)
 
 
 # ================================================================== T05_ring_wakes / T06_faces: recoil, then the pull
@@ -297,9 +338,9 @@ def recoil(t0, amt, shield, side_lean, look_away=0.0):
 
 
 def act_T05_ring_wakes(T):
-    J = Act(5.0, 3.12, N, "stand").calm(0.8).do(recoil(0.97, 1.0, 1.0, 0.03))
-    Wl = Act(4.0, 2.95, N - 0.2, "stand").calm(0.9).do(recoil(1.03, 1.25, 0.0, -0.08, 0.35))
-    Em = Act(6.0, 2.9, N + 0.2, "stand").calm(0.8).do(recoil(1.24, 0.8, 1.0, 0.12, -0.3))
+    J = Act(5.42, 3.3, N + 0.08, "stand").calm(0.8).do(recoil(0.97, 1.0, 1.0, 0.03))
+    Wl = Act(4.05, 3.15, N - 0.2, "stand").calm(0.9).do(recoil(1.03, 1.25, 0.0, -0.08, 0.35))
+    Em = Act(6.2, 3.05, N + 0.2, "stand").calm(0.8).do(recoil(1.24, 0.8, 1.0, 0.12, -0.3))
     def will_step(P, t, k):                                         # William takes half a step back; the foot lifts, the root moves with it
         u = smooth((t - 1.17) / 0.3); k["root"]["dy"] -= 0.12 * u; add(P, "Thigh_L", 0.45 * bell(t, 1.17, 1.47), 0, 0); add(P, "Shin_L", -0.6 * bell(t, 1.17, 1.47), 0, 0)
         li = bell(t, 0.0, 1.05); add(P, "Spine", -0.08 * li, 0, 0); add(P, "Head", 0.06 * li, 0, 0)        # leaning in to look, before it fires
@@ -368,12 +409,24 @@ TERROR = {"wide_L": 1.0, "wide_R": 1.0, "brow_sad_L": 0.9, "brow_sad_R": 0.9, "b
 
 
 def act_T06_faces(T):
-    J = Act(5.0, 2.75, N, "stand").calm(0.25).look(0.0, T, 0.0, 0.3).expr(0, AWE, 1.0, 0.05).expr(1.25, TERROR, 1.0, 0.25).blink(0.4)
+    J = Act(5.15, 2.9, N, "stand").calm(0.25).look(0.0, T, 0.0, 0.3).expr(0, AWE, 1.0, 0.05).expr(1.25, TERROR, 1.0, 0.25).blink(0.4)
     J.do(recoil(-1.0, 0.6, 0.0, 0.0)).do(pulled(PULL_T0["Jack"], 0.8, 0.10, 0.0))
-    Wl = Act(4.15, 2.35, N - 0.15, "stand").calm(0.25).look(0.0, 0.8, -0.15, 0.25).look(0.7, T, 0.2, 0.2).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
+    Wl = Act(4.3, 2.0, N - 0.2, "stand").calm(0.25).look(0.0, 0.55, -0.1, 0.3).look(0.5, 1.15, 0.45, 0.05).look(1.1, T, 0.2, 0.25).expr(0, TERROR, 0.7, 0.05).expr(1.5, TERROR, 1.0, 0.2).blink(0.75)
     Wl.do(recoil(-1.0, 0.9, 0.0, -0.05)).do(pulled(PULL_T0["William"], 0.55, 0.04, 2.0))
-    Em = Act(5.85, 2.3, N + 0.15, "stand").calm(0.25).look(0.0, T, 0.1, 0.32).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
+    Em = Act(5.78, 2.5, N + 0.2, "stand").calm(0.25).look(0.0, T, 0.1, 0.32).expr(0, AWE, 0.9, 0.05).expr(1.1, TERROR, 0.9, 0.3).blink(0.2)
     Em.do(recoil(-1.0, 0.5, 0.0, 0.04)).do(pulled(PULL_T0["Emma"], 1.0, 0.16, 4.0))
+    def will_early(P, t, k):                                        # William is never still: he staggers back, an arm half up against the glare,
+        u = smooth(t / 0.55); k["root"]["dy"] -= 0.07 * u                # then he turns to the others before the pull takes him
+        add(P, "Thigh_R", 0.3 * bell(t, 0.0, 0.5), 0, 0); add(P, "Shin_R", -0.45 * bell(t, 0.0, 0.5), 0, 0)
+        sh = env(t, 0.05, 1.7, 0.25, 0.35, shaped=True); add(P, "UpperArm_L", 0.55 * sh, 0, 0.25 * sh); add(P, "ForeArm_L", 0, -0.8 * sh, 0)
+        add(P, "Chest", 0, 0.25 * bell(t, 0.5, 1.3), 0); add(P, "Spine", 0.04 * math.sin(t * 5.0) * env(t, 0, 1.8, 0.2, 0.3), 0, 0)
+        P["lift"] += 0.03                                             # he stands tallest of the three
+    Wl.do(will_early)
+    def em_duck(P, t, k):                                           # Emma ducks lowest, knees bent, shoulders up
+        d = env(t, -1, T + 1, 0.2, 0.2) * (0.8 + 0.2 * math.sin(t * 3.1))
+        for sd in "LR": add(P, "Thigh_" + sd, 0.32 * d, 0, 0); add(P, "Shin_" + sd, -0.6 * d, 0, 0); add(P, "Foot_" + sd, 0.25 * d, 0, 0)
+        P["lift"] -= 0.075 * d; add(P, "Spine", 0.1 * d, 0, 0); add(P, "Neck", -0.12 * d, 0, 0)
+    Em.do(em_duck)
     return {"Jack": J, "William": Wl, "Emma": Em}
 
 
