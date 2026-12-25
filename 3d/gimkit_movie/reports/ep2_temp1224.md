@@ -52,6 +52,26 @@ Final open faults:
   still overexposed (needs the look itself darker, not just the house lights); listeners only blink (the layer's rolls are too small to read in singles).
 Final strips: reports/ep2_temp1224_*.jpg (replaced with the final versions).
 
+## Round 3 (Nightshade follow-up, 21:30-21:55): changes and final critic
+- gate: the kids run in on parallel lanes 1.3 m apart, clear of the low crates, then walk off on separate lanes. Sprocket takes a lane by the wall.
+  **Body clearance is checked numerically on every frame** (scratch tool clr.py: root-to-root distance, bodies are 0.565 m radius, so 1.16 m are needed with 3 cm to spare):
+  the minimum is now **1.32 m** (it was 0.89 m, a real 0.2 m overlap). Door-reveal camera unblocked, walk-off camera pulled back.
+- listen(): weight-shift rolls doubled (0.1-0.2), nods doubled, and eye darts added every 2.5-5 s (each brings a blink).
+- diner: exposure -0.7 EV keyed for the diner shot only (`exposure_for_shot`). Chef singles and the chef walk-up raised for headroom.
+- mayor: crowd reverse moved to the south side, so the crowd looks screen-right and the mayor screen-left (eyelines meet). The plaza bolt is
+  hidden for this shot only (`hide_for_shot`): its shaft only ever showed cropped at the top of the 2.39 frame. **Continuity note:** the bolt is visible in the neighbouring street shots.
+  Last close-up moved clear of Emma.
+
+Final critic (one pass): **mayor 6/10, gate 4/10, diner 6/10. None pass.** (Round 2 was 5 / 3 / 4.)
+Final open faults:
+- mayor: Emma's red head is in the foreground of every crowd shot; the crowd's front row stays still in the reaction (only the back rows hop);
+  the mayor holds one pose for 7.5 s; the pillar still makes a tangent beside his head.
+- gate: Jack's hair half-hides Sprocket in the over-the-shoulder; opening too wide, Sprocket tiny; flat light, the door blows out to white;
+  Sprocket barely acts while talking; at the door red and navy *look* overlapped (parallax: measured clearance is 1.32 m).
+- diner: the tabletop slices across Pops' face (tile 8); chef close-ups now have too much headroom; blue static while red talks;
+  **the shakes float**: the cup sits at red's mouth with nothing holding it (the gims have no arms, so the staging needs a straw or the cup on the table).
+  Seated booth pairs sit 0.4 m apart, which must overlap: hidden by the framing, but not fixed.
+
 ## Faults still open (honest list)
 - Lighting is flat and high-key in town and the diner (no rims). That needs the shared look/lighting code (gk_anim LOOKS / set builders): note for Nightshade.
 - Seated and standing listeners barely act (no breathing or weight-shift layer for gims while they hold). That is shared code (gk_anim/gk_life): note for Nightshade.
