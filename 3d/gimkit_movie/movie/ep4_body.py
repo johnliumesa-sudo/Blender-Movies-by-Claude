@@ -310,8 +310,8 @@ cover("warning", 24, "TOWN", "night", A, [(0.6, "NANA", "Never open a door to th
       (9.0, "NANA", "Like a portal."), (10.6, "EMMA", "Jack. The machine in the lab."), (13.0, "JACK", "That is a story. It is just a story."),
       (16.0, "NANA", "Stories are how we remember the true things."), (20.4, "DOT", "That was scary. Can we have cocoa?")], wide=-0.25, wh=1.4, after=lambda: town_base(6.0, night=True))
 # 6. walking home
-A = {}; A.update({"JackGim": Act(1, -0.8, E).go(0, 20, 16, -0.8, "walk"), "EmmaGim": Act(0, -1.5, E).go(0.3, 20, 15, -1.5, "walk"), "WilliamGim": Act(-0.8, -0.6, E).go(0.6, 20, 14.2, -0.6, "walk"),
-          "Dot": Act(1.8, -1.8, E).go(0, 20, 17, -1.8, "walk").hop(5, 0.25)})
+A = {}; A.update({"JackGim": Act(2.8, -0.8, E).go(0, 20, 16, -0.8, "walk"), "EmmaGim": Act(2.4, -1.5, E).go(0.3, 20, 15, -1.5, "walk"), "WilliamGim": Act(2.2, -0.6, E).go(0.6, 20, 14.2, -0.6, "walk"),
+          "Dot": Act(3.4, -1.8, E).go(0, 20, 17, -1.8, "walk").hop(5, 0.25)})          # ep4 fix: they started inside the fountain (floor check)
 scene("walk_home", 20, "TOWN", "night", A, [(1.0, "EMMA", "You touched it first. The button."), (3.6, "JACK", "Everybody touched it. Tyler dared us."),
       (6.6, "WILLIAM", "Technically I only touched the door frame."), (9.4, "JACK", "Nobody opened a storm. We fell into a game."), (13.0, "EMMA", "Then why do you keep looking east?"),
       (16.6, "JACK", "I am not. I am looking at... a tree.")], view=-pi / 2 - 0.3, after=lambda: town_base(6.0, night=True))
@@ -387,16 +387,16 @@ def a(): town_base(5.0, night=True); fog_show(0.0)
 cover("lurch", 16, "TOWN", "night", A, [(4.0, "VIRUS", "Go. Make them quiet."), (9.0, "VIRUS", "One light at a time.")],
       plan=[(0, ("Fogged1", "Fogged2"), dict(ang=pi + 0.3, h=0.7, lens=35)), (5.5, ("Towngim3",), dict(ang=pi - 0.4, d=4.5, lens=40)), (11.0, ("Fogged1", "Fogged2"), dict(ang=pi - 0.5, h=0.6, lens=40))], after=a)
 # 12. the kids wake to the alarm
-A = stand({"JackGim": (18.2, -2.4, N), "WilliamGim": (16.9, -2.45, N), "EmmaGim": (19.5, -2.45, N), "Dot": (18.2, -3.65, N), "Mama": (16.9, -3.7, E), "Pops": (19.5, -3.7, W_)})
+A = stand({"JackGim": (18.2, -2.4, N), "WilliamGim": (16.9, -2.45, N), "EmmaGim": (19.5, -2.45, N), "Dot": (18.2, -2.6, N), "Mama": (16.0, -1.7, E), "Pops": (20.6, -1.8, W_)})   # ep4 fix: Mama and Pops stood in the hedge (floor check)
 A["JackGim"].go(0, 3, 18.4, -0.6, "run").face(3.2, E); A["WilliamGim"].go(0.3, 3.3, 17.2, 0.6, "run").face(3.5, E); A["EmmaGim"].go(0.2, 3.2, 17.2, -1.7, "run").face(3.4, E)
-A["Dot"].go(1, 4, 19.0, -2.5, "run").face(4.1, E).pose(4.2, "scared"); A["Mama"].go(1, 4, 16.6, -3.0, "walk").face(4.2, E); A["Pops"].go(1, 4, 20.0, -3.6, "walk").face(4.2, E)
+A["Dot"].go(1, 4, 19.0, -2.5, "run").face(4.1, E).pose(4.2, "scared"); A["Mama"].go(1, 4, 16.3, -1.5, "walk").face(4.2, E); A["Pops"].go(1, 4, 20.3, -1.6, "walk").face(4.2, E)
 def a():
     town_base(5.0, night=True); fog_show(0.0)
     for f in range(ST.f0, ST.f1, 12):
         for L in TW["lights"][:6]: L.data.energy = 220 if (f // 12) % 2 else 80; L.data.keyframe_insert("energy", frame=f)
 cover("alarm", 22, "TOWN", "night", A, [(0.6, "POPS", "That is the alarm bell. It has not rung in my lifetime."), (5.0, "DOT", "What is that? Over by the edge?"),
       (8.0, "MAMA", "Fog. Grey fog. Children, inside. Now."), (11.0, "JACK", "No. Somebody is in there."), (13.4, "EMMA", "Jack, wait for us!"), (16.0, "WILLIAM", "This is the opposite of inside.")],
-      wide=0.5, wlens=28, after=a)
+      wide=0.5, wlens=28, wh=1.9, ch=1.45, after=a)               # ep4 fix: cameras above head height, so foreground heads stop blocking the frame
 # 13. into the street, Officer Ping holds the line
 A = {"OfficerPing": Act(24, 0, W_, "point"), "JackGim": Act(18, -0.6, E).go(0, 4, 22.4, -0.6, "run").pose(4.2, "stand"), "WilliamGim": Act(17.4, 0.4, E).go(0.4, 4.4, 21.8, 0.4, "run"),
      "EmmaGim": Act(17.0, -1.4, E).go(0.2, 4.2, 21.6, -1.4, "run"), "Towngim3": Act(26, -1.2, W_, "scared").go(2, 8, 20, -2.2, "run").pose(8.2, "scared"),
@@ -445,14 +445,14 @@ A = {"MayorPip": Act(12, -0.4, E).go(0, 4, 19.6, -0.4, "run").hop(4.2, 0.3).pose
 def a(): town_base(5.0, night=True); fog_show(0.0)
 cover("mayor_panic", 22, "TOWN", "night", A, [(1.0, "MAYOR", "What is happening? Who rang my bell?"), (4.8, "PING", "Fog on the east edge, Mayor. Two gone grey."),
       (8.0, "MAYOR", "Grey? On my street? Before Bolt Day cleanup?"), (11.6, "WILLIAM", "Sir. It is moving about one lamp every hour."), (15.4, "MAYOR", "Then we need a meeting! An emergency meeting!"),
-      (19.2, "SPROCKET", "At dawn. Everybody at the fountain.")], wide=-pi / 2 - 0.2, wlens=30, wnames=["OfficerPing", "JackGim", "EmmaGim", "WilliamGim", "Sprocket"], after=a)
+      (19.2, "SPROCKET", "At dawn. Everybody at the fountain.")], wide=-pi / 2 - 0.2, wlens=30, wh=1.9, ch=1.45, wnames=["OfficerPing", "JackGim", "EmmaGim", "WilliamGim", "Sprocket"], after=a)   # ep4 fix: over the heads
 # 17. Jack alone with the truth
 A = stand({"JackGim": (21.4, 0.2, E), "EmmaGim": (19.8, -1.4, E)}); A["EmmaGim"].go(3.5, 5.2, 21.3, -1.3, "walk").face(5.3, E + 0.7); A["JackGim"].face(8.4, E - 0.6)
 A["JackGim"].look(0, 6, 0.0, -0.3)
 def a(): town_base(5.0, night=True); fog_show(0.0)
 cover("truth", 22, "TOWN", "night", A, [(1.0, "JACK", "A door to the outside. The storm is listening."), (5.4, "EMMA", "You are thinking about the lab."),
       (8.6, "JACK", "I pressed it twice, Emma. The big red one."), (12.0, "EMMA", "We all walked in there. Tyler dared all of us."), (15.6, "JACK", "But I pressed it."),
-      (18.4, "EMMA", "Then tomorrow we tell them. Together.")], wide=0.0, plan=[(0, "W", {}), (0.8, "JackGim", {}), (5.2, "EmmaGim", {}), (8.4, ("JackGim", "EmmaGim"), dict(ang=-0.2, spk="JackGim")), (11.8, "EmmaGim", dict(side=-1)), (15.4, "JackGim", dict(side=-1)), (18.2, ("JackGim", "EmmaGim"), dict(ang=0.3, spk="EmmaGim"))], after=a)
+      (18.4, "EMMA", "Then tomorrow we tell them. Together.")], wide=0.0, plan=[(0, "W", {}), (0.8, "JackGim", {}), (5.2, "EmmaGim", {}), (8.4, ("JackGim", "EmmaGim"), dict(ang=-0.2, spk="JackGim")), (11.8, "EmmaGim", dict(side=-1)), (15.4, "JackGim", dict(side=-1)), (18.2, ("JackGim", "EmmaGim"), dict(ang=0.3, spk="EmmaGim"))], wh=1.9, ch=1.45, after=a)
 # 18. dawn: the whole town at the fountain (hand-off 4->5); ep4 fix: the closing move is a low crane-up, not a top-down grid
 fogs()
 A = {}; crowd(A, FOLK[:12], 5, (-7.4, -2.6, -4.0, -1.0), face=0.35); crowd(A, FOLK[12:24], 6, (2.6, 7.4, -4.0, -1.0), face=pi - 0.35)

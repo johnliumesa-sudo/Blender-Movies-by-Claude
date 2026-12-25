@@ -116,3 +116,30 @@ The critic was not re-run: the one allowed re-check was already used. My own rea
 - the crowd hops are still modest in the wide;
 - the foreground blocks in the auto-covered shots remain.
 **Still WIP, still below 8/10.**
+
+## Third round (10:18-10:50 PM): floor check and foreground heads
+**Floor check.** The floor fix from `trailer-joined` (`gk_sets2.py` + `trailer/floorcheck.py`) was used **locally only, not committed
+here**, because the run rules keep shared-code edits off this branch. Merge it from `trailer-joined`.
+`floorcheck.py` was adapted in scratch to the Ep4 scene. It samples every 6th frame; "under" means more than 1 cm below the surface under the foot.
+
+| shot | samples | under | worst | what it hit |
+|---|---|---|---|---|
+| fountain | 2101 | 416 | -0.43 m | fountain cylinders (Cyl.002/003), kids by the fountain. Not fixed |
+| walk_home | 651 | 30 | -0.43 m | started inside the fountain. **Fixed**: start positions moved out. Now only kerb hits (-0.11 m) |
+| cant_sleep | 198 | 0 | - | |
+| patrol | 151 | 0 | - | |
+| grey | 162 | 0 | - | |
+| alarm | 594 | 100 | -0.55 m | Mama and Pops in the hedge. **Fixed**: they stand on the road. Now 31 of 949, worst -0.11 (Dot on the kerb) |
+| town_wakes | 1297 | 66 | -0.11 m | kerb stones. Not fixed |
+| mayor_panic | 490 | 0 | - | |
+| truth | 276 | 0 | - | |
+| dawn_meeting | 2376 | 369 | -0.38 m | MayorPip on the fountain rim (-0.03 m, 187 samples); crowd in bushes and on kerbs. Not fixed |
+| **total** (first measure) | 8296 | **981** | | |
+
+**Foreground heads.** alarm, mayor_panic and truth now hold their cameras above head height (cover `wh=1.9`, `ch=1.45`), so the
+frame looks over the foreground heads. Strips: `alarm.jpg`, `mayor_panic.jpg`, `truth.jpg`. Better, but not clean:
+- mayor_panic still has the Mayor or Ping as a soft foreground shape in two holds;
+- alarm shows backs of heads (everyone faces the fog).
+
+Per-shot plans would be the real fix.
+Note for Nightshade: the new `day_counter` in gk_sets2 defaults to MONDAY / WORK DAY. Ep4 needs `set_day(TW, "FRIDAY", work=False)` once the counter is merged.
