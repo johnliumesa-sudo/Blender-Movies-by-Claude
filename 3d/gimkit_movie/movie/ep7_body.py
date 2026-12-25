@@ -166,16 +166,16 @@ A.update({"Finx": Act(-2.3, -0.3, N, "sit"), "Dagon": Act(0.6, 0.7, N, "sit"), "
 for n, t0, t1, x, y in (("JackGim", 3.3, 11.6, 6.85, 4.75), ("EmmaGim", 3.9, 12.3, 5.7, 3.7), ("WilliamGim", 4.6, 12.9, 5.35, 5.9)): A[n].go(t0, t1, x, y, "walk")
 A["WilliamGim"].face(13.2, W_ + 0.6).look(3.0, 5.6, 0.5, 0.25)          # William reads the sign as he says it, then glances back at the arena
 A["Finx"].pose(2.2, "stand").go(2.6, 9.4, 7.15, 3.95, "run").face(9.7, W_ - 0.3).pose(10.1, "sit")
-A["Axolotl"].pose(3.2, "stand").go(3.8, 13.2, 6.55, 3.3, "walk"); A["Dagon"].pose(2, "fly").fly(2.3, 3.0, 0.6, 0.9, 1.7).go(3.0, 11.8, 6.1, 4.3, "fly", z=1.5)
+A["Axolotl"].pose(3.2, "stand").go(3.8, 13.2, 6.55, 3.3, "walk"); A["Dagon"].pose(2, "fly").fly(2.3, 3.0, 0.6, 0.9, 1.7).go(3.0, 11.8, 6.35, 5.25, "fly", z=1.2)
 A["JackGim"].look(11.9, 13.4, 0.5, 0.15); A["EmmaGim"].look(12.5, 13.6, -0.45, 0.3)                    # last glances back before they go
 A["JackGim"].look(0.5, 2.6, 0.35, 0.1); A["EmmaGim"].look(1.1, 2.9, -0.3, 0.0); A["Finx"].pose(1.4, "stand")      # small idle beats inside the held hand-off
-DOORLIT = gs.point(SETS["ARENA"][0], (7.25, 4.8, 1.3), 900, (0.75, 0.95, 1.0), 0.6, "ep7_door_rim")
-KEYL = gs.area(SETS["ARENA"][0], (1.5, -1.5, 5.0), 5, 900, (1.0, 0.93, 0.82), name="ep7_arena_key"); KEYL.rotation_euler = (Vector((5.5, 4.2, 0.5)) - Vector((1.5, -1.5, 5.0))).to_track_quat("-Z", "Y").to_euler()             # the glowing door rims them as they near it
+DOORLIT = gs.point(SETS["ARENA"][0], (7.25, 4.8, 1.3), 450, (0.75, 0.95, 1.0), 0.6, "ep7_door_rim")
+KEYL = gs.area(SETS["ARENA"][0], (1.5, -1.5, 5.0), 5, 220, (1.0, 0.93, 0.82), name="ep7_arena_key"); KEYL.rotation_euler = (Vector((5.5, 4.2, 0.5)) - Vector((1.5, -1.5, 5.0))).to_track_quat("-Z", "Y").to_euler()             # the glowing door rims them as they near it
 def a(): lights(AR["lights"], 600); glowk(AR["exit_glow"], 0, 4.0)
 scene("arena_exit", 14, "ARENA", "game", A, [(3.0, "WILLIAM", "Clock out door. Very funny, server.")],
       keys=K(14, (0, HAND[0], HAND[1], HAND[2], HAND[0], HAND[1]),
              (2.8, (0.45, -3.35, 1.3), (1.15, 0.45, 0.6), 30, (3.65, -0.75, 1.3), (4.35, 3.05, 0.6)),   # eased 3/4 track behind-right of the group, along their path
-             (7.6, (1.9, 2.3, 1.9), (7.3, 4.85, 1.15), 26, (2.8, 3.0, 1.8), (7.3, 4.85, 1.1))), after=a)
+             (7.6, (1.6, 2.2, 1.6), (7.3, 4.85, 1.05), 24, (2.4, 2.8, 1.55), (7.3, 4.85, 1.0))), after=a)
 # 2. the swamp edge
 A = trio(0, 0.3, N, dx=1.1); A.update({"Finx": Act(-2.1, 0.9, N, "sit"), "Axolotl": Act(2.1, 0.8, N, "sit"), "Dagon": Act(0.6, 1.6, N, "sit")})
 for n in KG: A[n].look(4, 20, 0, 0.2)
@@ -451,7 +451,7 @@ scene("heal", 20, "BRIDGE", "night", A, [(1.0, "WILLIAM", "Go on, little doctor.
       keys=K(20, (0, (3.7, 4.6, 0.5), (2.2, 3.3, 0.3), 40, (3.7, 4.6, 0.5), (1.0, 4.9, 0.3)),
              (5.6, (2.6, 3.4, 0.6), (0.5, 5.8, 0.7), 40),
              (7.4, (-2.6, 5.4, 0.9), (-1.2, 3.6, 0.6), 50),
-             (8.9, (0.6, 2.5, 1.75), (0, 6.4, 1.2), 30, (0.5, 3.75, 1.2), (0, 6.4, 0.75)),   # over the kids' heads (between Jack and William) into the King: one unbroken take
+             (8.9, (0.6, 2.5, 1.7), (0, 6.4, 1.0), 30, (0.5, 3.3, 1.15), (0, 6.4, 0.6)),   # over the kids' heads (between Jack and William) into the King: one unbroken take
              (16.0, (-2.9, 5.6, 1.0), (0, 3.6, 0.6), 35)), after=a)
 # 24. the apology
 A = face_off(6.4); A["SlimeKing"].hop(16.6, 0.2); A["Finx"] = Act(-1.7, 4.8, N).go(14, 16, -1.4, 5.4, "walk"); A["Axolotl"] = Act(1.0, 4.9, N + 0.5, "sit")
@@ -505,7 +505,7 @@ A["Dagon"].fly(0.5, 4.0, 0.3, Y1 + 1.4, 1.1).fly(4.0, 8.0, -0.2, Y1 + 1.8, 0.85)
 A["SlimeKing"] = Act(0, 4.2, N).pose(4, "scared").pose(14.3, "stand").hop(14.5, 0.35, 0.5).pose(14.9, "scared")
 A["Finx"].hop(9.6, 0.25, 0.3); A["Axolotl"].hop(10.1, 0.15, 0.3)
 A["EmmaGim"].look(9.45, 10.6, 0, -0.45); A["WilliamGim"].look(9.9, 11.3, 0.4, -0.35).hop(10.4, 0.1, 0.25); A["JackGim"].look(10.2, 11.0, -0.5, -0.3).hop(10.8, 0.12, 0.25)   # everyone looks down at the shaking floor, in turn
-for k, t in enumerate((15.6, 16.7, 17.6)): A["SlimeKing"].hop(t, 0.06 + 0.02 * k, 0.7)                                                   # breathing, not frozen
+for k, t in enumerate((15.6, 16.7, 17.6)): A["SlimeKing"].hop(t, 0.03 + 0.01 * k, 0.7)                                                   # breathing, not frozen
 def a():
     bridge(); king_mood(clean=True)
     for i, p in enumerate(PL):
@@ -527,7 +527,7 @@ scene("collapse", 18, "BRIDGE", "night", A, [(1.0, "EMMA", "We made it!"), (3.6,
              (3.3, (2.2, 14.6, 1.6), (0.2, 18.4, 0.45), 40),
              (7.4, (0.35, 15.9, 1.3), (0.1, 19.3, 0.55), 30, (0.35, 16.3, 1.3), (0.1, 19.7, 0.5)),
              (10.7, (0.7, 16.3, 3.6), (0.2, 19.8, 0.2), 30, (0.6, 16.7, 3.3), (0.2, 19.8, -3.4)),
-             (14.2, (0.9, 7.6, 1.0), (0, 4.2, 1.0), 40, (0.7, 7.0, 1.0), (0, 4.2, 1.0))), after=a)
+             (14.2, (1.1, 8.8, 1.15), (0, 4.2, 0.85), 30, (0.95, 8.3, 1.1), (0, 4.2, 0.85))), after=a)
 # 27. backstage landing (hand-off 7->8)
 A = {n: Act(x, 14, So, "stand", z=6).fly(0.4, 1.4, x, 14, 0).pose(1.4, "scared").pose(4, "stand") for n, x in zip(KG, (0, 1.2, -1.2))}
 A["JackGim"].tilt(1.4, 0.7).tilt((1.4) + 0.6, 0.0)
