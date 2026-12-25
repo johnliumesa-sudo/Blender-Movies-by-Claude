@@ -38,11 +38,25 @@ First pass: T01 6, T02 4, T03 7, T04 4, T05 6, T06 5. Re-check: T01 7, T02 5, T0
 - T03: the push starts 7 cm higher, so the desk edge clears the chin early. The wall clock's spot and self-glow are dimmed for
   this shot only (keys at the shot's edges, constant).
 
+- After the critic: Jack stands 10 cm off the wall at the keypad (T02). In T06, Emma's drag is reduced, the hair stream is
+  doubled, Emma's and Jack's head tilts are staggered, and William's arms are tucked in until his pull.
+
+## Critic, second round
+- Pass on all six: T01 6, T02 5, T03 7, T04 4, T05 6, T06 4. Re-check on T02/T04/T06 after the fixes: T02 5, T04 5, T06 4.
+  None pass.
+- T04 "finger sinks into the cap" and "camera pop at 329-333": the measured skin-to-cap gap is 0.5 mm on every frame from 331 to 345,
+  with 29 mm of travel, and the camera keys are linear over the shot. In a 320 px strip, the fingertip overlapping the cap from above
+  reads as sinking, and the cap going down (with its glow flaring) reads as a framing change. I didn't change these further.
+
 ## Open faults (WIP)
-- Not re-scored by the critic after this round (see the critic line below if it was run).
-- T06: the console still fills the bottom third and the kids sit low behind it; William's head tips back hard late in the pull.
-- T05: Jack's shins are still near the bottom edge.
-- T04: the hand enters at about frame 298.
+- T04: the cap travel doesn't read in small strips (the rim hides it from this angle). The hover hold (305-325) looks frozen at strip
+  size, and the hand pose at entry (301) is awkward.
+- T06: the pull still reads as a slide toward the lens. The hair stream isn't visible at strip size. Faces stay neutral until
+  about 440. The foreground button covers Emma's body.
+- T02: no action after the taps (182-230). William's check reads as an arm swing more than a turn of the shoulders.
+- T03: the head drops and pushes forward suddenly at 263-267, and the top of the head is cropped from 267 on.
+- T05: the left boy holds a stiff backward lean from 375 with no settle.
+- T01: the kids are small, and two of them walk close together in matching stride (65-81).
 
 ## Older notes (first pass)
 - T04: from about frame 329 the hand rotates into a palm-like press. Ring and pinky splay during the hover. The aim offset should follow the approach. The arm entry path changes direction at 304-307.
