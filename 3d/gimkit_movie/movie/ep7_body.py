@@ -165,7 +165,7 @@ DOORLIT = gs.point(SETS["ARENA"][0], (7.1, 4.8, 1.3), 260, (0.75, 0.95, 1.0), 0.
 def a(): lights(AR["lights"], 600); glowk(AR["exit_glow"], 0, 4.0)
 scene("arena_exit", 14, "ARENA", "game", A, [(3.0, "WILLIAM", "Clock out door. Very funny, server.")],
       keys=K(14, (0, HAND[0], HAND[1], HAND[2], HAND[0], HAND[1]),
-             (2.8, (2.6, -1.6, 1.25), (1.2, 0.9, 0.6), 30, (5.2, 1.2, 1.2), (5.6, 4.0, 0.65)),          # eased track alongside the group
+             (2.8, (0.45, -3.35, 1.3), (1.15, 0.45, 0.6), 30, (3.65, -0.75, 1.3), (4.35, 3.05, 0.6)),   # eased 3/4 track behind-right of the group, along their path
              (7.6, (1.9, 2.3, 1.9), (7.3, 4.85, 1.15), 26, (2.8, 3.0, 1.8), (7.3, 4.85, 1.1))), after=a)
 # 2. the swamp edge
 A = trio(0, 0.3, N, dx=1.1); A.update({"Finx": Act(-2.1, 0.9, N, "sit"), "Axolotl": Act(2.1, 0.8, N, "sit"), "Dagon": Act(0.6, 1.6, N, "sit")})
@@ -441,7 +441,7 @@ scene("heal", 20, "BRIDGE", "night", A, [(1.0, "WILLIAM", "Go on, little doctor.
       keys=K(20, (0, (3.7, 4.6, 0.5), (2.2, 3.3, 0.3), 40, (3.7, 4.6, 0.5), (1.0, 4.9, 0.3)),
              (5.6, (2.6, 3.4, 0.6), (0.5, 5.8, 0.7), 40),
              (7.4, (-2.6, 5.4, 0.9), (-1.2, 3.6, 0.6), 50),
-             (8.9, (0.6, 2.5, 1.75), (0, 6.4, 1.2), 30, (0.55, 4.45, 1.25), (0, 6.4, 0.95)),   # over the kids' heads (between Jack and William) into the King: one unbroken take
+             (8.9, (0.6, 2.5, 1.75), (0, 6.4, 1.2), 30, (0.55, 3.95, 1.35), (0, 6.4, 1.0)),   # over the kids' heads (between Jack and William) into the King: one unbroken take
              (16.0, (-2.9, 5.6, 1.0), (0, 3.6, 0.6), 35)), after=a)
 # 24. the apology
 A = face_off(6.4); A["SlimeKing"].hop(16.6, 0.2); A["Finx"] = Act(-1.7, 4.8, N).go(14, 16, -1.4, 5.4, "walk"); A["Axolotl"] = Act(1.0, 4.9, N + 0.5, "sit")
