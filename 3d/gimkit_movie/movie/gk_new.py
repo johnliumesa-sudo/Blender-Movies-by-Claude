@@ -159,7 +159,7 @@ def build_humans(names, park=(0, -400, 0)):
         if sp is None: raise KeyError(n)
         c = ht.build_human(sp, name=n)
         arm = c["armature"]; arm.location = park; arm.scale = (WORLD_SCALE,) * 3
-        out[n] = dict(kind="rig", root=arm, x0=0, sc=OLD_SC.get(n, 0.7), face=c["face"], new=True)
+        out[n] = dict(kind="rig", root=arm, x0=0, sc=OLD_SC.get(n, 0.7), face=c["face"], new=True, h=c)   # h: the whole human (meshes, parts, body)
     return out
 
 # ------------------------------------------------------------------ pets and golem

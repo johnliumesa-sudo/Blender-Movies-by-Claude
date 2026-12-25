@@ -17,6 +17,14 @@
 6. Contacts: feet planted (no sliding), hands touch what they hold, no interpenetration with props, desks or others.
 7. Variety: nobody in a crowd moves in unison; each has their own timing and action.
 
+## STANDING RULES FROM THE CLIENT (24 Dec 2026, word for word)
+"All gims are allways too low, feet go through floor, hand anims are twisted, all anims are unrealistic, the science gimkit game isnt based on a real game like the rebuirements"
+
+### Required checks before any critic pass
+1. Floor test (measured, not by eye): for every character on sampled frames (every 6 frames, plus landings and squash), the lowest foot point must not be under the floor surface directly below it (tolerance 1 cm), and planted feet must touch it. Report the failure count before and after. Script: trailer/floorcheck.py.
+2. Hand test: look at every human hand and wrist close up (not in small strips). No twisted wrist or forearm roll, no wrong bone axes, no mirrored left/right values.
+3. Real games only: every game on screen must be a real Gimkit mode confirmed in allnighter/GAMES.md. No invented modes.
+
 ## Structure
 9 episodes x 2 chapters (~4.5 min each, ~81 min total). Gimtopia = half backstage (props, maps),
 half hometown (after players leave: clock-out, shopping, diners, pets). Some weekdays = day off.
