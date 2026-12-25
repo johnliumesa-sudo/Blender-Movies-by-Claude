@@ -49,7 +49,31 @@ After the re-check I made these changes. They have **not been critic-checked** (
 - Jack faces Dagon for the thank-you.
 - The look-down is acted: a lean and sway, his face now toward the camera, and a turn to the front through an in-between angle.
 
-## Faults still open
+## Follow-up from Nightshade (21:15-21:35), done
+- **Dagon flap cycle** (`dflap` in ep8_body.py): wing bones Wing_L/R1-3 rotated about the body's forward axis per frame on top of the
+  rig keys, outer bones lagging (follow-through), faster downstroke; only while flying.
+- **Idle layer** (`alive`): weight-shift tilts and eye-led glances every ~1 s on dialogue holds, seeded per actor (no unison).
+- **Per-shot set isolation** (`isolate_sets`, called at the end of ep8_body.py): every set's objects get keyed hide_render /
+  hide_viewport per shot; on the shared MODES set only the mode map the shot is on (x centre 0/30/60/90, +-15 m) renders.
+  Checked on tag_run (`tag_run_isolated.jpg`): no other map in frame. Applies to every ep8 shot built with cscene/dscene.
+- **Frame 1920x804, sensor fit horizontal** (set in ep8_body.py's pre-section).
+
+## Final critic pass (fresh critic, true 2.39:1 frames)
+| shot | score | checks (staging, comp, camera, light, acting, contacts, variety) |
+|---|---|---|
+| lava_climb | 6/10 | 1 1 2 1 1 1 2 |
+| lava_slip | 5/10 | 1 1 1 2 1 0 2 |
+| lava_top | 6/10 | 1 1 2 1 1 2 2 |
+Lower than pass 2 (7/6/7): a new critic and the real 2.39 crop, which is harsher on headroom. **Nothing passes.** Faults it named, all open:
+- climb: dragon cut by the top-left edge in the medium (4,1)-(5,7); 8 s same framing; pink fog voxels across his head line; no rim
+  separation from the wall; frozen first 3.5 s; "Go away" gets little body reaction; the last jump reads weakly in the high angle.
+- slip: the cut at 3.1 s crops him at the top; back of his head in the 6.6-12.4 two-shot; cuts at the drop are unmotivated (hold one
+  eased side-on take through the catch); static thank-you; **contacts 0**: body passes into the plank during the cling and Dagon
+  sinks into him during the lift (offset Jack 0.15 further out and put Dagon's back under his feet, not his head).
+- top: the look-down doesn't read (needs an over-the-shoulder high shot down the drop); frame edge cuts his body and an arch post
+  splits the medium; the "alone" line is ~5 s near-static; the dragon below is too dark to register (torch pool on its ledge).
+
+## Faults still open (earlier list)
 1. **Dagon variety.** The dragon holds one glide pose while flying, because the `pet2` rig has no flap cycle. This needs the
    rig, not ep8 code (a note for the Animation team).
 2. **Frozen-ish dialogue holds**, 3-4 s each: lava_slip 6.6-12.4 and lava_climb's first 3.5 s. They have head turns and tilts now,
