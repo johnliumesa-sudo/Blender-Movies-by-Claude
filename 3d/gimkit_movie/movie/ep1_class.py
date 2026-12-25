@@ -59,7 +59,7 @@ def install():
     global _done
     if _done: return
     _done = True; ga.pose = pose
-    life.MIRROR_POSES |= {"sit_raise_hi", "sit_search", "sit_point_board"}
+    # (no mirroring of the new poses: mirrored values twisted the wrists of left-handers)
     life.ACTIVE.update({"sit_raise_hi": 0.45, "sit_double": 0.6})
     life.FACE.update({"sit_stretch": ("happy", 0.0), "sit_knuckles": ("angry", 0.45), "sit_search": ("sad", 0.35), "sit_raise_hi": ("happy", 0.9),
                       "sit_lid": ("happy", 0.25), "sit_double": ("happy", 1.0), "sit_point_board": ("surprised", 0.5), "sit_arms_folded": ("angry", 0.3),
@@ -151,7 +151,6 @@ def pose2(name, t, ph=0.0, ty=1.0):
         sL = max(0.0, s(t * 15.0)) ** 4; sR = max(0.0, s(t * 15.0 * 1.13 + 2.2)) ** 4; k = ty
         p["ForeArm_L"] = (p["ForeArm_L"][0], p["ForeArm_L"][1] + 0.26 * (sL - 0.35) * k, 0); p["ForeArm_R"] = (p["ForeArm_R"][0], p["ForeArm_R"][1] - 0.26 * (sR - 0.35) * k, 0)
         p["UpperArm_L"] = (p["UpperArm_L"][0] + 0.06 * sL * k, 0, p["UpperArm_L"][2]); p["UpperArm_R"] = (p["UpperArm_R"][0] + 0.06 * sR * k, 0, p["UpperArm_R"][2])
-        if "Hand_L" in p: p["Hand_L"] = (-0.25 * sL * k, 0, 0); p["Hand_R"] = (-0.25 * sR * k, 0, 0)
         p["Head"] = (p["Head"][0] + 0.025 * (sL + sR) * k, 0, 0); return p
     if name == "point":                          # elbow broken, shoulder and chest turn into it
         p = _base_pose("stand", t); p["UpperArm_R"] = (0.25, 1.22, 0.18); p["ForeArm_R"] = (0, 0.38, 0); p["Chest"] = (0, 0.16, 0); p["Spine"] = (0, 0.05, 0); p["Head"] = (0.04, 0.08, 0)
@@ -165,8 +164,17 @@ def pose2(name, t, ph=0.0, ty=1.0):
             if b in _LEGS or b == "lift" or not isinstance(v, tuple) or b not in r: continue
             p[b] = tuple(r[b][i] + (v[i] - r[b][i]) * AMP for i in range(3))
     return p
+SHIN = -1.2; FOOT = 0.25; SEAT_LIFT = 0.30    # kids sat with their hips far below the chair seat (feet 15-18 cm under the floor): raise the seated hips onto the seat, shins a little forward
+_pose2a = pose2
+def pose3(name, t, ph=0.0, ty=1.0):
+    p = _pose2a(name, t, ph, ty)
+    if name == "type" or name.startswith("sit"):
+        for sd in "LR":
+            sh = p["Shin_" + sd]; fo = p["Foot_" + sd]; p["Shin_" + sd] = (SHIN, sh[1], sh[2]); p["Foot_" + sd] = (fo[0] + FOOT, fo[1], fo[2])
+        p["lift"] = p["lift"] + SEAT_LIFT
+    return p
 def install2():
-    install(); ga.pose = pose2
+    install(); ga.pose = pose3
 
 def expo(S, f0, f1, v):
     """scene exposure keyed only inside one shot (constant keys; 0 outside)"""

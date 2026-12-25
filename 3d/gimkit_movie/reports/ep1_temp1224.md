@@ -96,3 +96,26 @@ Not critic-scored (the critic budget was spent). Checked on my own v9 stills (`v
   height doesn't match his leg length; it needs a per-character seat lift or a chair height change in the set.
 - Note for check builds: the lab dust **Sheet** is only removed by keys in lab_reveal, so a partial `--only` build without
   lab_reveal shows a big white blob over the portal. That isn't a film fault, but it looks like one in partial checks.
+
+## Pass 3 (the client's note: "feet go through floor, hand anims are twisted, all anims are unrealistic"), 10:06-10:40 PM
+No time was left for a workflow or a critic pass (each rebuild is 5-6 min). All checks below are my own. The code is in ep1_class.py only.
+- **Feet / chairs: FIXED in the class shots.** Measured with `movie/ep1_floorcheck.py`, adapted from trailer/floorcheck.py:
+  lowest mesh vertex per human, class_start + class_play, every 3 s.
+  - Before: **every seated kid's feet were 15-18 cm under the floor** (worst Student6 -0.185 m, Jack -0.168 m). The cause
+    (`seat_before_v6.jpg`): the seated hips sat far *below* the chair seat, so the kids were sitting on the floor through
+    their chairs.
+  - Fix: seated hips raised (`SEAT_LIFT` +0.30 on the rig lift) and shins slightly forward, in every sit*/type pose.
+  - After (v11): all 12 kids sit on the seat with their feet hanging 7-10 cm clear of the floor (Jack +0.081 m, `seat_after_v11.jpg`).
+    That's natural for these proportions; if the director wants the feet planted, a smaller lift (+0.21) would put the soles at
+    about 0, but it is untested.
+  - **Still open:** Ms Ortiz dips 6 cm under the floor at class_start 12 s, during her walk back to the board. That's the shared walk
+    cycle and foot plant, not fixed. Other episode 1 shots were not measured.
+- **Hands / wrists: partly done.** I removed the two things I had added that could twist a wrist or mirror one: the wrist flick on the
+  typing strikes, and left/right mirroring of the new ep1 poses. The floating forearm (shared sit_back) was already replaced in pass 2.
+  **Not done:** a frame-by-frame close look at every hand. The shared rig keys the forearm "bend" on the bone's y axis and
+  "point" on the upper arm's y axis. If y is the bone's long axis, that is a roll, not a bend: the likely root of the "twisted
+  hand anims". It needs a check of the rig's bone axes in gk_anim / the kit (shared code).
+- **Game mode:** the class plays **Gimkit Classic**: question screen + shop, cash ($) for correct answers, most cash when the
+  timer ends (GAMES.md section 2, "Gimkit Classic (the original, non-2D mode)", confirmed facts; ep1_notes.md). But
+  game_cut1 / game_cut2 in ep1.py still show the old 2D arena with gims running to answer pads and a Quizmaster host. That is
+  **not** Classic; the v3 notes want laptop-screen close-ups of the Classic question card and shop instead. Not rebuilt tonight.
