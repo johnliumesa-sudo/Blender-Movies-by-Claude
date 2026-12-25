@@ -214,6 +214,33 @@ def hall(extra=None, t_map=None):
     for f in range(ST.f0, ST.f1 + 1, 12): keyv(CO["map"], "rotation_euler", f, (0, 0, f * 0.01))
     if extra: extra()
 
+
+# ---- temp-ep5 1224: local acting + lighting layer (episode-5 only; gk_anim untouched)
+def alive(A, secs, seed):
+    """Break frozen holds: every standing gim gets its own weight shifts (roll/pitch leans that ease in and settle) and glances,
+    at its own random times, kept clear of the acting already written (tilts, hops, looks, walks)."""
+    for i, (n, a) in enumerate(sorted(A.items())):
+        if n not in GIM: continue
+        r = random.Random(seed * 97 + i * 13); tl = [x[0] for x in a.tilts if x[0] >= 0]; hp = [h[0] for h in a.hops]
+        t = r.uniform(0.2, 1.4)
+        while t < secs - 0.8:
+            if not a.gait(t)[0] and not a.gait(t + 1.2)[0] and all(abs(t - x) > 1.1 for x in tl) and all(abs(t - x) > 0.7 for x in hp):
+                sd = r.choice((-1, 1)); a.tilt(t, r.uniform(-0.02, 0.05), sd * r.uniform(0.045, 0.085)); a.tilt(t + r.uniform(0.9, 1.5), r.uniform(-0.01, 0.02), sd * r.uniform(0.0, 0.02))
+            t += r.uniform(1.7, 2.9)
+        t = r.uniform(0.8, 2.5)
+        while t < secs - 0.8:
+            d = r.uniform(0.5, 1.1)
+            if not a.gait(t)[0] and not any(l[0] - 0.3 < t + d and t < l[1] + 0.3 for l in a.looks):
+                a.look(t, t + d, r.uniform(-0.55, 0.55), r.uniform(-0.12, 0.15))
+            t += r.uniform(2.2, 4.0)
+def shotlight(setk, loc, tgt, e, col=(1.0, 0.9, 0.8), size=1.5):
+    """An area light for the current shot only (call inside after=): key / rim placed for this shot's cameras."""
+    L = bpy.data.lights.new("ep5_shotlight", "AREA"); L.size = size; L.color = col; o = bpy.data.objects.new("ep5_shotlight", L); S.collection.objects.link(o)
+    o.location = Vector(ORG[setk]) + Vector(loc); o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    o.visible_camera = False; o.visible_glossy = False
+    for f, v in ((1, 0.0), (ST.f0 - 1, 0.0), (ST.f0, e), (ST.f1, e), (ST.f1 + 1, 0.0)):
+        if f >= 1: L.energy = v; L.keyframe_insert("energy", frame=f)
+
 # =================================================================== CHAPTER 9: THE COUNCIL
 # 1. dawn at the fountain (hand-off 4->5 held), the kids decide
 A = {}; crowd(A, FOLK[:12], 5, (-7.4, -2.6, -4.0, -1.0), face=0.35); crowd(A, FOLK[12:24], 6, (2.6, 7.4, -4.0, -1.0), face=pi - 0.35)
@@ -290,13 +317,18 @@ A["Coinz"].face(8.0, E + 0.3).face(11.0, E + 0.1).face(15.4, E + 0.45)
 A["JackGim"].pose(14.9, "scared").pose(16.3, "stand"); A["EmmaGim"].tilt(15.0, 0.0, 0.12).tilt(16.6, 0.0, 0.0).hop(16.8, 0.06, 0.3); A["WilliamGim"].tilt(14.6, 0.15).tilt(17.0, 0.05)
 A["WilliamGim"].look(12.0, 14.2, 0.3, -0.35).pose(14.4, "sad"); A["EmmaGim"].look(14.8, 18, -0.5, -0.2); A["JackGim"].look(15.2, 18, -0.6, -0.1)
 def _two(t0, t1, a_, b_, lens=30): return dict(keys=[(t0, a_[0], a_[1], lens), (t1, b_[0], b_[1], lens)])
+def a_co():
+    hall(); glowk(CO["table_glow"], 0, 0.6)                    # the table no longer burns out the foreground
+    shotlight("COUNCIL", (-1.4, 0.4, 3.0), (-1.4, 1.6, 0.5), 450, (1.0, 0.82, 0.6))       # warm rim from behind the group (cameras look south from the north side)
+    shotlight("COUNCIL", (-2.8, 4.6, 2.2), (-1.4, 1.4, 0.6), 160, (0.75, 0.82, 1.0), 2.5)  # soft cool key from the camera side
+alive(A, 18, 11)
 cover("coinz_offer", 18, "COUNCIL", "indoor", A, [(1.0, "COINZ", "Lend? Ha. You will need boots, shields, maps."), (5.4, "COINZ", "Best gear in Gimtopia. Coinz Upgrades. Cash only."), (10.2, "JACK", "Cash?"),
       (11.6, "COINZ", "Energy, kid. How much you got?"), (14.6, "WILLIAM", "Zero. We have zero.")], wnames=KG + ["Coinz"],
-      plan=[(0, "K", _two(0, 5.1, ((-3.6, 4.4, 1.4), (-2.2, 1.3, 0.45)), ((-3.3, 4.2, 1.35), (-1.3, 1.4, 0.45)), 26)),
+      plan=[(0, "K", _two(0, 5.1, ((-2.3, 5.6, 1.45), (-1.6, 1.4, 0.45)), ((-2.0, 5.45, 1.4), (-1.3, 1.4, 0.45)), 24)),
             (5.1, "K", _two(5.13, 9.9, ((-1.0, 3.3, 1.1), (-3.0, 1.4, 0.5)), ((-1.45, 2.8, 1.0), (-3.0, 1.4, 0.5)), 30)),
             (9.9, "K", _two(9.93, 11.4, ((-1.6, 2.9, 1.05), (0.1, 1.6, 0.45)), ((-1.5, 2.85, 1.05), (0.1, 1.6, 0.45)), 28)),
             (11.4, "K", _two(11.43, 14.3, ((-1.5, 2.75, 0.95), (-3.0, 1.4, 0.5)), ((-1.2, 3.1, 1.05), (-3.0, 1.4, 0.5)), 34)),
-            (14.3, "K", _two(14.33, 18, ((-2.9, 3.7, 1.2), (0.0, 1.6, 0.45)), ((-3.1, 3.4, 1.15), (-0.2, 1.6, 0.45)), 26))], after=hall)
+            (14.3, "K", _two(14.33, 18, ((-2.9, 3.7, 1.2), (0.0, 1.6, 0.45)), ((-3.1, 3.4, 1.15), (-0.2, 1.6, 0.45)), 26))], after=a_co)
 # 12. outside the hall
 A = stand({"JackGim": (26.4, 1.9, So), "WilliamGim": (27.7, 1.9, So), "EmmaGim": (25.1, 1.9, So)})
 A["Sprocket"] = Act(20, 0.0, E).go(0, 4, 26.0, -0.3, "run").face(4.2, N)
@@ -324,6 +356,13 @@ def a():
     for nm, o in SH["items"].items():
         z0 = o.location.z; ph_ = hash(nm) % 7
         for f in range(ST.f0, ST.f1 + 1, 12): keyv(o, "location", f, (o.location.x, o.location.y, z0 + 0.06 * math.sin(f * 0.06 + ph_))); keyv(o, "rotation_euler", f, (o.rotation_euler.x, o.rotation_euler.y, f * 0.02))
+def shop_lights():
+    shotlight("SHOP", (0.0, 1.2, 3.0), (0.0, 4.4, 0.5), 500, (1.0, 0.85, 0.65), 2.0)      # warm rim on the kids from the door side (counter-side lenses)
+    shotlight("SHOP", (0.3, 8.8, 2.8), (0.3, 7.4, 1.0), 220, (0.7, 0.85, 1.0), 1.0)       # cool rim behind Coinz
+    shotlight("SHOP", (-2.4, 5.6, 2.4), (0.0, 4.0, 0.6), 180, (1.0, 0.95, 0.9), 2.5)      # key from the counter side
+_a_shop = a
+def a(): _a_shop(); shop_lights()
+alive(A, 22, 14)
 cover("shop", 22, "SHOP", "indoor", A, [(1.0, "COINZ", "Welcome, welcome. Touch nothing you cannot afford."), (6.4, "JACK", "Speed boots. One hundred twenty."), (9.6, "WILLIAM", "Shield, two hundred. Map, sixty."),
       (13.0, "EMMA", "Mega Bolt, nine hundred ninety nine?"), (16.4, "COINZ", "That one is for show. Like my smile.")], wide=-pi / 2 + 0.2, wh=1.6, wlens=24, kcam=KS,
       plan=[(0, "K", dict(keys=[(0, (-1.8, 6.4, 2.4), (0.0, 1.2, 0.35), 28), (6.2, (-1.4, 6.35, 2.0), (0.0, 3.4, 0.45), 30)])), (6.2, "JackGim", {}), (9.4, "WilliamGim", {}), (12.8, "EmmaGim", {}),
@@ -385,6 +424,9 @@ def a():
         for f, v in ((1, (1, 1, 1)), (ST.fr(t0), (1, 1, 1)), (ST.fr(t0 + 0.4), (1.5, 1.5, 1.5)), (ST.fr(t0 + 1.35), (1.5, 1.5, 1.5)), (ST.fr(t0 + 1.5), (2.1, 2.1, 2.1)), (ST.fr(t0 + 1.65), (0, 0, 0))): keyv(o, "scale", f, v)
         for f in (ST.f1 + 1,): keyv(o, "scale", f, (1, 1, 1)); keyv(o, "location", f, p0)          # back on its pedestal for later shots
     counter("SHOP", (0, 6.0, 2.2), [(0, 385), (3, 5)], 0.4)
+_a_buy = a
+def a(): _a_buy(); shop_lights()
+alive(A, 26, 20)
 cover("buy", 26, "SHOP", "indoor", A, [(0.6, "WILLIAM", "Three hundred eighty. Counted twice."), (3.4, "COINZ", "Pleasure doing business."), (6.2, "COINZ", "Speed boots. Shield. Map."),
       (15.6, "EMMA", "Where do they go? We do not have pockets."), (18.6, "COINZ", "Inventory, kid. It is a server. Everything is in your inventory."), (23.0, "JACK", "Cool. Cool cool cool.")], wide=-pi / 2 + 0.5, wh=1.4, wlens=28, kcam=KS,
       plan=[(0, "K", dict(keys=[(0, (0.6, 6.5, 1.4), (-0.9, 4.85, 0.45), 30), (3.2, (0.4, 6.5, 1.35), (-1.1, 4.8, 0.45), 32)])), (3.2, "K", dict(keys=[(3.23, (-1.6, 5.35, 1.5), (0.3, 7.4, 1.15), 34), (6.0, (-1.35, 5.45, 1.45), (0.3, 7.4, 1.15), 38)])),
@@ -425,10 +467,10 @@ A["Mama"] = Act(-6, 2.4, So); A["Pops"] = Act(-5, 2.4, So); A["Dot"] = Act(-5.6,
 scene("leave_town", 22, "TOWN", "dawn", A, [(1.0, "DOT", "Bye Jack! Bye William! Bye Emma!"), (5.4, "MAMA", "Come home grey and I will scrub you myself."), (10.6, "SPROCKET", "Gate is this way. Backstage. Keep up."),
       (15.6, "WILLIAM", "Inventory check. Boots. Shield. Map. Five energy."), (19.6, "EMMA", "And each other.")], view=-pi / 2 - 0.4, dist=10, after=lambda: (town_base(), fog_show()))
 # 26. the gate (hand-off 5->6)
-A = {"Sprocket": Act(1.8, -1.2, N).go(0, 5, 2.7, 7.6, "walk").face(5.2, So)}                      # temp-ep5 1224: start past the low crates (kids walked through them)
-A.update({"JackGim": Act(0, -1.9, N), "WilliamGim": Act(1.1, -2.2, N), "EmmaGim": Act(-1.2, -2.05, N)}); group_go(A, KG, 0.6, 7.0, 0, 6.6, "walk", 1.2)
+A = {"Sprocket": Act(1.8, -1.2, N).go(0, 5, 2.5, 7.75, "walk").face(5.2, So - 0.2)}                      # temp-ep5 1224: start past the low crates (kids walked through them)
+A.update({"JackGim": Act(0, -1.9, N), "WilliamGim": Act(1.1, -2.2, N), "EmmaGim": Act(-1.2, -2.05, N)}); group_go(A, KG, 0.6, 7.0, 0, 6.6, "walk", 1.4)      # temp-ep5 1224: wider spacing, no kid-to-kid touch
 for n in KG: A[n].face(7.2, N)
-A["EmmaGim"].go(15, 18, -1.2, 7.4, "walk"); A["JackGim"].go(15.2, 18.2, 0, 7.4, "walk"); A["WilliamGim"].go(15.4, 18.4, 1.2, 7.4, "walk")
+A["EmmaGim"].go(15, 18, -1.65, 7.2, "walk"); A["JackGim"].go(15.3, 18.1, -0.25, 7.5, "walk"); A["WilliamGim"].go(15.5, 18.6, 1.15, 7.3, "walk")
 for n, t_, y_ in (("EmmaGim", 20.5, So + 0.3), ("JackGim", 21.0, So), ("WilliamGim", 21.6, So - 0.35)): A[n].face(t_, y_)     # temp-ep5 1224: turn one after another, not as a block
 A["WilliamGim"].pose(9.2, "scared").pose(10.6, "stand").hop(22.4, 0.05, 0.3); A["JackGim"].hop(12.2, 0.14, 0.35).tilt(12.8, 0.12).tilt(14.0, 0.0); A["EmmaGim"].tilt(11.6, 0.0, 0.1).tilt(13.0, 0.0, 0.0).hop(20.9, 0.06, 0.3)
 A["Sprocket"].tilt(1.0, 0.0).hop(12.6, 0.08, 0.3).tilt(13.0, 0.1).tilt(14.2, 0.0)
@@ -437,8 +479,12 @@ def a():
         x0 = d.location.x; keyv(d, "location", 1, tuple(d.location))
         for t, dx in ((9.0, 0), (12.0, (-1.45 if i == 0 else 1.45))): keyv(d, "location", ST.fr(t), (x0 + dx, d.location.y, d.location.z))
     glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 9, 3); glowk(GT["door_glow"], 12, 2.2); hold(GT["broom"], "location", (-7.4, 9.35, 0.0)); hold(GT["broom"], "rotation_euler", (0.25, 0, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
+_a_gate = a
+def a():
+    _a_gate(); shotlight("GATE", (-2.6, 3.6, 2.6), (0.2, 7.4, 0.5), 260, (0.85, 0.9, 1.0), 2.5)   # cool key from the camera side against the warm door
+alive(A, 24, 26)
 cover("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
       (17.2, "WILLIAM", "Statistically, we will be fine."), (19.8, "EMMA", "Did you calculate that?"), (21.6, "WILLIAM", "No.")],
       plan=[(0, "K", dict(keys=[(0, (-3.8, -6.6, 1.6), (0.2, -1.2, 0.6), 28), (8, (-3.4, 1.8, 1.4), (0.0, 9.0, 1.2), 26)])),   # temp-ep5 1224: crane follow toward the gate (was a 180-degree whip over empty floor)
- (8.0, "K", dict(keys=[(8.03, (4.6, 2.2, 1.3), (0.4, 8.4, 1.0), 24), (14.5, (4.2, 2.7, 1.25), (0.4, 8.6, 1.0), 24)])),
-            (14.5, "K", dict(keys=[(14.53, (0, 2, 1.0), (0, 7.4, 0.5), 35), (24, (0, 2, 1.0), (0, 7.4, 0.5), 35)]))], after=a)
+ (8.0, "K", dict(keys=[(8.03, (-2.3, 4.0, 1.05), (0.8, 9.2, 1.2), 26), (14.5, (-2.0, 4.4, 1.0), (0.8, 9.4, 1.2), 26)])),   # same side of the line as the opening (was a ~90-degree jump)
+            (14.5, "K", dict(keys=[(14.53, (0.3, 1.8, 1.0), (0.3, 7.4, 0.5), 32), (24, (0.3, 2.1, 1.0), (0.3, 7.4, 0.5), 32)]))], after=a)   # hand-off: lens 35->32, x +0.3 so all four fit
