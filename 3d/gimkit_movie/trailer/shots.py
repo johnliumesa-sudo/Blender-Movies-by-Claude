@@ -281,7 +281,7 @@ TRAILER = [
     S_("T16_kids_run", 36.0, 37.2, "NIGHT", act_kids_run, "t_night", [((26.6, -0.6, 0.35), (32.0, 0.25, 1.0), 24), ((24.9, -0.6, 0.35), (30.0, 0.2, 0.9), 24)], None, 8.0, fog(-4.4, -6.2, ((0, 0),)), "three abreast, flat out"),
     S_("T17_fogged", 37.2, 38.4, "NIGHT", act_fogged, "t_night", [((33.2, -0.75, 0.42), (35.4, 0.08, 0.58), 50), ((33.35, -0.68, 0.42), (35.3, 0.08, 0.58), 55)], (35.0, 0.0, 0.5), 2.8, fog(-1.9, -2.2, ((0, 0),)), "purple eyes come out of the smoke"),
     S_("T18_stand", 38.4, 40.8, "NIGHT", act_stand, "t_night", [((33.2, -1.2, 0.5), (29.3, 0.15, 0.62), 32), ((32.2, -0.95, 0.42), (29.3, 0.12, 0.62), 32)], (29.6, 0.0, 0.5), 4.0, fog(1.5, 0.5, ((0, 0),)), "the three turn and hold their ground, warm town behind"),
-    S_("T19_quiet", 40.8, 43.2, "NIGHT", act_quiet, "t_night", [((-3.5, -0.5, 0.62), (0.85, 5.0, 1.3), 28)], (-0.35, 2.45, 0.4), 5.6, fog(0, 0, ((0, 0),)), "still, silent: Dot alone under the day counter"),
+    S_("T19_quiet", 40.8, 43.2, "NIGHT", act_quiet, "t_night", [((-3.5, -0.5, 0.62), (0.85, 5.0, 1.45), 28)], (-0.35, 2.45, 0.4), 5.6, fog(0, 0, ((0, 0),)), "still, silent: Dot alone under the day counter"),
 ]
 STILLS = {
     "Still_ClockOut": dict(set=clock_out, act=act_clock_out, look="t_dusk", secs=4, cam=[(0, (-5.4, -3.0, 0.8), (1.6, 3.0, 1.75), 24)], focus=(0.3, 5.0, 2.2), f=8.0, frame=48),

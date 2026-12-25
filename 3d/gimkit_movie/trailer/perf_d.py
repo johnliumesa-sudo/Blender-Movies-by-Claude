@@ -38,7 +38,8 @@ def act_T14_dot_sees(T):
         b = smooth(t, 0.82, 1.08)                                # one foot eases back half a step (weight off it first)
         D["feet"][1].update(fwd=-0.035 * b, lift=0.03 * bell(t, 0.82, 1.08), pitch=-0.12 * bell(t, 0.82, 1.08))
         D["acc_p"] += -0.18 * up + 0.08 * spring(t, 0.78, 1, 9, 5)  # the cap lags the lean
-    return {"Dot": Act(35.0, -0.1, So - 0.62, "stand").calm(0.1, blinks=False).do(dot)}
+        D["sq"] += 0.03 * bell(t, 0.85, 1.25)                     # and the held breath lets go
+    return {"Dot": Act(35.0, -0.1, So - 0.62, "stand").calm(0.1, blinks=False).blink(0.92).do(dot)}
 
 
 # ---------------------------------------------------------------- T15_dot_runs: Dot runs at the lens, the fog surging behind
@@ -53,7 +54,7 @@ def act_T15_dot_runs(T):
         D["eye_w"] = {"wide": 0.7}
         D["root"]["roll"] += 0.035 * math.sin(t * 9.0) * smooth(t, 0.4, 0.7)   # a scramble, not a march
     return {"Dot": Act(33.6, 0.1, W - 0.15, "scared").calm(0.0)
-            .go(0.2, T + 0.25, 29.35, -0.5, "run", warp=accel(2.0)).do(dot)}
+            .go(0.2, T + 0.25, 29.7, -0.5, "run", warp=accel(2.0)).do(dot)}
 
 
 # ---------------------------------------------------------------- T16_kids_run: three abreast, flat out, each with their own gait
@@ -109,9 +110,9 @@ def act_T18_stand(T):
             if glance: g = env(t, glance[0], glance[1], 0.1, 0.15); D["eye_x"] += glance[2] * g      # a look to a friend for courage
         return h
     # run in away from the lens, brake, hop-turn to face the fog; each kid lands and turns on their own beat
-    J = Act(29.95, 0.05, W).calm(0.25).go(0, 0.40, 29.0, -0.05, "run", warp=decel(2.2)).hop(0.58, 0.07, 0.24).face(0.56, -0.2).look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.40, "angry", 0.0))
-    E_ = Act(29.85, -0.82, W + 0.08).calm(0.25).go(0, 0.55, 28.8, -1.15, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05, (1.95, 2.5, -0.7)))
-    Wl = Act(30.0, 1.35, W - 0.1).calm(0.3).go(0, 0.72, 28.7, 1.6, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05, (1.75, 2.15, 0.9)))
+    J = Act(29.95, 0.05, W).calm(0.25).go(0, 0.40, 29.0, 0.07, "run", warp=decel(2.2)).hop(0.58, 0.07, 0.24).face(0.56, -0.2).look(1.0, T + 1, 0.0, 0.08).do(kid(0.10, 0.40, "angry", 0.0))
+    E_ = Act(29.85, -0.82, W + 0.08).calm(0.25).go(0, 0.55, 28.8, -0.98, "run", warp=decel(2.0)).hop(0.74, 0.08, 0.24).face(0.72, 0.0).look(1.2, T + 1, 0.1, 0.05).do(kid(0.12, 0.55, "angry", 0.05, (1.95, 2.5, -0.7)))
+    Wl = Act(30.0, 1.35, W - 0.1).calm(0.3).go(0, 0.72, 28.7, 1.68, "run", warp=decel(1.8)).hop(0.96, 0.06, 0.26).face(0.94, -0.45).look(1.5, T + 1, -0.1, 0.1).do(kid(0.05, 0.72, "wide", -0.05, (1.75, 2.15, 0.9)))
     return {"JackGim": J, "EmmaGim": E_, "WilliamGim": Wl}
 
 
@@ -192,15 +193,22 @@ def fx_T14_dot_sees(c, T):
     _area(c, "LampLast", (37.6, -0.6, 2.4), (35.0, -0.1, 0.5), 0, (1.0, 0.62, 0.3), 0.3, T, [(0, 40), (0.12, 40), (0.16, 4), (0.22, 30), (0.3, 0)])   # the lamp's last gasp on her face
 def fx_T15_dot_runs(c, T):
     _blur(c); _fog_lights(c, T)
+    _area(c, "FogRimRun", (34.5, 1.2, 1.2), (30.5, -0.4, 0.4), 160, (0.55, 0.32, 1.0), 2.0, T)        # cool fog rim on her back edge
 def fx_T16_kids_run(c, T):
     _blur(c); _fog_lights(c, T)
-    _area(c, "TownRim", (25.0, 0.2, 1.6), (29.5, 0.2, 0.4), 120, (1.0, 0.6, 0.3), 3.0, T)             # warm town light separates them from the fog
+    _area(c, "TownRim", (25.0, 0.2, 1.6), (29.5, 0.2, 0.4), 120, (1.0, 0.6, 0.3), 3.0, T)             # warm town light on their fronts
+    _area(c, "FogRimKids", (33.0, 0.2, 1.3), (29.0, 0.2, 0.4), 220, (0.55, 0.32, 1.0), 3.0, T)          # cool fog rim separates them from the fog
 def fx_T17_fogged(c, T):
     _blur(c); _fog_lights(c, T)
     o0, o1 = EYE_OPEN; _eye_lights(c, T, "Fogged1", 0.0, (0.62, 0.3, 1.0), [(0, 0.15), (o0, 0.15), (o1, 4.0), (T, 4.5)])
     _area(c, "FogTopRim", (36.4, 0.6, 1.4), (35.3, 0.1, 0.5), 60, (0.55, 0.45, 1.0), 0.8, T)
+    for n in ("WarmKey", "WarmFill"):                                     # in the smoke the eyes are the light: the warm town key drops away
+        L = next(o for o in c.new if o.name.split(".")[0] == n).data; e = L.energy
+        for f, v in ((c.f0 - 1, e), (c.f0, e * 0.15), (c.f0 + int(round(T * FPS)), e * 0.15), (c.f0 + int(round(T * FPS)) + 1, e)): L.energy = v; L.keyframe_insert("energy", frame=f)
+        L.energy = e
 def fx_T18_stand(c, T):
     _blur(c); _fog_lights(c, T)
+    _area(c, "FogFace", (32.6, 0.6, 1.0), (29.0, 0.2, 0.4), 140, (0.55, 0.34, 1.0), 3.0, T)            # they face the fog: its cool glow on their fronts
 def fx_T19_quiet(c, T):
     _blur(c)
     _area(c, "SignKey", (0.0, 4.4, 2.2), (-0.35, 2.45, 0.35), 45, (1.0, 0.78, 0.5), 1.2, T)            # warm spill from the lit sign
