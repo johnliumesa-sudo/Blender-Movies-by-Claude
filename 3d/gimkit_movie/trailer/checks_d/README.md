@@ -26,6 +26,12 @@ Pass 1: T13 5, T14 6, T15 4, T16 6, T17 6, T18 6, T19 3.
 Re-check: T13 4, T14 4, T15 3, T16 5, T17 4, T18 5, T19 4.
 Final pass after the second round: T13 5, T14 6, T15 4, T16 4, T17 5, T18 5, T19 4.
 
+## Round 5: T16 redo
+- Run: the sprint cycle from perf_b (planted stance, squash on contact, push-off, both feet off the ground in flight) with a forward lean, a different duty and phase per kid (Emma floats longest, William is heavy and looks back once), and a staggered start (Emma accelerates in).
+- Camera (T16 only, same frames): raised from 0.35 to 0.55 m, tilted down, and 24 to 30 mm, so the feet clear the ground band and the kids are bigger.
+- Low fog only at the near lower corners, wide of every running line.
+- Checked on a 6-frame EEVEE strip (T16_kids_run.jpg: every 4th frame, the last 2 frames not rendered in time). No critic run this round.
+
 ## Floor check (trailer/floorcheck.py, T13-T19)
 - Before: 118 of 170 samples under the floor. After: 94 of 130, all on town ground ("Cube" up to -0.038 m in T15/T16/T18, "TownIsland" -0.08 m in T19); that is the central gk_sets2 ground fix, so gims are not raised here.
 - Planters, kerbs and steps: 0 faults (the T18 planter "Cyl" has 2 samples, both 1 cm above).

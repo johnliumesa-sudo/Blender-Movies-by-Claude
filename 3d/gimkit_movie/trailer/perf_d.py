@@ -59,16 +59,21 @@ def act_T15_dot_runs(T):
 
 # ---------------------------------------------------------------- T16_kids_run: three abreast, flat out, each with their own gait
 def act_T16_kids_run(T):
+    from perf_b import sprint                                    # the shared sprint cycle: planted stance, push-off, real flight
+    def both(*fs):
+        def h(D, t, k):
+            for f_ in fs: f_(D, t, k)
+        return h
     def jack(D, t, k):                                           # the leader: low, driving, steady
-        D["fwd"] += 0.22; D["sq"] += 0.03 + 0.05 * math.sin(k["ph"] * 4 * pi); D["eye_w"] = {"wide": 0.3}
-    def emma(D, t, k):                                           # the athlete: light, high bounce, long floating steps
-        D["dz"] += 0.05 * abs(math.sin(k["ph"] * 2 * pi)); D["fwd"] += 0.18; D["sq"] -= 0.06 * abs(math.sin(k["ph"] * 2 * pi)); D["acc_r"] *= 1.5; D["eye_w"] = {"angry": 0.35}
-    def will(D, t, k):                                           # the straggler: upright, wobbling, looks back once
-        D["fwd"] += 0.12; D["sq"] += 0.06 * abs(math.cos(k["ph"] * 2 * pi)); D["side"] += 0.06 * math.sin(t * 13.0 + 0.7)
-        g = env(t, 0.45, 0.95, 0.12, 0.2); D["twist"] -= 0.35 * g; D["eye_x"] -= 1.0 * g; D["eye_w"] = {"wide": 0.8}
-    return {"JackGim": Act(31.3, 0.25, W).calm(0).go(0, T + 0.2, 27.3, 0.12, "run").do(jack),
-            "EmmaGim": Act(32.6, 1.75, W - 0.05).calm(0).go(0, T + 0.2, 28.4, 1.6, "run").do(emma),
-            "WilliamGim": Act(32.6, -1.2, W + 0.04).calm(0).go(0, T + 0.2, 28.9, -1.45, "run").do(will)}
+        D["fwd"] += 0.06; D["eye_w"] = {"wide": 0.3}
+    def emma(D, t, k):                                           # the athlete: long floating strides, arms of the run wide
+        D["acc_r"] *= 1.5; D["eye_w"] = {"angry": 0.35}
+    def will(D, t, k):                                           # the straggler: heavier, wobbling, one look back over the shoulder
+        D["side"] += 0.05 * math.sin(t * 13.0 + 0.7)
+        g = env(t, 0.40, 0.85, 0.12, 0.2); D["twist"] -= 0.35 * g; D["eye_x"] -= 1.0 * g; D["fwd"] -= 0.12 * g; D["eye_w"] = {"wide": 0.8}
+    return {"JackGim": Act(31.5, 0.25, W).calm(0).go(0, T + 0.2, 27.2, 0.12, "run").do(both(sprint(0.34, 0.42, 0.085, 0.0), jack)),
+            "EmmaGim": Act(32.9, 1.75, W - 0.05).calm(0).go(0.0, T + 0.2, 28.2, 1.6, "run", warp=accel(1.4)).do(both(sprint(0.30, 0.36, 0.11, 0.37), emma)),
+            "WilliamGim": Act(32.5, -1.2, W + 0.04).calm(0).go(0, T + 0.2, 29.0, -1.45, "run").do(both(sprint(0.40, 0.46, 0.055, 0.71), will))}
 
 
 # ---------------------------------------------------------------- T17_fogged: purple eyes open inside the smoke
@@ -285,6 +290,7 @@ def fx_T16_kids_run(c, T):
     _blur(c); _fog_lights(c, T)
     _area(c, "TownRim", (25.0, 0.2, 1.6), (29.5, 0.2, 0.4), 120, (1.0, 0.6, 0.3), 3.0, T)             # warm town light on their fronts
     for n_ in ("JackGim", "EmmaGim", "WilliamGim"): _shadow(c, T, n_, 0.36)
+    _fog_fingers(c, T, 25.7, 26.9, (-1.75, 0.55), 6, 21)                                  # low fog at the near corners only, wide of every running line
     _area(c, "FogRimKids", (33.0, 0.2, 1.3), (29.0, 0.2, 0.4), 220, (0.55, 0.32, 1.0), 3.0, T)          # cool fog rim separates them from the fog
 def fx_T17_fogged(c, T):
     _blur(c); _fog_lights(c, T)
