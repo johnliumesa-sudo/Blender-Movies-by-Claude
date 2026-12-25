@@ -68,3 +68,31 @@ Build only these shots: `python movie/ep1.py out.blend --only class_start,class_
 - `gk_life.crowd` needs bigger pose amplitudes (arms above the head, twists, lean-backs) to read in a medium or wide.
 - 2.39:1 needs a project-wide decision: resolution 1920x804, and credit text positions must move.
 - `LOOKS["indoor"]` is too bright for the cream walls. Bring exposure down about 0.7 stop for every classroom shot.
+
+## Pass 2 (Nightshade's brief, 9:25-10:40 PM): commit after 281f3dc. All changes are in ep1.py / ep1_class.py, with no shared-file edits.
+Not critic-scored (the critic budget was spent). Checked on my own v9 stills (`v9_*.jpg`).
+- **Done: 1920x804**, with the camera sensor fit horizontal. Credits are now centred a little low (the `credit()` y default), so the title,
+  the "presents" card and the fan-film line all sit inside the 2.39 frame (checked on crane_school).
+- **Done: board text** is now "THURSDAY - REVIEW GAME / Join code / Winner picks the snack!", shorter so it isn't cut off.
+- **Done: class shots** run 0.7 stop darker (scene exposure keyed only inside class_start / class_play). The back wall no longer
+  blows out.
+- **Done in the runtime wrapper (`ec.install2`)**:
+  - seated reactions are pushed 30 % further from the rest pose;
+  - the `type` pose has alternating, uneven key strikes (forearm drop, wrist flick, small head nod);
+  - `point` breaks the elbow and turns the chest into it;
+  - `sit_back` is replaced by a lean back with hands in the lap.
+  The shared sit_back bent the forearms straight up, which was the **floating open hand** on Tyler and Jack. It is gone in v9.
+- **Done: portal swirl.** The flat white glow disc is now a spinning blue to cyan spiral with a white core (`ec.portal_swirl`:
+  object-space polar twist plus noise into a colour ramp, phase keyed per shot). The portal light is tinted cyan. It is checked in glitch.
+- **Done: tunnel.** The fill light is down from 2500 to 600, the transformation flash peak from 400k to 60k, and exposure is -0.8 inside the tunnel shot.
+- **Partly done: Jack at the button.** He now has a head look at the button, an anticipation lean back, a reach, a recoil startle and a settle.
+  But his hand lands on the console screen next to the button, not on the button itself. The reach needs aiming (IK or a hand
+  target); the shared "reach" pose is a fixed arm.
+- **Not found: stray thin lines.** A close witness render of Jack standing (lab) and seated (class) shows no stray strands. The
+  only thin bright lines near Jack are the white shoe laces (gk_assets, radius 6 mm, pure white) and the jeans seam stitching.
+  Candidates are those laces in wides, the lab floor cables (gk_dress, "floor cables hugging the walls") and the
+  edge-split seams on cylinders. Not fixed. It needs the exact shot and time where the director saw it.
+- **New fault found: seated Jack's lower legs sink through the classroom floor** (witness render under his chair). The seat
+  height doesn't match his leg length; it needs a per-character seat lift or a chair height change in the set.
+- Note for check builds: the lab dust **Sheet** is only removed by keys in lab_reveal, so a partial `--only` build without
+  lab_reveal shows a big white blob over the portal. That isn't a film fault, but it looks like one in partial checks.
