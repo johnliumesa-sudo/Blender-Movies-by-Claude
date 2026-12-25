@@ -213,3 +213,13 @@ Old chats map as: runs A -> Animation, B -> Sets+Camera, C -> Sound; w1-w3 -> As
 ## Standing rule (the client, 2026-12-22)
 Ask the Director chat ALL future questions,
 via send_message, instead of asking the client in chat. The client's own direct instructions still take priority.
+
+## Science scene: rebuild as Gimkit Classic (client approved "yes, rebuild it as gimkit classic", 24 Dec 2026)
+Not started tonight. Brief for the next work session:
+- Use only facts marked confirmed in allnighter/GAMES.md "Gimkit Classic": a question screen plus a shop (not a 2D world); cash for right answers, money lost for wrong ones; most money when the timer ends wins; upgrades bought in the shop. Classic cash is match-only, not GimBucks.
+- Check the four-coloured answer-button layout against a public reference before relying on it. Show nothing listed as unconfirmed. No official logos or copied art; reference images are never published.
+- Match ep1's Classic screens so both look like the same game.
+Scenes using the invented answer-pad arena as if it were a real game:
+- Trailer T12 (gs.arena, "WHICH PLANET HAS RINGS?"). A start is on branch classic-t12 (ep6 temp chat), unmerged.
+- ep1 game_cut1 and game_cut2 (gims running to answer pads, a Quizmaster host). v3 wants laptop-screen close-ups of the Classic question card and shop.
+- ep6 quiz rounds now show a Gimkit-style question screen (temp-ep6), but v3 calls for the Pet Gallery and Humans vs Zombies there; check the story before changing.
