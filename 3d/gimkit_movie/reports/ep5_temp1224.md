@@ -214,3 +214,43 @@ I wrote the six 0-2 checks fresh for this pass, and this critic was much harsher
   - a matching cut into hold 2 instead of the scale jump;
   - lens or framing changes to keep the signage inside the frame.
 - **No re-check:** this was the one pass allowed, so the faults above are unscored and unfixed.
+
+## Round 4 (Nightshade: floor fix, feet-under-floor count, dinner in two facing rows; until 11 PM)
+### Floor fix taken
+- `gk_sets2.py` and `trailer/floorcheck.py` come from `origin/trailer-joined`, exactly as Nightshade named them (commit 038efef). The town ground surfaces now sit under z=0, and a day-of-the-week board stands behind the fountain.
+- `trailer/floorcheck.py` only reads the "Trailer" scene. I ran an episode-5 copy instead: `ep5_temp1224/floorcheck_ep5.py`, which takes the scene of the given .blend and a list of shots, and adds a breakdown by hit object. The shared file is not edited.
+
+### Feet under the floor: my six shots (one sample every 6 frames, visible feet only, more than 1 cm under the ground found by a downward ray)
+| shot | samples | before (floor fix only) | after r4 fixes | what was left / what it was |
+|---|---|---|---|---|
+| coinz_offer | 356 | 30 (worst -0.020) | **1** | shallow: idle-lean roll |
+| shop | 806 | 211 (worst -0.203) | **0** | Coinz's feet were 0.19 m inside his step box |
+| buy | 180 | 27 (worst -1.50) | **10** | 7 are false hits (the ray hits a flying item above a kid); 3 shallow |
+| drill | 690 | 65 (worst -1.27) | **9** | deep hits: kids clip a curb stone and the fountain rim, plus 2 hits on Cube.927. **Still open** |
+| dinner | 746 | 182 (worst -0.555) | **11** | shallow: Mama's and Emma's acting tilts dip a foot about 1 cm |
+| gate_out | 768 | 59 (worst -0.019) | **9** | shallow: Emma's lean and hop |
+| **total** | about 3550 | **574** | **about 40**, of which about 7 are false hits | |
+
+The dinner "after" number comes from a dinner-only build (2860 samples, because it runs to the end of the timeline). The 11 are all inside the dinner shot.
+
+Fixes (all in `ep5_body.py`):
+- **Coinz's step box:** top 0.69 -> 0.5, to match the z=0.5 he stands at.
+- **`alive()` side lean:** roll 0.045-0.085 -> 0.02-0.035 rad. A 0.085 rad roll on a 0.25 m half-stance drops one foot about 2 cm under the floor, which is where most of the shallow hits came from.
+- **Dinner rug:** Jack and William, who sit on the 3 cm rug, are lifted by 3 cm.
+
+### Dinner: two facing rows
+- Family on the north side facing south: Mama (1.25,4.7), Dot (2.4,4.7), Pops (3.55,4.7).
+- Kids on the south side facing north: Emma (1.25,2.1), Jack (2.4,2.1), William (3.55,2.1). Neighbours are 1.15 m apart.
+- Every camera stays east of the table:
+  - the master runs straight down the middle from the east;
+  - the family singles are shot from the south-east, the kid singles from the north-east;
+  - the scene ends with a slow push back on the master.
+- In every setup the family is screen-right looking left and the kids are screen-left looking right. Nobody sits on the axis any more, so nobody changes screen sides.
+- Mama's single moved so Pops is no longer half cut at the right edge; a thin edge of him may remain.
+- Check strip: `ep5_temp1224/dinner_r4_rows.jpg`. No critic pass this round; Nightshade did not ask for one.
+
+### Still open after round 4
+- **drill:** kids clip the curb stones and the fountain rim (the deep hits above).
+- **Floor-check limit:** the check has no exclusion for flying props, which causes the buy false hits.
+- **Acting tilts:** the explicit tilts written into the shots still dip a foot about 1 cm. A proper fix needs a ground-locked tilt pivot in `gk_anim`, which is shared code (note to Nightshade).
+- **Faults from round 3:** frozen holds, the hot gate door, flat lighting.
