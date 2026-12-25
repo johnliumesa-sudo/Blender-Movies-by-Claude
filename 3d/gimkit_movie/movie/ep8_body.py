@@ -402,18 +402,24 @@ A = {"JackGim": Act(X5, 0, E, z=Z5), "Dagon": Act(X5 - 1.3, 0.35, E, "fly", z=Z5
 J = A["JackGim"]; D = A["Dagon"]
 J.fly(0.6, 1.05, X6 - 1.34, 0, Z6 - 0.55).hop(0.6, 0.4, 0.45).pose(1.05, "scared").tilt(1.05, 0.3)      # too short: chest hits the lip, he clings
 J.tilt(1.6, 0.2, 0.18).tilt(2.1, 0.3, -0.16).tilt(2.6, 0.22, 0.14).tilt(2.95, 0.3, -0.05)              # scrabbling, weight swinging
-J.fly(3.15, 3.4, X6 - 1.34, -1.45, Z6 - 0.75).fly(3.4, 3.85, X6 - 1.34, -1.45, Z6 - 2.35).tilt(3.2, -0.3, 0.3)                                         # loses the grip and drops
-J.fly(3.85, 4.15, X6 - 1.34, -1.45, Z6 - 2.45).fly(4.15, 5.3, X6 - 1.34, -1.45, Z6 + 0.4).fly(5.3, 6.1, X6 - 0.1, 0, Z6).tilt(4.3, 0.0).pose(6.2, "stand")   # carried up and set down
+J.fly(3.15, 3.4, X6 - 1.34, -1.45, Z6 - 0.75).fly(3.4, 3.85, X6 - 1.34, -1.45, Z6 - 2.03).tilt(3.2, -0.3, 0.3).hop(3.55, 0.02, 0.3)   # loses the grip and drops; the hop ends on contact = landing squash
+BACK = 0.92                                                     # measured per frame (ep8_check_ride.py): the top of Dagon under him (head and back) is 0.8 above its root in the fly pose
+CARRY = [(3.85, (X6 - 1.24, -1.45, Z6 - 2.95)), (4.15, (X6 - 1.24, -1.45, Z6 - 3.25)),      # catch, then dips under the weight
+         (5.1, (X6 - 1.24, -1.45, Z6 - 0.2)), (5.8, (X6 - 0.25, -0.2, Z6 - 0.15))]          # flaps up, carries him over the ledge (body stays above the planks)
+D.go(1.2, 2.4, X6 - 2.4, 0.4, "fly", z=Z6 + 0.9).fly(2.6, 3.4, X6 - 2.5, -1.45, Z6 - 3.3).fly(3.4, 3.85, *CARRY[0][1])   # dives under him from the left
+for (t0, p0), (t1, p1) in zip(CARRY, CARRY[1:]):
+    D.fly(t0, t1, *p1); J.fly(t0, t1, p1[0] - 0.1, p1[1], p1[2] + BACK)
+J.tilt(3.9, 0.28).tilt(4.2, 0.34, 0.05).tilt(5.0, 0.2, -0.04).tilt(5.7, 0.1)                         # hugs down onto its back, rocks with the wingbeats
+J.fly(5.85, 6.25, X6 - 0.05, 0, Z6).hop(5.85, 0.22, 0.4).tilt(5.9, 0.0).pose(6.3, "stand")            # hops off onto the ledge, lands with a squash
+D.fly(5.85, 6.1, X6 - 0.6, -0.35, Z6 - 0.45).fly(6.1, 6.5, X6 - 1.15, -0.3, Z6 + 0.45).go(6.5, 7.2, X6 - 1.3, -0.15, "fly", z=Z6 + 0.35).face(7.3, E - 0.3)   # pushed down by his jump, then, relieved of the weight, it pops up and away
 J.face(6.9, W_ + 0.55).tilt(6.4, -0.12).tilt(7.2, 0.0)                                                    # settles, breath, turns to the dragon
-D.go(1.2, 2.4, X6 - 2.4, 0.4, "fly", z=Z6 + 0.9).go(2.6, 3.4, X6 - 2.5, -1.45, "fly", z=Z6 - 2.9).go(3.4, 3.9, X6 - 1.34, -1.45, "fly", z=Z6 - 3.55)       # dives under him
-D.go(4.15, 5.3, X6 - 1.34, -1.45, "fly", z=Z6 - 0.7).go(5.3, 6.1, X6 - 2.1, -1.2, "fly", z=Z6 - 0.6).go(6.2, 7.2, X6 - 1.3, -0.15, "fly", z=Z6 + 0.35).face(7.3, E - 0.3)
 D.go(9.6, 10.8, X6 - 1.15, -0.2, "fly", z=Z6 + 0.5).pose(12.0, "happy").go(12.6, 13.8, X6 - 1.2, -0.25, "fly", z=Z6 + 0.3).pose(14.6, "fly").go(15.0, 16.2, X6 - 1.05, -0.2, "fly", z=Z6 + 0.42)
 J.look(8.4, 10.4, 0.1, 0.15).tilt(9.0, 0.08).pose(10.6, "sad").tilt(10.8, 0.16).look(11.0, 12.4, 0.4, -0.3)   # "Even after all that": head drops, shame
 J.tilt(12.6, 0.05).face(12.3, W_ + 0.15).look(12.8, 15.6, 0, 0.1).pose(14.6, "happy").tilt(15.6, -0.06).hop(16.6, 0.18, 0.35)     # lifts, small grateful bounce on "Thanks, buddy"
 D.look(12.5, 15.5, 0, 0.2).hop(16.9, 0.12, 0.3)
 alive(J, 7.3, 10.5, 181, 0.8); alive(D, 7.3, 16.4, 182, 0.8)
 def a():
-    dflap([(0, END())], rate=3.8); dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
+    dflap([(0, 3.85), (6.3, END())], rate=3.8); dflap([(3.85, 6.3)], rate=5.6, amp=0.85, seed=5); dlife(18, END(), 0.35, 0.6); energy_tag(A, "JackGim", [(0, 6), (0.6, 5)], END())
     dfocus([(0, 6.6, 5.2, None), (6.63, 12.4, 3.7, 3.2), (12.43, 16.2, 3.0, 2.8), (16.23, 20, 7, None)])
 dscene("lava_slip", 20, A, [(1.4, "JACK", "Whoa! Whoa!"), (4.0, "JACK", "Dagon!"), (8.6, "JACK", "You came. Even after all that."), (12.6, "JACK", "Pets pick you. Not the other way round."),
        (16.4, "JACK", "Thanks, buddy.")],
