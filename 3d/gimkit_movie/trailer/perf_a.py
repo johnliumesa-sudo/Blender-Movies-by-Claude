@@ -192,7 +192,7 @@ def btn_top(depth=0.0):
 
 def tip_path(t):
     """Where the index fingertip is (set-local) at shot time t: in from below the frame, a hesitant hover, a small lift, the press."""
-    top = btn_top(); hover = top + NRM * 0.06 + Vector((-0.012, -0.02, 0)); start = Vector((5.36, 3.36, 0.80))
+    top = btn_top(); hover = top + NRM * 0.10 + Vector((-0.012, -0.02, 0)); start = Vector((5.36, 3.36, 0.80))
     if t < 0.04: return start
     if t < 0.95:
         u = smooth((t - 0.04) / 0.91); p = start.lerp(hover, u); p.z += 0.05 * math.sin(pi * u); return p
@@ -202,8 +202,8 @@ def tip_path(t):
     if t < 1.58:                                                  # anticipation: a little lift
         u = smooth((t - 1.45) / 0.13); return hover + NRM * 0.018 * u
     if t < 1.68:                                                  # the press: fast
-        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.03) + NRM * 0.008; return a.lerp(b, u)
-    return btn_top(0.03) + NRM * (0.008 + 0.004 * max(0.0, spring(t, 1.68, 1, 18, 7)))   # bottoms out, a small rebound, stays down   # held down, a tiny bounce of the push
+        u = ((t - 1.58) / 0.1) ** 1.6; a = hover + NRM * 0.018; b = btn_top(0.028); return a.lerp(b, u)
+    return btn_top(0.028) + NRM * (0.004 * max(0.0, spring(t, 1.68, 1, 18, 7)))   # bottoms out, a small rebound, stays down   # held down, a tiny bounce of the push
 
 
 def act_T04_press(T):
@@ -297,7 +297,7 @@ def fx_T04_press(c, T):
     top = max((bm @ v.co).dot(nrm) for v in be.data.vertices); cen = sum((bm @ v.co for v in be.data.vertices), Vector()) / len(be.data.vertices)
     pm = btn.parent.matrix_world @ btn.matrix_parent_inverse if btn.parent else Matrix(); L = (pm.to_3x3() @ Vector((0, 0, 1))).length
     skin = [o for o in bpy.data.objects if o.type == "MESH" and o.find_armature() == jack and o.name.endswith(("_Skin", "_Top"))]
-    pressed = None; worst = 0.0
+    pressed = None; worst = 0.0; dmax = 0.0
     for f in range(f0, f1 + 1):
         t = (f - f0) / FPS; d = 0.0
         if t > 1.3:
@@ -311,6 +311,7 @@ def fx_T04_press(c, T):
             d = max(0.0, top - low + 0.0005)
             if d > 0.03: worst = max(worst, d - 0.03); d = 0.03
             if d > 0.004 and pressed is None: pressed = t
+            dmax = max(dmax, d)
         btn.location.z = z0 - d / L; btn.keyframe_insert("location", index=2, frame=f)
         tp = pressed if pressed is not None else 99
         ei.default_value = 0.55 + 0.6 * smooth((t - tp) / 0.2) if t > tp else 0.55; ei.keyframe_insert("default_value", frame=f)
@@ -319,7 +320,7 @@ def fx_T04_press(c, T):
         tp = pressed if pressed is not None else 99
         for f in range(f0, f1 + 1, 2):
             t = (f - f0) / FPS; gl.data.energy = 1.2 + 2.5 * smooth((t - tp) / 0.2); gl.data.keyframe_insert("energy", frame=f)
-    print("T04 cap: press at t=%s, finger past full travel %.1f mm" % (pressed, worst * 1000), flush=True)
+    print("T04 cap: press at t=%s, finger past full travel %.1f mm, max travel %.1f mm" % (pressed, worst * 1000, dmax * 1000), flush=True)
 
 
 # ================================================================== T05_ring_wakes / T06_faces: recoil, then the pull
@@ -418,14 +419,14 @@ def act_T06_faces(T):
     def will_early(P, t, k):                                        # William is never still: he staggers back, an arm half up against the glare,
         u = smooth(t / 0.55); k["root"]["dy"] -= 0.07 * u                # then he turns to the others before the pull takes him
         add(P, "Thigh_R", 0.3 * bell(t, 0.0, 0.5), 0, 0); add(P, "Shin_R", -0.45 * bell(t, 0.0, 0.5), 0, 0)
-        sh = env(t, 0.05, 1.7, 0.25, 0.35, shaped=True); add(P, "UpperArm_L", 0.2 * sh, 0, 0.3 * sh); add(P, "ForeArm_L", 0, -0.35 * sh, 0)
+        sh = env(t, 0.05, 1.7, 0.25, 0.35, shaped=True); add(P, "UpperArm_L", 0.15 * sh, 0, -0.25 * sh); add(P, "ForeArm_L", 0, -0.3 * sh, 0)
         add(P, "Chest", 0, 0.25 * bell(t, 0.5, 1.3), 0); add(P, "Spine", 0.04 * math.sin(t * 5.0) * env(t, 0, 1.8, 0.2, 0.3), 0, 0)
         P["lift"] += 0.03                                             # he stands tallest of the three
     Wl.do(will_early)
     def em_duck(P, t, k):                                           # Emma ducks lowest, knees bent, shoulders up
         d = env(t, -1, T + 1, 0.2, 0.2) * (0.8 + 0.2 * math.sin(t * 3.1))
-        for sd in "LR": add(P, "Thigh_" + sd, 0.32 * d, 0, 0); add(P, "Shin_" + sd, -0.6 * d, 0, 0); add(P, "Foot_" + sd, 0.25 * d, 0, 0)
-        P["lift"] -= 0.075 * d; add(P, "Spine", 0.1 * d, 0, 0); add(P, "Neck", -0.12 * d, 0, 0)
+        for sd in "LR": add(P, "Thigh_" + sd, 0.5 * d, 0, 0); add(P, "Shin_" + sd, -0.95 * d, 0, 0); add(P, "Foot_" + sd, 0.42 * d, 0, 0)
+        P["lift"] -= 0.12 * d; add(P, "Spine", 0.14 * d, 0, 0); add(P, "Neck", -0.12 * d, 0, 0)
     Em.do(em_duck)
     return {"Jack": J, "William": Wl, "Emma": Em}
 

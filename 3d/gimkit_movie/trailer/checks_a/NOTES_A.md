@@ -23,12 +23,26 @@ First pass: T01 6, T02 4, T03 7, T04 4, T05 6, T06 5. Re-check: T01 7, T02 5, T0
 - Final critic (one pass on these strips): T01 7, T02 6, T03 8 (composition 1), T04 5, T05 6, T06 5. None pass.
   The T04 "camera jump" it reported is not real: the button holds the same frame position in every tile, and the camera keys did not change. After the critic I made the hand enter earlier, stopped Emma's shield hand short of her face (T05), and reduced the forward drag (T06), so nobody reaches the console.
 
+## Second round (Nightshade's notes after the final pass)
+- T04: the button cap is now driven from the solved finger skin, not from the planned path. Each frame after 1.3 s, the lowest
+  skin vertex over the cap footprint (3.5 cm radius, along the plate normal) is measured and the cap sits 0.5 mm under it, clamped
+  to 30 mm of travel. Measured gap over the press and hold (frames 329-345): 0.5 mm every frame, 0 mm past full travel. The glow
+  starts when the cap really moves (t = 1.67 s).
+- T06: depth and height broken up: Jack forward and centre (largest), Emma lower on the left (ducked, knees bent), William further
+  back on the right and standing tallest. William moves from the first frame: a stagger back, a half-raised arm, a chest turn to the
+  others, then the pull. Camera longer (46 to 42 mm) and tilted down so the shelves above the heads are mostly out of frame.
+- T05: Jack moved off the ignition's centre line (to the right) and the three moved back a little; the camera tilts down slightly
+  so the feet stay in frame.
+- T02: Emma moved left and back, so Jack has clear space at the keypad. William's check is bigger: he turns from the hips
+  (root yaw 0.45), a half step, a dip and a tense arm.
+- T03: the push starts 7 cm higher, so the desk edge clears the chin early. The wall clock's spot and self-glow are dimmed for
+  this shot only (keys at the shot's edges, constant).
+
 ## Open faults (WIP)
-- T04: the fingertip may still look slightly into the cap at 334-346; the hand enters only at about 298.
-- T03: the desk edge crosses his chin early in the push and the clock is bright (set).
-- T02: the boy at the keypad is still squeezed between the girl and the lockers; William's shoulder check is small.
-- T05: the hoodie boy is centred in front of the ignition; legs are cut at the shins (camera/blocking).
-- T06: the heads sit in one flat row with dead shelf space above; the boy on the right stays stiff until about 440.
+- Not re-scored by the critic after this round (see the critic line below if it was run).
+- T06: the console still fills the bottom third and the kids sit low behind it; William's head tips back hard late in the pull.
+- T05: Jack's shins are still near the bottom edge.
+- T04: the hand enters at about frame 298.
 
 ## Older notes (first pass)
 - T04: from about frame 329 the hand rotates into a palm-like press. Ring and pinky splay during the hover. The aim offset should follow the approach. The arm entry path changes direction at 304-307.
