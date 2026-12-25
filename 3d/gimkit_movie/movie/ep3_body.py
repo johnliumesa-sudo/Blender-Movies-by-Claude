@@ -244,8 +244,8 @@ A["ChefByte"].look(11.0, 12.0, -0.5).hop(12.2, 0.12).pose(19.0, "cheer").pose(21
 cover("system", 22, "DINER", "indoor", A, [(0.6, "WILLIAM", "Jack takes the left booths. Emma, the right."), (3.6, "WILLIAM", "I stand here and call the orders."),
       (6.4, "JACK", "So you stand still and we run."), (8.6, "WILLIAM", "Yes. That is the elegant part."), (12.0, "CHEF", "Huh. Nobody has dropped anything in a minute."),
       (15.4, "EMMA", "One minute is our record."), (18.6, "CHEF", "Kid. You have a head for kitchens.")], wide=-pi / 2 + 0.3, wh=1.5, wlens=26, wnames=["ChefByte"] + KG, ch=0.9,
-      plan=[(0, "W", dict(ang=-pi / 2 + 0.15, h=1.3, lens=26, long=1)), (3.4, "WilliamGim", dict(ang=-pi / 2 + 0.1, d=3.4, lens=45)), (6.2, "W", dict(ang=-pi / 2 + 0.15, h=1.3, lens=26, long=1)),
-            (11.8, "ChefByte", dict(ang=-pi / 2 + 0.35, d=3.3, lens=45, h=0.9)), (15.2, "W", dict(ang=-pi / 2 + 0.15, h=1.3, lens=26)),
+      plan=[(0, "W", dict(ang=-pi / 2 - 0.75, h=1.2, lens=24, long=1)), (3.4, "WilliamGim", dict(ang=-pi / 2 + 0.1, d=3.4, lens=45)), (6.2, "W", dict(ang=-pi / 2 - 0.75, h=1.2, lens=24, long=1)),
+            (11.8, "ChefByte", dict(ang=-pi / 2 + 0.35, d=3.3, lens=45, h=0.9)), (15.2, "W", dict(ang=-pi / 2 - 0.75, h=1.2, lens=24)),
             (18.4, ("ChefByte", "WilliamGim"), dict(ang=-pi / 2 + 0.25, h=1.0, lens=38))])      # ep3 fix 12/24: one side of the counter, three setups
 # 9. pay day
 A = stand({"Coinz": (4.2, 2.2, N), "JackGim": (3.6, 3.2, So), "WilliamGim": (4.4, 3.4, So), "EmmaGim": (5.2, 3.2, So), "ChefByte": (6.6, 2.5, W_ + 0.6)})
@@ -277,9 +277,9 @@ for i, n in enumerate(FOLK[:18]):
 A["Sprocket"] = Act(-6, 0.3, E).go(0, 6, -2.2, 1.9, "run").go(8, 13, -4, 1, "run").go(14, 19, 6, -1.9, "run")
 A["MayorPip"] = Act(0.3, -2.0, So).look(2.0, 6.0, 0.7).pose(2.2, "point").pose(4.4, "stand").look(10.4, 13.0, -0.6).pose(10.6, "point").pose(12.6, "stand").hop(7.6, 0.12).look(7.4, 9.6, -0.5).hop(15.0, 0.15)    # ep3 fix 12/24: was inside the fountain
 cover("setup", 19, "TOWN", "dusk", A, [(2.0, "MAYOR", "Lanterns left! Bunting right! Confetti, wait for it!"), (7.0, "SPROCKET", "Which right? Your right or my right?"),
-      (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: town_base(4.5),
-      plan=[(0, "W", dict(ang=-pi / 2 + 0.3, h=1.6, lens=28, long=1)), (1.8, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)), (6.8, ("Sprocket", "MayorPip"), dict(ang=-pi / 2 + 0.3, h=1.3, lens=32)),
-            (10.2, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)), (13.6, "W", dict(ang=-pi / 2 + 0.3, h=1.6, lens=28, long=1))])      # ep3 fix 12/24: no axis reversals
+      (10.4, "MAYOR", "The festival right, Sprocket!"), (14.0, "SPROCKET", "Got it. No idea. Got it.")], wide=-pi / 2 + 0.3, wh=1.6, wlens=28, after=lambda: town_base(4.5), wnames=["MayorPip", "Sprocket"],
+      plan=[(0, "W", dict(ang=-pi / 2 + 0.3, h=1.4, lens=26, long=1)), (1.8, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)), (6.8, "W", dict(ang=-pi / 2 + 0.3, h=1.4, lens=26)),
+            (10.2, "MayorPip", dict(ang=-pi / 2 + 0.25, d=3.6)), (13.6, "W", dict(ang=-pi / 2 + 0.3, h=1.4, lens=26, long=1))])      # ep3 fix 12/24: no axis reversals
 # 13. Dot and Jack at bedtime
 A = stand({"JackGim": (5.1, 4.9, So, "sit", 0.15), "Dot": (4.4, 4.2, E), "WilliamGim": (6.2, 4.9, So, "sit", 0.15), "EmmaGim": (7.3, 4.6, N)})
 A["Dot"].hop(3, 0.2).hop(15, 0.25); A["EmmaGim"].look(0, 24, 0.0, 0.3)
