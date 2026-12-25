@@ -60,10 +60,10 @@ def bench_bounce(t0, h=0.06, d=0.22):
 # ---- T10_booth: diner booth, everyone jumps. The punchline lands on Dot; the laugh ripples Dot -> Emma -> Jack -> William.
 HIT10 = 0.50                                                     # Jack's bounce lands on the bench and the table jolts
 def act_T10_booth(T):
-    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)).do(bench_bounce(HIT10 - 0.2, 0.07, 0.2)),
+    return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)).do(bench_bounce(HIT10 - 0.06, 0.07, 0.2)),
             "EmmaGim": Act(5.80, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
             "JackGim": Act(4.17, 1.08, 0.72, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)).do(clamp_fwd(0.26)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.18))),
-            "WilliamGim": Act(6.22, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.018, 0.2)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
+            "WilliamGim": Act(6.22, 1.08, W - 0.72, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.45, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.76, 0.018, 0.2)).do(clamp_fwd(0.0, 0.03)).do(lambda D, t, k: D.update(sq=min(D["sq"], 0.17)))}   # seated squash + bounce stacked to 27%
 
 
 # ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
@@ -116,13 +116,13 @@ def act_T12_arena(T):
          .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.55, LAND - TO)
          .look(2.08, T, -0.9, 0.05).do(jack_leap))
     Em = (Act(2.9, 0.2, W - 0.4, "stand").calm(0.3)
-          .go(0.95, 1.95, 0.0, 2.7, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(1.95, 0.7)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
+          .go(0.95, 1.95, 0.15, 1.95, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(1.95, 0.7)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
     Wi = (Act(-5.8, 1.0, N - 0.9, "stand").calm(0.3)
-          .go(0.45, 2.26, -2.05, 3.3, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 0.4)).do(lambda D, t, k: D.update(fwd=max(D["fwd"], -0.1))))
+          .go(0.45, 2.26, -2.2, 3.9, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 0.4)).do(lambda D, t, k: D.update(fwd=max(D["fwd"], -0.1))))
     return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
             "QuizmasterQ": Act(2.3, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
-            "Astro": Act(6.0, 1.2, W - 0.5, "stand").calm(0.7).go(1.45, 2.3, 3.6, 2.4, "run", z=0.24).face(2.35, N + 0.3).do(arrive_brake(2.3, 0.5)),
-            "Pumpkin": Act(-6.6, 3.4, E, "stand").calm(0.7).go(1.35, 2.25, -3.05, 2.55, "run", z=0.24).face(2.3, N - 0.4).do(arrive_brake(2.25, 0.5)).look(2.3, T, -0.65, 0.0),
+            "Astro": Act(6.0, 1.2, W - 0.5, "stand").calm(0.7).go(1.45, 2.3, 0.75, 3.5, "run", z=0.24).face(2.35, N + 0.3).do(arrive_brake(2.3, 0.5)),
+            "Pumpkin": Act(-6.6, 3.4, E, "stand").calm(0.7).go(1.35, 2.25, -2.85, 2.1, "run", z=0.24).face(2.3, N - 0.4).do(arrive_brake(2.25, 0.5)).look(2.3, T, -0.65, 0.0),
             "Rocketeer": Act(3.9, -1.2, N + 0.6).go(0.0, 2.0, 1.4, 1.55, "run").do(arrive_brake(2.0, 0.8))}
 
 
@@ -191,7 +191,7 @@ def _diner_lights(c, tag):
 
 
 def fx_T10_booth(c, T):
-    _blur(c); _shakes_jump(c, HIT10, [(0.17, 0.00, 0.22), (0.15, 0.05, -0.18), (0.19, 0.025, 0.24)], {0: (-0.12, 0.0), 1: (0.12, 0.0), 2: (0.0, 0.16)}); _diner_lights(c, "T10")
+    _blur(c); _shakes_jump(c, HIT10, [(0.09, 0.00, 0.22), (0.08, 0.05, -0.18), (0.10, 0.025, 0.24)], {0: (-0.12, 0.2), 1: (0.12, 0.24), 2: (0.0, 0.3)}); _diner_lights(c, "T10")
 
 
 def fx_T11_shakes(c, T):
@@ -213,12 +213,12 @@ def _follow_cam(c, cam, f0, f1):
         if t <= 0.55: return 0.6 * t
         u = min(1.0, (t - 0.55) / 0.9); return 0.33 + 0.54 * (u - u * u / 2)      # a long ease-out into the stop
     def at(t): f = f0 + t * 24.0; a = int(f); b = min(f1, a + 1); return P[max(f0, min(f1, a))].lerp(P[b], f - a) if a < f1 else P[f1].copy()
-    cd = cam.data; cam.animation_data_clear(); cd.animation_data_clear(); cd.lens = 28; prev = None; aim = None
+    cd = cam.data; cam.animation_data_clear(); cd.animation_data_clear(); cd.lens = 30; prev = None; aim = None
     for f in range(f0 - 12, f1 + 13):
         ff = max(f0, min(f1, f)); j = at(tau(ff)); j.z = 0.0
-        t = (ff - f0) / 24.0; back = 3.6 - 1.0 * life.ease((t - 0.55) / 0.9)
-        loc = j - D * back + R * 0.6 + Vector((0, 0, 0.55))
-        hold = P[f1] + Vector((-0.3, 0, 1.12)); w_ = life.ease((t - 0.55) / 0.9); want = (P[ff] + D * 1.2).lerp(hold, w_); want.z = P[f1].z + 0.6 + 0.52 * w_   # tilt rises once with the stop, to take in the board
+        t = (ff - f0) / 24.0; back = 3.2 - 0.8 * life.ease((t - 0.55) / 0.9)
+        loc = j - D * back + R * 0.5 + Vector((0, 0, 0.68))
+        hold = P[f1] + Vector((-0.3, 0, 1.12)); w_ = life.ease((t - 0.55) / 0.9); want = (P[ff] + D * 1.2).lerp(hold, w_); want.z = P[f1].z + 0.72 + 0.38 * w_   # tilt rises once with the stop, to take in the board
         aim = want if aim is None else aim.lerp(want, 0.35)
         cam.location = loc; q = (aim - loc).to_track_quat("-Z", "Y"); e = q.to_euler("XYZ", prev) if prev else q.to_euler("XYZ"); prev = e; cam.rotation_euler = e
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
@@ -260,6 +260,6 @@ def fx_T12_arena(c, T):
     for i, b in enumerate(c.H.get("bolts", [])[:6]):
         w = b.matrix_world.translation; _light(c, "T12_BoltGlow%d" % i, "POINT", tuple(w), 6, (1.0, 0.85, 0.3), 0.15, False, f0, f1)
     _light(c, "T12_PadBKey", "SPOT", (PAD_B[0] - 1.2 + ST.O.x, PAD_B[1] - 2.0 + ST.O.y, 3.2 + ST.O.z), 260, (1.0, 0.92, 0.82), 0.3, True, f0, f1, rot=(0.62, 0, -0.54))  # warm key on the hero's landing
-    _aimed(c, "T12_HeroRim", "SPOT", (-0.9, 4.6, 2.0), (-1.2, 2.45, 0.5), 520, (1.0, 0.93, 0.8), 0.3, 35)
+    _aimed(c, "T12_HeroRim", "SPOT", (-0.6, 4.4, 1.6), (-1.2, 2.45, 0.5), 900, (1.0, 0.68, 0.38), 0.3, 35)
     if "exit_glow" in c.H:
         w = c.H["exit_glow"].matrix_world.translation; _light(c, "T12_ExitGlow", "AREA", (w.x - 0.1, w.y, w.z), 25, (0.4, 1.0, 0.6), 1.2, True, f0, f1, rot=(0, pi / 2, 0))
