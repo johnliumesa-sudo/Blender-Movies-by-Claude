@@ -292,7 +292,7 @@ A["WilliamGim"].look(12.0, 14.2, 0.3, -0.35).pose(14.4, "sad"); A["EmmaGim"].loo
 def _two(t0, t1, a_, b_, lens=30): return dict(keys=[(t0, a_[0], a_[1], lens), (t1, b_[0], b_[1], lens)])
 cover("coinz_offer", 18, "COUNCIL", "indoor", A, [(1.0, "COINZ", "Lend? Ha. You will need boots, shields, maps."), (5.4, "COINZ", "Best gear in Gimtopia. Coinz Upgrades. Cash only."), (10.2, "JACK", "Cash?"),
       (11.6, "COINZ", "Energy, kid. How much you got?"), (14.6, "WILLIAM", "Zero. We have zero.")], wnames=KG + ["Coinz"],
-      plan=[(0, "K", _two(0, 5.1, ((-1.9, 5.3, 1.45), (-1.9, 1.3, 0.45)), ((-1.5, 5.1, 1.4), (-1.3, 1.4, 0.45)), 24)),
+      plan=[(0, "K", _two(0, 5.1, ((-3.6, 4.4, 1.4), (-2.2, 1.3, 0.45)), ((-3.3, 4.2, 1.35), (-1.3, 1.4, 0.45)), 26)),
             (5.1, "K", _two(5.13, 9.9, ((-1.0, 3.3, 1.1), (-3.0, 1.4, 0.5)), ((-1.45, 2.8, 1.0), (-3.0, 1.4, 0.5)), 30)),
             (9.9, "K", _two(9.93, 11.4, ((-1.6, 2.9, 1.05), (0.1, 1.6, 0.45)), ((-1.5, 2.85, 1.05), (0.1, 1.6, 0.45)), 28)),
             (11.4, "K", _two(11.43, 14.3, ((-1.5, 2.75, 0.95), (-3.0, 1.4, 0.5)), ((-1.2, 3.1, 1.05), (-3.0, 1.4, 0.5)), 34)),
@@ -378,7 +378,7 @@ A["EmmaGim"].look(15.4, 18.0, -0.4, 0.1); A["JackGim"].pose(23.0, "happy")
 def a():
     lights(SH["lights"], 500); glowk(SH["till"], 0, 3); glowk(SH["till"], 3, 9); glowk(SH["till"], 4, 3)
     for nm, kid, t0 in GIVE:
-        o = SH["items"][nm]; p0 = tuple(o.location); k_ = A[kid].pos(t0 + 1.4); p1 = (k_.x, k_.y, 0.95)
+        o = SH["items"][nm]; p0 = tuple(o.location); k_ = A[kid].pos(t0 + 1.4); p1 = (k_.x, k_.y, 1.3)        # pops just above the head, never inside it
         at(o, "location", 0, p0); at(o, "location", t0, p0)
         for u in (0.25, 0.5, 0.75): at(o, "location", t0 + 1.4 * u, tuple(p0[i] + (p1[i] - p0[i]) * (u * u * (3 - 2 * u)) + (0.7 * math.sin(math.pi * u) if i == 2 else 0) for i in range(3)))
         at(o, "location", t0 + 1.4, p1)
@@ -391,7 +391,7 @@ cover("buy", 26, "SHOP", "indoor", A, [(0.6, "WILLIAM", "Three hundred eighty. C
             (6.0, "K", dict(keys=[(6.03, (-1.4, 6.5, 1.4), (-3.6, 3.6, 0.45), 26), (9.0, (-1.7, 6.5, 1.35), (-3.2, 4.0, 0.4), 28)])),
             (9.0, "K", dict(keys=[(9.03, (0.4, 6.5, 1.4), (-1.2, 3.9, 0.45), 28), (12.0, (0.2, 6.5, 1.35), (-1.0, 4.3, 0.4), 30)])),
             (12.0, "K", dict(keys=[(12.03, (-0.4, 6.5, 1.4), (1.35, 3.9, 0.45), 28), (15.3, (-0.2, 6.5, 1.35), (1.2, 4.3, 0.4), 30)])), (15.3, "EmmaGim", {}),
-            (17.9, "K", dict(keys=[(17.93, (2.3, 5.4, 1.5), (0.3, 7.4, 1.15), 36), (22.9, (2.0, 5.5, 1.45), (0.3, 7.4, 1.15), 40)])),
+            (17.9, "K", dict(keys=[(17.93, (-0.9, 5.2, 1.6), (0.3, 7.4, 1.15), 36), (22.9, (-0.7, 5.35, 1.55), (0.3, 7.4, 1.15), 40)])),
             (22.9, "K", dict(keys=[(22.93, (-1.2, 6.5, 1.35), (-2.9, 4.6, 0.45), 30), (26, (-1.4, 6.5, 1.3), (-2.9, 4.6, 0.45), 32)]))], after=a)
 # 21. Captain Flag's drill
 A = {"CaptainFlag": Act(0, 2.6, So, "point")}; A.update(trio(0, -1.6, N, dx=1.4))
@@ -436,7 +436,7 @@ def a():
     for i, d in enumerate(GT["door"]):
         x0 = d.location.x; keyv(d, "location", 1, tuple(d.location))
         for t, dx in ((9.0, 0), (12.0, (-1.45 if i == 0 else 1.45))): keyv(d, "location", ST.fr(t), (x0 + dx, d.location.y, d.location.z))
-    glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 9, 3); glowk(GT["door_glow"], 12, 4.5); hold(GT["broom"], "location", (-7.4, 9.35, 0.0)); hold(GT["broom"], "rotation_euler", (0.25, 0, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
+    glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 9, 3); glowk(GT["door_glow"], 12, 2.2); hold(GT["broom"], "location", (-7.4, 9.35, 0.0)); hold(GT["broom"], "rotation_euler", (0.25, 0, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
 cover("gate_out", 24, "GATE", "backstage", A, [(1.0, "SPROCKET", "Last chance to stay where it is warm."), (8.6, "JACK", "Open it."), (12.6, "SPROCKET", "Beyond here the maps are half loaded. Wild pets. Fog."),
       (17.2, "WILLIAM", "Statistically, we will be fine."), (19.8, "EMMA", "Did you calculate that?"), (21.6, "WILLIAM", "No.")],
       plan=[(0, "K", dict(keys=[(0, (-3.8, -6.6, 1.6), (0.2, -1.2, 0.6), 28), (8, (-3.4, 1.8, 1.4), (0.0, 9.0, 1.2), 26)])),   # temp-ep5 1224: crane follow toward the gate (was a 180-degree whip over empty floor)
