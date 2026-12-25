@@ -157,9 +157,27 @@ def cover(name, secs, setk, look, A, lines=(), wide=None, plan=None, after=None,
     finally: ST.no_direct = False
 TW = SETS["TOWN"][1]; LG = SETS["LEGEND"][1]; HM = SETS["HOME"][1]; TR = SETS["TOWN"][0]
 KG = ["JackGim", "WilliamGim", "EmmaGim"]; FOLK = EXN[:24]
+def _diorama():
+    """ep4 fix (temp-ep4): close the paper diorama with side wings and a top valance, so the set's edges and the void never show."""
+    R = SETS["LEGEND"][0]; wall = gs.noise_mat((0.22, 0.27, 0.46), (0.18, 0.22, 0.4), 6, 0.95, 0.1); rng = random.Random(11)
+    for x0, x1 in ((-8.15, -8.0), (8.0, 8.15)): gs.box(R, (x0, -3, -0.1), (x1, 10.1, 6.2), wall, 0)
+    gs.box(R, (-8.15, -3, 6.0), (8.15, 10.1, 6.2), wall, 0); gs.box(R, (-8.15, -3.0, -0.1), (8.15, -2.0, 0.0), gs.noise_mat((0.93, 0.86, 0.7), (0.85, 0.76, 0.6), 8, 0.95, 0.15), 0)
+    for k in range(22):
+        sx = -7.95 if k % 2 else 7.95; gc.prim("sphere", (0.045,) * 3, (sx, rng.uniform(0, 9.5), rng.uniform(2.2, 5.6)), gs.glow((1.0, 0.95, 0.7), 4), R)
+    bpy.context.view_layer.update()
+    for f_ in LG["founders"]:                                   # the founders' eyes ride with their cut-outs (they were left behind when a founder moved)
+        for o in [c for c in R.children if c.type == "MESH" and abs(c.location.y - 3.98) < 0.005 and abs(c.location.z - 1.1) < 0.005 and abs(c.location.x - f_.location.x) < 0.1]:
+            mw = o.matrix_world.copy(); o.parent = f_; o.matrix_world = mw
+    pl = []
+    for k in range(8):                                          # paper players: pale cut-outs on sticks that slide in from the page edges
+        x = (-1 if k % 2 else 1) * (6.5 + rng.uniform(0, 1)); y = rng.uniform(2.6, 7.4)
+        d_ = gc.prim("cyl", (0.16, 0.16, 0.012), (x, y, 0.17), gc.mat((0.97, 0.95, 0.9), 0.9), R, rot=(N, 0, 0), segs=16)   # stands on its rim on the page
+        pl.append(d_); d_.scale = (0, 0, 0)
+    return pl
+LPLAYERS = _diorama()
 def town_base(lamp_e=6.0, night=False):
     for g in TW["lamps"]: glowk(g, 0, lamp_e); ekey(own(g), ST.f1, lamp_e)
-    lights(TW["lights"], 220 if night else 70)
+    lights(TW["lights"], 45 if night else 70)                  # ep4 fix: night was 220 (brighter than day, the street read as daylight)
     for f in range(ST.f0, ST.f1 + 1, 12): keyv(TW["bolt"], "rotation_euler", f, (0, 0, f * 0.03)); keyv(TW["bolt"], "location", f, (0, 0, 1.75 + 0.08 * math.sin(f * 0.05)))
 def drain2(name, t, grey=(0.45, 0.45, 0.5)):
     """A gim touched by the fog loses its colour from shot time t on (stays grey for the rest of the film)."""
@@ -191,18 +209,33 @@ cover("fountain", 22, "TOWN", "night", A, [(1.2, "NANA", "Before the town, befor
 def a():
     lights(LG["lights"], 900); glowk(LG["core"], 0, 1.0); glowk(LG["core"], 6, 5.0)
     for o in LG["storm"] + LG["storm_eyes"] + [LG["lock"]]: appear(o, 999, 1000)
-    for i, f_ in enumerate(LG["founders"]):
-        keyv(f_, "location", ST.fr(8 + i * 0.6), (f_.location.x, 4.0, 0.4)); keyv(f_, "location", ST.fr(9 + i * 0.6), (f_.location.x, 4.0, 1.05))
+    r_ = random.Random(21)
+    for i, f_ in enumerate(LG["founders"]):                    # ep4 fix: pop-up page - each founder lies flat on the island and swings up (overshoot, settle), no longer rising through it
+        t = 7.6 + i * 0.55 + r_.uniform(0, 0.3); x = f_.location.x
+        for dt, z, rx in ((-99, 0.87, 0.0), (0, 0.87, 0.0), (0.12, 0.86, -0.12), (0.45, 1.06, N * 1.18), (0.7, 1.05, N * 0.92), (0.95, 1.05, N * 1.03), (1.2, 1.05, N)):
+            fr_ = 1 if dt < -50 else ST.fr(t + dt); keyv(f_, "location", fr_, (x, 4.0, z)); keyv(f_, "rotation_euler", fr_, (rx, 0, 0))
 ST.no_direct = True
-shot("legend_island", 20, "LEGEND", cut([(0, (0, -3, 2.6), (0, 5, 1.0), 35), (10, (0.6, -2.2, 2.3), (0, 5, 1.0), 35), None, (10.03, (0.4, 1.0, 1.5), (0, 4.2, 1.05), 45), (20, (-0.3, 1.4, 1.4), (0, 4.2, 1.05), 45)]), {}, "void",
+shot("legend_island", 20, "LEGEND", cut([(0, (0, -3, 2.6), (0, 5, 1.0), 35), (10, (0.6, -2.2, 2.3), (0, 5, 1.0), 35), None, (10.03, (0.5, 0.9, 1.55), (0, 4.2, 1.0), 38), (20, (-0.4, 1.3, 1.45), (0, 4.2, 1.05), 40)]), {}, "void",
      [(1.0, "NANA", "The founders woke on that island. Five of them."), (6.0, "NANA", "They had no names. No faces. Just a little energy each."),
       (11.4, "NANA", "So they built. Houses, then roads, then games."), (16.0, "NANA", "And the players came, and the island grew.")], after=a)
 # 2b. the players come and the island grows
 def a():
     lights(LG["lights"], 700); glowk(LG["core"], 0, 2.0); glowk(LG["core"], 20, 6.0)
     for o in LG["storm"] + LG["storm_eyes"] + [LG["lock"]]: appear(o, 999, 1000)
-    for i, f_ in enumerate(LG["founders"]):
-        for k in range(4): keyv(f_, "location", ST.fr(2 + k * 5 + i * 0.4), (f_.location.x, 4.0, 1.05 + (0.25 if k % 2 == 0 else 0)))
+    r_ = random.Random(44)
+    for i, f_ in enumerate(LG["founders"]):                    # each founder its own rhythm: anticipation dip, rise with a rock, settle
+        t = 1.0 + r_.uniform(0, 1.6); x0 = f_.location.x
+        while t < 21:
+            h = r_.uniform(0.16, 0.32); rk = r_.choice((-1, 1)) * r_.uniform(0.12, 0.25)
+            for dt, z, ry in ((0, 1.05, 0), (0.25, 0.99, -rk * 0.3), (0.55, 1.05 + h, rk), (0.9, 1.05 + h * 0.8, rk * 0.5), (1.25, 1.03, -rk * 0.25), (1.5, 1.05, 0)):
+                keyv(f_, "location", ST.fr(t + dt), (x0, 4.0, z)); keyv(f_, "rotation_euler", ST.fr(t + dt), (N, ry, 0))
+            t += 1.5 + r_.uniform(1.2, 3.4)
+    for k, d_ in enumerate(LPLAYERS):                           # players come from everywhere, one at a time
+        t0 = 0.8 + k * 1.3 + r_.uniform(0, 0.6); p1 = d_.location.copy(); p2 = Vector((p1.x * 0.38, p1.y, 0.17))
+        keyv(d_, "scale", 1, (0, 0, 0)); keyv(d_, "scale", ST.fr(t0) - 1, (0, 0, 0)); keyv(d_, "scale", ST.fr(t0), (1, 1, 1)); keyv(d_, "scale", ST.f1 + 1, (0, 0, 0))
+        for j in range(5):
+            u = j / 4.0; w = u * u * (3 - 2 * u); keyv(d_, "location", ST.fr(t0 + 2.6 * u), (p1.x + (p2.x - p1.x) * w, p1.y, 0.17 + (0.08 if j % 2 else 0)))
+        keyv(d_, "rotation_euler", ST.fr(t0 + 2.6), (N, 0.15 * (1 if k % 2 else -1), 0)); keyv(d_, "rotation_euler", ST.fr(t0 + 3.1), (N, 0, 0))
     at(LG["island"], "scale", 0, (0.8, 0.8, 0.8)); at(LG["island"], "scale", 20, (1.15, 1.15, 1.0))
 ST.no_direct = True
 shot("legend_players", 22, "LEGEND", [(0, (-2.6, -0.6, 2.8), (0, 5, 1.0), 32), (22, (2.6, -0.2, 2.6), (0, 5, 1.1), 32)], {}, "void",
@@ -274,7 +307,7 @@ def a():
     town_base(5.0, night=True)
     for t, e in ((0, 6), (12, 6), (12.2, 0.6), (12.6, 6), (16, 6), (16.2, 0.2), (17, 5.5), (25, 5.5)): glowk(TW["edge_lamp"], t, e)
 scene("cant_sleep", 26, "TOWN", "night", A, [(3.0, "JACK", "It is just a story."), (9.6, "DOT", "Jack? You are supposed to be asleep."), (12.6, "JACK", "Did that lamp just blink?"),
-      (15.4, "DOT", "Lamps do not blink. Lamps are lamps."), (19.0, "JACK", "Yeah. Go back to bed, Dot. I am coming.")], view=-pi / 2 + 0.7, after=a)
+      (15.4, "DOT", "Lamps do not blink. Lamps are lamps."), (19.0, "JACK", "Yeah. Go back to bed, Dot. I am coming.")], view=-pi / 2 + 0.7, close=1.45, after=a)                      # ep4 fix: close-ups were cropping Jack's face
 # 8. title-less chapter turn: the moon and the dark edge
 fogs(0)
 def a(): town_base(4.0, night=True); glowk(TW["edge_lamp"], 0, 0.0); fog_show(4.0)
@@ -282,12 +315,16 @@ shot("edge_night", 14, "TOWN", [(0, (24, -4, 1.4), (38, 0, 1.6), 28), (14, (26, 
 
 # =================================================================== CHAPTER 8: FIRST FOG
 # 8b. Officer Ping's night patrol
-A = {"OfficerPing": Act(14, 2.2, E).go(1, 14, 28, 2.2, "walk").face(14.3, E).look(14.5, 20, 0, 0.2)}
+A = {"OfficerPing": Act(14, 2.2, E).go(1, 14, 28, 2.2, "walk").look(2.8, 4.0, 0.7, 0.35).look(5.0, 6.3, 0.6, 0.3).look(10.5, 11.6, -0.5, 0.2)
+     .face(14.3, E - 0.25).hop(14.35, 0.1, 0.3).look(14.6, 20, 0.1, 0.25).face(17.2, E).pose(17.4, "point").pose(19.0, "stand")}   # ep4 fix: Ping checks each lamp, flinches at the blink, then points at it
 def a():
     town_base(5.0, night=True)
     for t, e in ((0, 6), (14, 6), (14.2, 0.4), (14.5, 6), (16.4, 0.1), (17, 4)): glowk(TW["edge_lamp"], t, e)
 cover("patrol", 20, "TOWN", "night", A, [(3.0, "PING", "Lamp nine, fine. Lamp ten, fine."), (8.6, "PING", "Quietest night of the year. Love it."), (15.0, "PING", "Lamp eleven, you are blinking at me.")],
-      wide=-0.9, wlens=30, plan=[(0, "W", {}), (2.8, "OfficerPing", dict(ang=-0.4)), (8.4, "OfficerPing", dict(ang=0.5, d=5.5, lens=35)), (14.2, "OfficerPing", dict(ang=-0.5))], after=a)
+      wide=-0.9, wlens=30, plan=[                                # ep4 fix: hand-laid dolly/pan/over-shoulder (the auto view pointed at the road and cut Ping)
+          (0, "K", dict(keys=[(0, (12.2, -1.3, 1.05), (14.6, 2.2, 0.55), 32), (8.4, (20.6, -1.1, 1.0), (22.2, 2.2, 0.55), 32)])),
+          (8.4, "K", dict(keys=[(8.4, (26.6, -1.5, 0.95), (22.3, 2.2, 0.6), 40), (14.2, (26.6, -1.5, 0.95), (27.7, 2.2, 0.6), 40)])),
+          (14.2, "K", dict(keys=[(14.2, (23.6, 4.3, 1.55), (34.0, 0.4, 1.0), 32), (20, (24.4, 4.0, 1.45), (34.0, 0.4, 1.0), 35)]))], after=a)
 # 9. the fog creeps in along main street
 def a():
     town_base(5.0, night=True); fog_show(0.0)
@@ -350,11 +387,19 @@ def a(): town_base(5.0, night=True); fog_show(0.0)
 cover("drag_back", 16, "TOWN", "night", A, [(0.6, "JACK", "Sprocket! Get out of there!"), (5.0, "SPROCKET", "That was my brother. That was Cog."), (8.6, "EMMA", "Your brother is in the fog?"),
       (11.2, "SPROCKET", "He went missing a whole season ago. Everybody said he logged out.")], wide=-pi / 2 - 0.9, wlens=30, after=a)
 # 15b. the town wakes
-A = {}; crowd(A, FOLK[:12], 9, (10, 16, -3, 2), face=E)
-for n in FOLK[:12]: A[n].pose(1 + (len(n) % 5) * 0.3, "scared")
+A = {}; crowd(A, FOLK[:12], 9, (9.6, 14.2, -3, 2), face=E); r_ = random.Random(77)       # ep4 fix: each townsgim wakes in its own time and way
+for n in FOLK[:12]:
+    t = r_.uniform(0.3, 4.5); A[n].face(0, E + r_.uniform(-0.5, 0.5))
+    k = r_.randrange(4)
+    if k == 0: A[n].hop(t, r_.uniform(0.12, 0.22)).pose(t + 0.35, "scared")                  # jumps, then shakes
+    elif k == 1: A[n].pose(t, "scared").go(t + 0.4, t + 1.4, A[n].pos(0).x - r_.uniform(0.4, 0.8), A[n].pos(0).y, "walk")   # backs off
+    elif k == 2: A[n].look(t, t + 2.5, r_.uniform(-0.8, 0.8), 0.1).pose(t + 2.6, "scared")    # looks round for the others first
+    else: A[n].face(t, E + r_.uniform(-1.2, 1.2)).face(t + 1.2, E).pose(t + 1.5, "scared")
+A["OfficerPing"] = Act(16.8, 2.4, W_ + 0.3).pose(1.6, "point").pose(5.0, "stand").face(5.2, W_); A["PostgimZip"] = Act(15.3, -0.7, E).hop(7.6, 0.12).face(9.5, W_ + 0.6)
 def a(): town_base(5.0, night=True); fog_show(0.0)
 cover("town_wakes", 15, "TOWN", "night", A, [(2.0, "PING", "Everybody stay behind the lamp line!"), (8.0, "ZIP", "What is it? Is it a game? Is it a glitch?")],
-      plan=[(0, "W", dict(ang=0.25, h=1.7, lens=28)), (5.0, tuple(FOLK[8:12]), dict(ang=-0.3, h=0.9)), (10.0, tuple(FOLK[0:4]), dict(ang=0.5, h=0.9))], after=a)
+      plan=[(0, "K", dict(keys=[(0, (20.2, 2.9, 1.5), (13.4, -0.4, 0.6), 30), (6.0, (19.7, 2.6, 1.4), (13.2, -0.5, 0.6), 30)])),      # past Ping onto the crowd
+            (6.0, "K", dict(keys=[(6.0, (18.5, -2.4, 0.95), (15.3, -0.7, 0.55), 45), (15, (18.0, -2.1, 0.9), (15.1, -0.6, 0.55), 48)]))], after=a)
 # 16. the Mayor arrives and panics
 A = {"MayorPip": Act(12, -0.4, E).go(0, 4, 19.6, -0.4, "run").hop(4.2, 0.3).pose(4.5, "scared").pose(10, "stand").pose(13, "scared"), "OfficerPing": Act(21, 1.4, W_),
      "JackGim": Act(21.4, 0.2, W_), "EmmaGim": Act(21.6, -1.4, W_), "WilliamGim": Act(22.2, -0.4, W_), "Sprocket": Act(22, 1.0, W_ + 0.3)}
