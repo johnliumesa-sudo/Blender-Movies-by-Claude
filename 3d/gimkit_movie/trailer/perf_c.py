@@ -1,0 +1,179 @@
+"""Trailer performances, chat C: T10_booth, T11_shakes (diner), T12_arena. One act_<shot>(T) per shot returns {actor: Act};
+T is the shot length in seconds and positions are set-local. fx_<shot>(c, T) runs after the shot is keyed: props the actors
+move (the shakes jump when the table is hit), real lights for every glowing thing in frame (EEVEE does not light the scene from
+emissive meshes), and motion blur that starts on the frame.
+
+T10/T11: one laugh travels through the group. Each laugh has an intake (stretch up and back), a burst of squash pulses at the
+actor's own rate, a throw-back then a double-over, side rocks and accessories that lag; start times are staggered so nobody
+moves in unison. Bounces on the bench land on the table and make the shakes jump.
+T12: Jack's sprint eases out of a standing start, plants, crouches, leaps (stretch in the air, feet tucked then reaching),
+lands on pad B with a heavy squash and a forward follow-through, then settles and looks back; Emma and William arrive late
+on either side of him, braking with a lean back."""
+import math
+from gk_anim import Act
+import gk_life as life
+pi = math.pi; N, E, W, So = pi / 2, 0.0, pi, -pi / 2
+ease, bell, spring = life.ease, life.bell, life.spring
+
+
+# ------------------------------------------------------------------ shared acting layers (Act.do hooks on the gim control dict)
+def laugh(t0, dur=1.0, amp=1.0, hz=7.0, back=1.0, rock=1.0, ph=0.0, pre=0.14, fold=0.5):
+    """A laugh starting at t0: intake, burst, throw-back then double-over, rocks and lag. Independent per actor via hz / ph."""
+    def fn(D, t, k):
+        if t >= t0 - 0.06: D["expr"] = "happy"
+        if t0 - pre <= t < t0:                                   # intake: stretch up and lean back a touch
+            u = ease((t - t0 + pre) / pre); D["sq"] -= 0.07 * amp * u; D["fwd"] -= 0.06 * amp * u; D["acc_p"] -= 0.12 * amp * u
+        if t < t0: return
+        v = t - t0; e = (1 - math.exp(-v * 16)) * math.exp(-max(0.0, v - dur * 0.5) / dur)
+        pulse = abs(math.sin(pi * hz * v + ph))
+        D["sq"] += 0.10 * amp * e * pulse - 0.07 * amp * math.exp(-v * 9) * (v > 0)
+        D["dz"] += 0.022 * amp * e * pulse
+        D["fwd"] += amp * (-0.26 * back * bell(v, -0.02, fold) + 0.30 * bell(v, fold * 0.7, fold * 0.7 + 0.8))
+        D["side"] += 0.10 * amp * rock * e * math.sin(2 * pi * 1.9 * v + ph)
+        D["twist"] += 0.06 * amp * e * math.sin(2 * pi * 1.3 * v + ph * 1.7)
+        D["acc_p"] += amp * (0.30 * back * bell(v, 0.05, fold + 0.12) - 0.25 * bell(v, fold, fold + 0.8)) + 0.06 * e * math.sin(pi * hz * v + ph - 1.0)
+        D["acc_r"] += 0.18 * amp * rock * e * math.sin(2 * pi * 1.9 * v + ph - 0.9)
+    return fn
+
+
+def bench_bounce(t0, h=0.06, d=0.22):
+    """A seated jump: crouch, pop up off the bench, land with a squash that rings down (adds to the root, no Act.hop needed)."""
+    def fn(D, t, k):
+        a = 0.12
+        if t0 - a <= t < t0: D["sq"] += 0.16 * ease((t - t0 + a) / a); D["dz"] -= 0.02 * ease((t - t0 + a) / a)
+        if t0 <= t <= t0 + d:
+            u = (t - t0) / d; D["root"]["dz"] += 4 * h * u * (1 - u); D["sq"] -= 0.12 * math.sin(pi * u)
+            for ft in D["feet"]: ft.update(lift=0.03 * math.sin(pi * u), pitch=0.25 * math.sin(pi * u))
+        if t > t0 + d: D["sq"] += spring(t, t0 + d, 0.20, 26, 7.5); D["dz"] -= 0.025 * math.exp(-(t - t0 - d) * 9)
+    return fn
+
+
+# ---- T10_booth: diner booth, everyone jumps. The punchline lands on Dot; the laugh ripples Dot -> Emma -> Jack -> William.
+HIT10 = 0.50                                                     # Jack's bounce lands on the bench and the table jolts
+def act_T10_booth(T):
+    return {"Dot": Act(5.16, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.0, 6.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.05, 0.2)),
+            "EmmaGim": Act(5.98, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 0.85, 7.6, 1.2, 0.8, 1.1, fold=0.5)),
+            "JackGim": Act(4.30, 1.05, 0.25, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 0.95, 6.0, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)),
+            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.8, 8.2, 0.7, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18))}
+
+
+# ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
+# and a bounce that jolts the table at HIT11; Emma's laugh comes back after it, a beat late.
+HIT11 = 0.62
+def act_T11_shakes(T):
+    return {"Dot": Act(5.16, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(-0.6, 1.0, 0.55, 6.6, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.05, 6.2, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)),
+            "EmmaGim": Act(5.98, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 0.9, 7.6, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.6, 7.9, 0.6, 0.8, 2.5, fold=0.4))}
+
+
+# ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
+PAD_B = (-1.2, 2.6); TO, LAND = 1.12, 1.57                       # take-off and touch-down (shot seconds)
+def jack_leap(D, t, k):
+    if 0.86 <= t < TO:                                           # plant: the last stride brakes into a deep crouch, weight forward
+        u = ease((t - 0.86) / (TO - 0.86)); D["sq"] += 0.14 * u; D["dz"] -= 0.05 * u; D["fwd"] += 0.18 * u; D["acc_p"] += 0.2 * u
+    if TO <= t < LAND:                                           # air: stretch on the way up, tuck, feet reach for the pad
+        u = (t - TO) / (LAND - TO); D["sq"] += -0.10 * (1 - u) + 0.04 * u; D["fwd"] += 0.22 * (1 - u) - 0.08 * u; D["acc_p"] += -0.35 * (1 - u) + 0.1 * u
+        for i, ft in enumerate(D["feet"]): ft.update(fwd=(-0.05 + 0.10 * u) * (1 + 0.15 * i), out=0.05, lift=0.07 * (1 - u) + 0.01, pitch=0.5 * (1 - u) - 0.25 * u, yaw=0.2)
+    if t >= LAND:                                                # landing: heavy squash, body tips forward over the feet, rings down
+        v = t - LAND; D["sq"] += 0.24 * math.exp(-v * 6.5) * math.cos(v * 9) - 0.24 * (v < 0.6) * 0
+        D["dz"] -= 0.06 * math.exp(-v * 5.5); D["fwd"] += 0.32 * math.exp(-v * 4.2) * math.cos(v * 6.0); D["acc_p"] += 0.45 * spring(t, LAND + 0.04, 1.0, 10, 4.5)
+        D["side"] += 0.05 * spring(t, LAND + 0.1, 1.0, 7, 4)
+        for i, ft in enumerate(D["feet"]): ft.update(out=0.06 + 0.03 * math.exp(-v * 5), yaw=0.35)
+    if t >= 1.95: D["expr"] = "happy"
+
+
+def arrive_brake(t1, amt=1.0):
+    """Braking out of a run at t1: lean back as the feet dig in, then a forward rock and a settle."""
+    def fn(D, t, k):
+        if t1 - 0.22 <= t < t1: u = ease((t - t1 + 0.22) / 0.22); D["fwd"] -= 0.28 * amt * u; D["sq"] += 0.06 * amt * u
+        if t >= t1: D["fwd"] += amt * (-0.28 * math.exp(-(t - t1) * 7) + 0.12 * spring(t, t1, 1.0, 9, 5, -pi / 2)); D["acc_p"] += 0.3 * amt * spring(t, t1, 1.0, 10, 4.5)
+    return fn
+
+
+def act_T12_arena(T):
+    def jack_dash(u): return u ** 1.35                           # slow first steps, then flat out into the plant
+    J = (Act(-3.4, -1.6, N - 0.35, "stand").calm(0.2).eyes(0.0, 0.2, 0.2, 0.15)
+         .go(0.08, 0.98, -2.05, 1.05, "run", warp=jack_dash)
+         .fly(0.98, TO, -1.98, 1.18, 0.0)
+         .fly(TO, LAND, PAD_B[0] + 0.02, PAD_B[1] - 0.12, 0.25).hop(TO, 0.42, LAND - TO)
+         .look(1.95, T, -0.9, 0.05).do(jack_leap))
+    Em = (Act(0.35, -2.0, N + 0.35, "stand").calm(0.3).look(0.0, 0.3, -0.3)
+          .go(0.32, 2.12, 0.15, 1.85, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(2.12, 0.9)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
+    Wi = (Act(-4.15, 0.05, N - 0.7, "stand").calm(0.3)
+          .go(0.5, 2.26, -2.65, 1.95, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 1.0)))
+    return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
+            "QuizmasterQ": Act(0.3, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
+            "Astro": Act(3.6, 2.4, N + 0.3, "stand", z=0.24).calm(0.7).look(1.5, T, 0.55, 0.0).hop(1.92, 0.14, 0.3),
+            "Pumpkin": Act(-3.6, 2.5, N - 0.4, "stand", z=0.24).calm(0.7).look(1.62, T, -0.65, 0.0),
+            "Rocketeer": Act(3.9, -1.2, N + 0.6).go(0.0, 2.0, 1.4, 1.55, "run").do(arrive_brake(2.0, 0.8))}
+
+
+# ------------------------------------------------------------------ fx: props, practical lights, motion blur
+def _light(c, name, kind, loc, energy, col, size=0.1, shadow=True, f0=None, f1=None, rot=None, parent=None):
+    import bpy
+    d = bpy.data.lights.new(name, kind); d.energy = energy; d.color = col; d.use_shadow = shadow
+    if kind == "AREA": d.size = size
+    else: d.shadow_soft_size = size
+    o = bpy.data.objects.new(name, d); c.S.collection.objects.link(o)
+    if parent is not None: o.parent = parent
+    o.location = loc
+    if rot: o.rotation_euler = rot
+    o.visible_camera = False
+    for f, h in ((f0 - 1, True), (f0, False), (f1, False), (f1 + 1, True)):  # only inside this shot
+        o.hide_render = h; o.keyframe_insert("hide_render", frame=f); o.hide_viewport = h; o.keyframe_insert("hide_viewport", frame=f)
+    return o
+
+
+def _emis_col(o, default=(1, 1, 1)):
+    try:
+        b = o.data.materials[0].node_tree.nodes["Principled BSDF"]; return tuple(b.inputs["Emission Color"].default_value[:3])
+    except Exception: return default
+
+
+def _blur(c): c.S.render.motion_blur_position = "START"
+
+
+def _shakes_jump(c, hit, kicks):
+    """The shakes hop on the table when it is hit: each its own height and delay, a small tilt, a bounce and a settle."""
+    ST = c.ST
+    for i, o in enumerate(c.H["shakes"]):
+        if "_home" not in o: o["_home"] = tuple(o.location); o["_rot"] = tuple(o.rotation_euler)
+        hx, hy, hz = o["_home"]; h, dl, tl = kicks[i]
+        for f in range(ST.f0, ST.f1 + 1):
+            t = (f - ST.f0) / 24.0; v = t - hit - dl; z = 0.0; rx = ry = 0.0
+            if 0 <= v < 0.20: z = 4 * h * (v / 0.20) * (1 - v / 0.20)
+            elif 0.20 <= v < 0.30: u = (v - 0.20) / 0.10; z = 4 * h * 0.18 * u * (1 - u)
+            if v >= 0: rx = tl * math.exp(-v * 7) * math.sin(v * 30); ry = -0.6 * tl * math.exp(-v * 7) * math.sin(v * 30 + 1.0)
+            o.location = (hx, hy, hz + z); o.rotation_euler = (o["_rot"][0] + rx, o["_rot"][1] + ry, o["_rot"][2])
+            o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+
+
+def _diner_lights(c, tag):
+    import bpy
+    ST = c.ST; O = ST.O; f0, f1 = ST.f0, ST.f1
+    for i, o in enumerate(c.H["shakes"]):                       # each shake glows: a small light that rides with it
+        _light(c, "%s_ShakeGlow%d" % (tag, i), "POINT", (0, 0, 0.16), 1.6, _emis_col(o), 0.05, False, f0, f1, parent=o)
+    _light(c, tag + "_WindowGlow", "AREA", O + __import__("mathutils").Vector((5.3, 0.12, 1.2)), 45, (0.55, 0.48, 0.85), 2.4, True, f0, f1, rot=(pi / 2, 0, 0))
+    j = c.H.get("juke")
+    if j is not None:
+        bpy.context.view_layer.update(); p = j.matrix_world.translation
+        _light(c, tag + "_JukeGlow", "POINT", (p.x + 0.15, p.y, p.z), 12, _emis_col(j, (1.0, 0.7, 0.3)), 0.2, True, f0, f1)
+
+
+def fx_T10_booth(c, T):
+    _blur(c); _shakes_jump(c, HIT10, [(0.035, 0.00, 0.10), (0.025, 0.03, -0.08), (0.045, 0.015, 0.12)]); _diner_lights(c, "T10")
+
+
+def fx_T11_shakes(c, T):
+    _blur(c); _shakes_jump(c, HIT11, [(0.03, 0.02, -0.09), (0.02, 0.00, 0.07), (0.04, 0.01, 0.11)]); _diner_lights(c, "T11")
+
+
+def fx_T12_arena(c, T):
+    import bpy
+    from mathutils import Vector
+    _blur(c); ST = c.ST; f0, f1 = ST.f0, ST.f1; bpy.context.view_layer.update()
+    for i, p in enumerate(c.H["pads"]):                          # answer pads glow up on whoever stands on them
+        w = p.matrix_world.translation; _light(c, "T12_PadGlow%d" % i, "POINT", (w.x, w.y, w.z + 0.22), 45, _emis_col(p), 0.6, False, f0, f1)
+    for i, b in enumerate(c.H.get("bolts", [])[:6]):
+        w = b.matrix_world.translation; _light(c, "T12_BoltGlow%d" % i, "POINT", tuple(w), 6, (1.0, 0.85, 0.3), 0.15, False, f0, f1)
+    if "exit_glow" in c.H:
+        w = c.H["exit_glow"].matrix_world.translation; _light(c, "T12_ExitGlow", "AREA", (w.x - 0.1, w.y, w.z), 25, (0.4, 1.0, 0.6), 1.2, True, f0, f1, rot=(0, pi / 2, 0))
