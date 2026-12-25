@@ -104,7 +104,7 @@ def fx_T02_lab_door(c, T):
     blur(c)
     rig_light(c, "POINT", (24.85, 3.45, 1.36), None, 6, (1.0, 0.2, 0.15), 0.05, name="A_KeypadGlow")              # the keypad LED lights his face
     rig_light(c, "AREA", (22.6, 1.2, 2.4), (24.6, 3.0, 1.1), 18, (0.45, 0.6, 1.0), 1.2, name="A_MoonKey")         # cool key on the three faces
-    finger_ik(c, T, kp_path, Vector((-0.12, 0.35, 0.1)), "T02", "L", ((24.55, 3.15, 0.2), 0.0))
+    finger_ik(c, T, kp_path, Vector((-0.12, 0.35, 0.1)), "T02", "L", ((24.55, 3.15, 0.2), 0.0), t_ref=1.25)
 
 
 # ================================================================== T03_button_face: fear, temptation, decision
@@ -187,7 +187,7 @@ def act_T04_press(T):
     return {"Jack": J}
 
 
-def finger_ik(c, T, path, AIM, tag, side="R", pole=None):
+def finger_ik(c, T, path, AIM, tag, side="R", pole=None, t_ref=None):
     """Jack's right index fingertip follows path(t) (set-local) for the whole shot: an IK chain on the arm takes the wrist to a
     target solved per frame, a damped track points the hand along AIM, the other fingers curl into the palm."""
     S = c.S; R = set_root(c); jack = c.HUM["Jack"]["root"]; f0 = c.f0; f1 = f0 + int(round(T * FPS)) - 1; tip_path = path
@@ -195,11 +195,11 @@ def finger_ik(c, T, path, AIM, tag, side="R", pole=None):
     pb = jack.pose.bones
     def fingers(f, k):
         for n in ("Middle", "Ring", "Pinky"):
-            for i, a in ((1, 1.25), (2, 1.35), (3, 0.9)):
+            for i, a in ((1, -1.3), (2, -1.4), (3, -0.9)):            # negative X curls toward the palm on this rig
                 b = pb["%s%d_%s" % (n, i, side)]; b.rotation_quaternion = Quaternion((1, 0, 0), a * k); b.keyframe_insert("rotation_quaternion", frame=f)
         for i, a in ((1, 0.05), (2, 0.05), (3, 0.0)):
             b = pb["Index%d_%s" % (i, side)]; b.rotation_quaternion = Quaternion((1, 0, 0), a * k); b.keyframe_insert("rotation_quaternion", frame=f)
-        for i, a in ((1, 0.3), (2, 0.6), (3, 0.5)):
+        for i, a in ((1, -0.3), (2, -0.6), (3, -0.5)):
             b = pb["Thumb%d_%s" % (i, side)]; b.rotation_quaternion = Quaternion((1, 0, 0), a * k); b.keyframe_insert("rotation_quaternion", frame=f)
     fingers(f0, 1.0); fingers(f1, 1.0); fingers(f1 + 1, 0.0)
     for fc in jack.animation_data.action.fcurves:
@@ -217,19 +217,32 @@ def finger_ik(c, T, path, AIM, tag, side="R", pole=None):
     for fc in jack.animation_data.action.fcurves:
         if "constraints" in fc.data_path:
             for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
-    O = R.location.copy(); off = None; worst = 0.0
-    for f in range(f0, f1 + 1):
-        t = (f - f0) / FPS; want = O + tip_path(t)
-        aim.location = want + AIM; aim.keyframe_insert("location", frame=f)
-        if off is None: off = -AIM.normalized() * 0.16
-        for it in range(5):
-            tg.location = want + off; tg.keyframe_insert("location", frame=f); S.frame_set(f)
-            tip = jack.matrix_world @ pb["Index3_" + side].tail; err = tip - want
-            if err.length < 0.002: break
-            off -= err
-            if off.length > 0.25: off = off.normalized() * 0.25
-        worst = max(worst, err.length) if t > 0.2 else worst
-        tg.keyframe_insert("location", frame=f)
+    O = R.location.copy()
+    def solve():
+        off = None; worst = 0.0
+        for f in range(f0, f1 + 1):
+            t = (f - f0) / FPS; want = O + tip_path(t)
+            aim.location = want + AIM; aim.keyframe_insert("location", frame=f)
+            if off is None: off = -AIM.normalized() * 0.16
+            for it in range(6):
+                tg.location = want + off; tg.keyframe_insert("location", frame=f); S.frame_set(f)
+                tip = jack.matrix_world @ pb["Index3_" + side].tail; err = tip - want
+                if err.length < 0.002: break
+                off -= err
+                if off.length > 0.25: off = off.normalized() * 0.25
+            worst = max(worst, err.length) if t > 0.2 else worst
+            tg.keyframe_insert("location", frame=f)
+        return worst
+    worst = solve()
+    if t_ref is not None:                                         # lock the hand (roll included) to its pose at t_ref: a steady pointing hand
+        S.frame_set(f0 + int(round(t_ref * FPS))); q = (jack.matrix_world @ pb["Hand_" + side].matrix).to_quaternion()
+        ori = bpy.data.objects.new("A_HandOri_" + tag, None); S.collection.objects.link(ori); ori.rotation_mode = "QUATERNION"; ori.rotation_quaternion = q
+        cr = pb["Hand_" + side].constraints.new("COPY_ROTATION"); cr.target = ori; cr.owner_space = cr.target_space = "WORLD"; dt.mute = True
+        keyv(cr, "influence", f0 - 1, 0.0); keyv(cr, "influence", f0, 1.0); keyv(cr, "influence", f1, 1.0); keyv(cr, "influence", f1 + 1, 0.0)
+        for fc in jack.animation_data.action.fcurves:
+            if "constraints" in fc.data_path:
+                for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
+        worst = solve()
     for fc in list(tg.animation_data.action.fcurves) + list(aim.animation_data.action.fcurves):
         for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
     print(tag + " fingertip worst error %.1f mm" % (worst * 1000), flush=True)
@@ -256,7 +269,7 @@ def fx_T04_press(c, T):
     if gl:
         for f in range(f0, f1 + 1, 2):
             t = (f - f0) / FPS; gl.data.energy = 1.2 + 2.5 * smooth((t - 1.66) / 0.2); gl.data.keyframe_insert("energy", frame=f)
-    finger_ik(c, T, tip_path, Vector((0.0, 0.3, -0.16)), "T04")
+    finger_ik(c, T, tip_path, Vector((0.0, 0.3, -0.16)), "T04", t_ref=1.2)
 
 
 # ================================================================== T05_ring_wakes / T06_faces: recoil, then the pull
