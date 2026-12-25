@@ -162,19 +162,21 @@ A.update(trio(0, -8.5, N)); group_go(A, KG, 0.6, 4.6, 5.0, 6.6, "run", 0.9)
 for i, n in enumerate(KG):                                       # each turns to face Sprocket as it arrives, on its own beat
     x_ = 5.0 - 0.5 * i; y_ = 6.6 + (i - 1) * 0.9; A[n].face(4.9 + 0.25 * i, math.atan2(8.3 - y_, 6.6 - x_))
 A["WilliamGim"].look(6.9, 8.2, -0.25, 0.1).hop(7.0, 0.1); A["EmmaGim"].hop(11.9, 0.22).look(12.0, 13.4, 0.2, 0.08); A["JackGim"].look(9.4, 11.0, 0.5).hop(14.6, 0.12)
-group_go(A, KG, 15.8, 17.8, 0.6, 7.4, "walk", 0.9)
+for n, t0_, t1_, x_, y_ in (("JackGim", 15.75, 17.7, 1.2, 7.3), ("WilliamGim", 16.25, 18.6, 0.2, 7.0), ("EmmaGim", 15.95, 17.95, -0.7, 7.5)): A[n].go(t0_, t1_, x_, y_, "walk")   # each sets off on its own beat and pace
 for n in KG: A[n].face(18, N)
 A["JackGim"].look(19, 23, 1.4).pose(19.5, "peek"); A["EmmaGim"].look(19.5, 23, 1.2).pose(19.7, "peek"); A["WilliamGim"].look(20, 23, 1.6).pose(20, "peek")
+for nm_, loc_, rot_, e_, sz_, col_ in (("GateWash", (2.5, 7.2, 5.5), (math.radians(35), 0, 0), 2600, 9, (1.0, 0.85, 0.65)), ("GateRim", (5.5, 9.2, 2.2), (math.radians(-70), 0, 0), 700, 3, (1.0, 0.9, 0.75)), ("GateFill", (5.0, 1.5, 2.5), (math.radians(65), 0, 0), 350, 4, (0.7, 0.8, 1.0))):
+    ld_ = bpy.data.lights.new(nm_, "AREA"); ld_.energy = e_; ld_.size = sz_; ld_.color = col_; lo_ = bpy.data.objects.new(nm_, ld_); S.collection.objects.link(lo_); lo_.location = wv("GATE", loc_); lo_.rotation_euler = rot_
 def a():
     for i, d in enumerate(GT["door"]):
         x0 = d.location.x; keyv(d, "location", 1, tuple(d.location))
         for t, dx in ((18.0, 0), (20.5, (-1.45 if i == 0 else 1.45))): keyv(d, "location", ST.fr(t), (x0 + dx, d.location.y, d.location.z))
     glowk(GT["clock_light"], 0, 0.3); glowk(GT["clock_light"], 4.0, 0.3); glowk(GT["clock_light"], 4.2, 8); glowk(GT["clock_light"], 24, 8); glowk(GT["door_glow"], 0, 3); glowk(GT["door_glow"], 18, 3); glowk(GT["door_glow"], 21, 9)
     at(GT["clock_hand"], "rotation_euler", 0, (0, 0, 0)); at(GT["clock_hand"], "rotation_euler", 24, (0, 2.5, 0)); lights(GT["lights"][:4], 1500); lights(GT["lights"][4:], 400)
-shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-1.5, 3, 1.4), (5.5, 7.5, 0.5), 28), None, (4.53, (6.5, 3.55, 1.0), (5.3, 7.0, 0.5), 30), (11.6, (6.45, 3.75, 0.98), (5.3, 7.05, 0.5), 30), None,
+shot("gate", 24, "GATE", cut([(0, (-3, 2, 2.6), (2, -6, 0.4), 28), (4.5, (-0.8, 2.4, 1.5), (4.6, 6.2, 0.5), 28), None, (4.53, (4.6, 2.3, 1.15), (5.9, 7.5, 0.55), 32), (11.6, (4.75, 2.65, 1.1), (5.9, 7.55, 0.55), 32), None,
                              (11.63, (6.3, 7.65, 0.75), (4.6, 6.6, 0.5), 30), (15.4, (6.28, 7.6, 0.74), (4.6, 6.6, 0.5), 30), None, (15.43, (4.6, 4.2, 0.9), (3.2, 8.0, 0.5), 28), (17.8, (4.2, 4.0, 0.9), (2.4, 8.2, 0.5), 28), None,
                              (17.83, (2.5, 3.0, 0.9), (0, 10.2, 1.2), 28), (24, (2.0, 4.0, 0.8), (0, 10.2, 1.2), 28)]), A, "backstage",
-     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), dof([(0, 6, 0), (4.53, 3.2, 0), (11.63, 2.1, 4.0), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
+     [(5, "SPROCKET", "Punched out. Phew."), (7, "WILLIAM", "Clocking out of what?"), (9, "SPROCKET", "Work! You think we answer trivia all day for fun?"), (12, "EMMA", "You get paid?"), (14, "SPROCKET", "In energy. Same as everybody. Come on."), (21, "JACK", "Whoa.")], after=lambda: (a(), dof([(0, 6, 0), (4.53, 5.3, 5.6), (11.63, 2.1, 4.0), (15.43, 3.5, 0), (17.83, 5, 0)], 24)))
 
 # =================================================================== CHAPTER 4: GIMTOPIA AFTER HOURS
 def town_base(lamp_e=6.0, win=2.5, night=False):
@@ -210,21 +212,22 @@ ST.cam_linear = False
 # 6. the mayor announces the festival from the west rim of the fountain; the town stands in arcs facing him, our four in the middle of the front row
 MPX = -1.05
 def ring(r, deg): return (MPX - r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
-A = {"MayorPip": Act(MPX, 0.0, W_, "stand", z=0.4).look(5.6, 8.2, 0.45).look(13.2, 16.5, -0.4).hop(1.0, 0.3).hop(9.5, 0.35).hop(10.3, 0.35).pose(9, "cheer").pose(13, "stand")}
+A = {"MayorPip": Act(MPX, 0.0, W_, "stand", z=0.46).look(5.6, 8.2, 0.45).look(13.2, 16.5, -0.4).hop(1.0, 0.3).hop(9.5, 0.35).hop(10.3, 0.35).pose(9, "cheer").pose(13, "stand")}
 for n, dg in (("EmmaGim", -33), ("JackGim", -11), ("Sprocket", 11), ("WilliamGim", 33)):
     x_, y_ = ring(3.4, dg); A[n] = Act(x_, y_, math.atan2(-y_, MPX - x_))
 SLOTS = [ring(3.4, d) for d in (-56, 56)] + [ring(4.75, d) for d in (-48, -32, -16, 0, 16, 32, 48)] + [ring(6.1, d) for d in (-36, -24, -12, 0, 12, 24, 36)] + [ring(7.45, d) for d in (-19, -9.5, 0, 9.5, 19)] + [ring(8.8, d) for d in (-21, -14, -7, 0, 7, 14, 21)] + [ring(10.15, d) for d in (-12, -6, 0, 6, 12)]
 SLOTS = [p for p in SLOTS if all(math.hypot(p[0] - lx, p[1] - ly) > 0.8 for lx, ly in ((-6, 2.9), (-2, -2.9), (-10, -2.9)))]
 for i, n in enumerate([n for n in ALLG[:26] if n != "MayorPip"]):
     x_, y_ = SLOTS[i]; r = life.persona(n).rng("mayor"); A[n] = a_ = Act(x_, y_, math.atan2(-y_, MPX - x_))      # each townsgim reacts on its own clock: late, early, once, twice, or turns to a neighbour first
-    lag = r.uniform(0.15, 0.9); a_.hop(9.6 + lag, r.uniform(0.18, 0.38), r.uniform(0.35, 0.5))
+    lag = r.uniform(0.1, 1.7)
+    if r.random() < 0.8: a_.hop(9.6 + lag, r.uniform(0.12, 0.42), r.uniform(0.3, 0.6))
     if r.random() < 0.6: a_.hop(10.4 + lag + r.uniform(0.1, 0.5), r.uniform(0.12, 0.3), r.uniform(0.3, 0.45))
     if r.random() < 0.45: tl = r.uniform(12.5, 16); a_.look(tl, tl + r.uniform(1.0, 2.0), r.choice((-1, 1)) * r.uniform(0.5, 0.9), r.uniform(-0.05, 0.1))
     if r.random() < 0.5: a_.hop(16.6 + r.uniform(0, 1.4), r.uniform(0.1, 0.25), r.uniform(0.3, 0.45))
     if r.random() < 0.35: t_ = r.uniform(1.5, 8); a_.look(t_, t_ + r.uniform(0.8, 1.6), r.choice((-1, 1)) * r.uniform(0.3, 0.6))
 # cameras all on the south side of the mayor-crowd line (no axis jump); the mayor is shot 3/4 from the south-west so the plaza bolt sits clear to his right, never growing out of his hat
-shot("mayor", 30, "TOWN", cut([(0, (-3.05, -2.05, 0.62), (MPX, -0.1, 0.98), 30), (4.9, (-2.9, -1.95, 0.64), (MPX, -0.1, 1.0), 30), None, (4.93, (-1.55, -1.15, 2.05), (-5.7, 0.2, 0.3), 24), (11.4, (-1.55, -1.05, 1.95), (-5.7, 0.2, 0.3), 24), None,
-                              (11.43, (-2.8, -1.8, 0.78), (MPX - 0.25, -0.1, 0.95), 34), (19.2, (-2.7, -1.75, 0.78), (MPX - 0.25, -0.1, 0.95), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
+shot("mayor", 30, "TOWN", cut([(0, (-3.05, -2.05, 0.62), (MPX - 0.5, 0.3, 0.98), 30), (4.9, (-2.9, -1.95, 0.64), (MPX - 0.5, 0.3, 1.0), 30), None, (4.93, (-1.55, -1.15, 2.05), (-5.7, 0.2, 0.3), 24), (11.4, (-1.55, -1.05, 1.95), (-5.7, 0.2, 0.3), 24), None,
+                              (11.43, (-2.8, -1.8, 0.78), (MPX - 0.55, 0.3, 0.95), 34), (19.2, (-2.6, -1.68, 0.78), (MPX - 0.55, 0.3, 0.95), 34), None, (19.23, (-2.15, -1.55, 0.85), (-4.35, -0.05, 0.47), 26), (26.0, (-2.1, -1.5, 0.85), (-4.35, -0.05, 0.47), 26), None,
                               (26.03, (-2.15, -1.05, 0.66), (-4.39, -0.45, 0.5), 32), (30, (-2.1, -1.05, 0.66), (-4.39, -0.45, 0.5), 32)]), A, "dusk",
      [(1, "MAYOR", "Citizens of Gimtopia! Your attention, please!"), (5, "MAYOR", "Tomorrow is a day off! The Bolt Festival begins at dawn!"), (12, "MAYOR", "There will be games! Which is odd, I know, but these ones are fun!"), (20, "SPROCKET", "Mayor Pip. He would rather throw a festival than fix a pothole."),
       (25, "JACK", "A festival. Okay. Being stuck here is not the worst.")], after=lambda: (town_base(7.0), dof([(0, 2.8, 4.0), (4.93, 4.5, 0), (11.43, 2.4, 2.8), (19.23, 2.6, 4.0), (26.03, 2.3, 2.8)], 30)))
@@ -272,12 +275,20 @@ def a():
         r0 = tuple(s_.location); keyv(s_, "scale", 1, (0, 0, 0)); at(s_, "scale", 11.0, (0, 0, 0)); at(s_, "scale", 11.3, (1, 1, 1)); at(s_, "scale", 13 + i * 2.5, (1, 1, 1)); at(s_, "scale", 18 + i * 2.5, (1, 1, 0.15))
     for t, o in ((0, 0), (0.3, 1.3), (3, 1.3), (4.5, 0), (32.5, 0), (33.2, 1.3), (36, 1.3), (37, 0)): at(DN["door"], "rotation_euler", t, (0, 0, o))
 CH = ((5.2, 2.55, 1.35), (5.6, 5.3, 1.0), 30); CH2 = ((5.45, 2.8, 1.32), (5.6, 5.3, 1.0), 35)
-KW = ((6.6, 2.9, 1.05), (4.3, 1.0, 0.55), 50); KE = ((3.8, 2.9, 1.05), (6.1, 1.0, 0.55), 50)   # clean singles from the aisle: the near pair stays out of frame, no head blobs
-PO = ((3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 35); SP = ((3.6, 2.2, 1.0), (3.1, 3.8, 0.95), 30)
+KW = ((6.75, 3.0, 1.1), (4.3, 1.0, 0.64), 42); KE = ((3.65, 3.0, 1.1), (6.1, 1.0, 0.64), 42)   # clean singles from the aisle: the near pair stays out of frame, no head blobs
+PO = ((3.9, 3.4, 1.05), (2.2, 2.4, 0.6), 32); SP = ((3.6, 2.2, 1.0), (3.1, 3.8, 0.95), 30)
 DSEQ = [(0, [(0, (7.6, 3.4, 1.3), (2.0, 0.8, 0.5), 26), (6.0, (7.9, 3.25, 1.25), (4.0, 1.2, 0.5), 26)]), (6.0, CH), (8.6, ((5.0, 4.0, 0.75), (4.2, 2.7, 0.45), 26)), (10.3, ((5.3, 1.3, 0.9), (5.45, 2.9, 0.6), 24)),
                                   (13.0, KW), (16.5, KE), (20.0, CH2), (26.0, ((6.85, 2.75, 1.1), (4.3, 1.0, 0.55), 45)),
                                   (33.0, ((7.8, 3.3, 1.25), (3.0, 1.0, 0.5), 26)), (35.0, [(35.0, (3.7, 3.3, 0.8), (1.5, 0.9, 0.5), 30), (36.8, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 30), (43.7, (3.7, 3.3, 0.8), (2.2, 2.4, 0.5), 32)]), (43.7, KE), (46.3, PO), (49.8, KE),
                                   (51.0, ((3.9, 3.5, 0.9), (2.3, 2.4, 0.5), 30)), (55.6, ((7.0, 1.6, 1.5), (4.2, 2.7, 0.4), 40)), (57.0, KE), (59.2, SP), (66.1, KE), (69.3, KW), (71.8, CH), (76.2, KE), (77.6, CH2)]
+def drift(seq, end, k=0.05):
+    out = []
+    for i_, (t0, h) in enumerate(seq):
+        if isinstance(h, list): out.append((t0, h)); continue
+        t1 = seq[i_ + 1][0] if i_ + 1 < len(seq) else end; c, g, ln = Vector(h[0]), Vector(h[1]), h[2]; c1 = c.lerp(g, k)
+        out.append((t0, [(t0, tuple(c), tuple(g), ln), (t1, tuple(c1), tuple(g), ln)]))
+    return out
+DSEQ = drift(DSEQ, 80)
 shot("diner", 80, "DINER", holds(DSEQ, 80), A, "indoor",
      [(2, "MAMA", "Chef! Three energy shakes. Fast."), (6, "CHEF", "Kitchen is closed. I am off the clock."), (8, "DOT", "They are players, Chef!"), (10, "CHEF", "...Three shakes. On the house."), (14, "JACK", "This is the best thing I have ever tasted."),
       (17, "WILLIAM", "My energy counter went up. I have a counter."), (20, "CHEF", "Energy is money. Energy is dinner. Energy is you. Do not run out."), (25, "EMMA", "There is a machine in a lab at our school. It pulled us in."), (29, "JACK", "I may have pressed a button."),
