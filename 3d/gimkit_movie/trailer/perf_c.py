@@ -54,7 +54,7 @@ def act_T10_booth(T):
     return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(0.02, 1.1, 1.15, 4.6, 1.0, 1.0, 0.0, fold=0.42)).do(bench_bounce(0.12, 0.08, 0.24)),
             "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).do(laugh(0.16, 1.0, 1.1, 5.4, 1.2, 0.8, 1.1, fold=0.5)),
             "JackGim": Act(4.30, 1.05, 0.25, "sit", z=0.22).calm(0.3).eyes(0.0, 0.25, -0.4, 0.1).do(laugh(0.24, 1.0, 1.0, 4.2, 1.0, 1.1, 2.3, fold=0.36)).do(bench_bounce(HIT10 - 0.22, 0.045, 0.22)),
-            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 1.0, 5.8, 0.7, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18))}
+            "WilliamGim": Act(6.12, 1.05, W - 0.25, "sit", z=0.22).calm(0.3).do(laugh(0.40, 0.9, 0.75, 5.8, 0.5, 0.7, 0.6, fold=0.55)).do(bench_bounce(0.62, 0.035, 0.18))}
 
 
 # ---- T11_shakes: tight on Dot and Emma laughing over the shakes. Emma starts a second wave, Dot answers with a bigger one
@@ -62,7 +62,7 @@ def act_T10_booth(T):
 HIT11 = 0.62
 def act_T11_shakes(T):
     return {"Dot": Act(5.06, 0.46, N - 0.35, "stand", z=0.37).calm(0.4).do(laugh(-0.6, 1.0, 0.7, 4.8, 0.3, 0.8, 0.4, fold=0.4)).do(laugh(0.34, 0.9, 1.2, 4.4, 1.1, 1.1, 0.9, fold=0.36)).do(bench_bounce(HIT11 - 0.2, 0.06, 0.2)),
-            "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.35, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4))}
+            "EmmaGim": Act(5.70, 0.36, N + 0.35, "stand", z=0.25).calm(0.4).look(0.5, 1.2, 0.25, 0.0).do(laugh(0.06, 0.8, 1.0, 5.2, 1.2, 0.9, 1.7, fold=0.46)).do(laugh(0.78, 0.8, 0.9, 5.6, 0.6, 0.8, 2.5, fold=0.4))}
 
 
 # ---- T12_arena: live game, a sprint and a leap on to answer pad B (pad B centre (-1.2, 2.6), top z 0.25)
@@ -100,7 +100,7 @@ def act_T12_arena(T):
     Em = (Act(0.35, -2.0, N + 0.35, "stand").calm(0.3).look(0.0, 0.3, -0.3)
           .go(0.32, 2.12, 0.15, 1.85, "run").face(2.2, N + 0.45).look(2.05, T, 0.5, 0.1).do(arrive_brake(2.12, 0.9)).do(laugh(2.2, 0.5, 0.4, 7.0, 0.3, 0.5, 1.3)))
     Wi = (Act(-4.15, 0.05, N - 0.7, "stand").calm(0.3)
-          .go(0.5, 2.26, -2.65, 1.95, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 1.0)))
+          .go(0.5, 2.26, -2.45, 1.7, "run").face(2.3, N - 0.75).do(arrive_brake(2.26, 1.0)))
     return {"JackGim": J, "EmmaGim": Em, "WilliamGim": Wi,
             "QuizmasterQ": Act(0.3, 4.6, So, "stand", z=0.1).calm(0.6).look(1.35, T, 0.35, -0.1).hop(1.78, 0.22, 0.32),
             "Astro": Act(3.6, 2.4, N + 0.3, "stand", z=0.24).calm(0.7).look(1.5, T, 0.55, 0.0).hop(1.92, 0.14, 0.3),
@@ -176,5 +176,6 @@ def fx_T12_arena(c, T):
         w = p.matrix_world.translation; _light(c, "T12_PadGlow%d" % i, "POINT", (w.x, w.y, w.z + 0.22), 45, _emis_col(p), 0.6, False, f0, f1)
     for i, b in enumerate(c.H.get("bolts", [])[:6]):
         w = b.matrix_world.translation; _light(c, "T12_BoltGlow%d" % i, "POINT", tuple(w), 6, (1.0, 0.85, 0.3), 0.15, False, f0, f1)
+    _light(c, "T12_PadBKey", "SPOT", (PAD_B[0] - 1.2 + ST.O.x, PAD_B[1] - 2.0 + ST.O.y, 3.2 + ST.O.z), 260, (1.0, 0.92, 0.82), 0.3, True, f0, f1, rot=(0.62, 0, -0.54))  # warm key on the hero's landing
     if "exit_glow" in c.H:
         w = c.H["exit_glow"].matrix_world.translation; _light(c, "T12_ExitGlow", "AREA", (w.x - 0.1, w.y, w.z), 25, (0.4, 1.0, 0.6), 1.2, True, f0, f1, rot=(0, pi / 2, 0))
